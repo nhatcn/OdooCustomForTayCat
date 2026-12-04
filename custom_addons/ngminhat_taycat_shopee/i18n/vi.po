@@ -1,0 +1,1325 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ngminhat_taycat_shopee
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 15:58+0000\n"
+"PO-Revision-Date: 2026-12-03 15:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_is_2tier_item
+msgid "2-Tier Item"
+msgstr "Sản phẩm phân loại 2 cấp"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__url_api
+msgid "API URL"
+msgstr "Đường dẫn API"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__access_token
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__access_token
+msgid "Access Token"
+msgstr "Access Token"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_search
+msgid "Active Status"
+msgstr "Đang hiển thị"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__activity_selection
+msgid "Activity"
+msgstr "Hoạt động"
+
+#. module: ngminhat_taycat_shopee
+#: model:res.groups,name:ngminhat_taycat_shopee.group_shopee_manager
+msgid "Administrator"
+msgstr "Quản trị"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__shop_id
+msgid "App"
+msgstr "Ứng dụng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_app_management
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__ecommerce_id
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_app_management
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_shop_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_shop_list
+msgid "App Management"
+msgstr "Quản lý ứng dụng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__name
+msgid "App Name"
+msgstr "Tên ứng dụng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_attributes
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_attributes
+msgid "Attributes"
+msgstr "Thuộc tính"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__code
+msgid "Auth Code"
+msgstr "Mã xác thực (Auth Code)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__auth_time
+msgid "Auth Time"
+msgstr "Thời gian xác thực"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_shop_form
+msgid "Authorization & Limits"
+msgstr "Xác thực & Giới hạn"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__authorization
+msgid "Authorized"
+msgstr "Đã ủy quyền"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_res_config_settings__ngminhat_taycat_shopee_sync_inventory
+msgid "Auto Sync Shopee Inventory"
+msgstr "Tự động đồng bộ tồn kho Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_res_config_settings__ngminhat_taycat_shopee_auto_sync
+msgid "Auto Sync Shopee Orders"
+msgstr "Tự động đồng bộ đơn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_brand
+msgid "Brand"
+msgstr "Thương hiệu"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__is_cnsc
+msgid "CNSC"
+msgstr "CNSC"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_categories
+msgid "Categories"
+msgstr "Danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__categories_language
+msgid "Categories Language"
+msgstr "Ngôn ngữ danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_search
+msgid "Category"
+msgstr "Danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__name
+msgid "Category Name"
+msgstr "Tên danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.actions.act_window,help:ngminhat_taycat_shopee.action_shopee_orders
+msgid "Chưa có đơn hàng Shopee nào."
+msgstr "Chưa có đơn hàng Shopee nào."
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_cmt_count
+msgid "Comments"
+msgstr "Bình luận"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__company_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_company_id
+msgid "Company ID"
+msgstr "ID công ty"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__temporary_company_id
+msgid "Company Ref ID"
+msgstr "ID tham chiếu công ty"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__complete_name
+msgid "Complete Name"
+msgstr "Tên đầy đủ"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_condition
+msgid "Condition"
+msgstr "Tình trạng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_res_config_settings
+msgid "Config Settings"
+msgstr "Thiết lập cấu hình"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_configuration
+msgid "Configuration"
+msgstr "Cấu hình"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__country
+msgid "Country"
+msgstr "Quốc gia"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__is_cb
+msgid "Cross Border (CB)"
+msgstr "Xuyên biên giới (CB)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_currency
+msgid "Currency"
+msgstr "Tiền tệ"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.res_config_settings_view_form_shopee
+msgid "Cấu hình Shopee"
+msgstr "Cấu hình Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__data_input
+msgid "Data Input"
+msgstr "Dữ liệu đầu vào"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__date_from
+msgid "Date From"
+msgstr "Từ ngày"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__date_to
+msgid "Date To"
+msgstr "Đến ngày"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_days_to_ship
+msgid "Days To Ship"
+msgstr "Số ngày chuẩn bị hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__non_pre_order_dts
+msgid "Days To Ship Limit"
+msgstr "Giới hạn ngày chuẩn bị hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_res_config_settings__ngminhat_taycat_shopee_default_warehouse_id
+msgid "Default Shopee Warehouse"
+msgstr "Kho Shopee mặc định"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__shop_description
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_form
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_shop_form
+msgid "Description & Status"
+msgstr "Mô tả & Trạng thái"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_form
+msgid "Dimensions & Timestamps"
+msgstr "Kích thước & Thời gian"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__disable_make_offer
+msgid "Disable Make Offer"
+msgstr "Tắt trả giá"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_discount_id
+msgid "Discount ID"
+msgstr "Mã khuyến mãi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__discount_status
+msgid "Discount Status"
+msgstr "Trạng thái khuyến mãi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__discount_update_time_from
+msgid "Discount Update From"
+msgstr "Cập nhật KM từ"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__discount_update_time_to
+msgid "Discount Update To"
+msgstr "Cập nhật KM đến"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__enable_display_unitno
+msgid "Display Unit No."
+msgstr "Hiển thị số đơn vị"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__ecommerce_id
+msgid "Ecommerce Ref"
+msgstr "Mã tham chiếu TMĐT"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__shop_sandbox
+msgid "Environment"
+msgstr "Môi trường"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__error
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__error
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__error
+msgid "Error"
+msgstr "Lỗi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__expires_in
+msgid "Expires In (s)"
+msgstr "Hết hạn sau (giây)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_get_order_code
+msgid "Get By Order SN"
+msgstr "Lấy theo mã đơn SN"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_sale_order_form_shopee_tab
+msgid "Ghi chú & Hủy đơn"
+msgstr "Ghi chú & Hủy đơn"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_search
+msgid "Group By"
+msgstr "Nhóm theo"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shopee_has_children
+msgid "Has Children"
+msgstr "Có danh mục con"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_has_model
+msgid "Has Variants"
+msgstr "Có biến thể"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_package_height
+msgid "Height (cm)"
+msgstr "Cao (cm)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_images
+msgid "Images"
+msgstr "Hình ảnh"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_inflated_original_price
+msgid "Inflated Original Price"
+msgstr "Giá gốc niêm yết"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_inflated_price
+msgid "Inflated Price"
+msgstr "Giá niêm yết"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__installment_status
+msgid "Installment Status"
+msgstr "Trạng thái trả góp"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_tenures
+msgid "Installment Tenures"
+msgstr "Kỳ hạn trả góp"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__default_code
+msgid "Internal Reference / SKU"
+msgstr "Mã tham chiếu nội bộ / SKU"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__is_shopee
+msgid "Is Shopee Product"
+msgstr "Là sản phẩm Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__item_limit
+msgid "Item Limit"
+msgstr "Giới hạn sản phẩm"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.res_config_settings_view_form_shopee
+msgid "Kho mặc định Shopee"
+msgstr "Kho mặc định Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__last_call
+msgid "Last API Call"
+msgstr "Lần gọi API cuối"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__last_date_update_stock
+msgid "Last Stock Update"
+msgstr "Cập nhật tồn kho cuối"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__date_from_old
+msgid "Last Sync From"
+msgstr "Đồng bộ từ lần trước"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__write_uid
+msgid "Last Updated by"
+msgstr "Người cập nhật cuối"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_package_length
+msgid "Length (cm)"
+msgstr "Dài (cm)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__expire_date
+msgid "License Expire Date"
+msgstr "Ngày hết hạn giấy phép"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_likes
+msgid "Likes"
+msgstr "Lượt thích"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_locations
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_locations
+msgid "Locations"
+msgstr "Địa điểm kho"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_log_details
+msgid "Log Details"
+msgstr "Chi tiết nhật ký"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_log_history
+#: model:ir.model,name:ngminhat_taycat_shopee.model_log_history_shopee
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_log_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_log_history_shopee_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_log_history_shopee_list
+msgid "Log Shopee"
+msgstr "Nhật ký Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__type
+msgid "Log Type"
+msgstr "Loại nhật ký"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_logistics
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_logistics
+msgid "Logistics"
+msgstr "Đơn vị vận chuyển"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shopee_max_limit
+msgid "Max Limit"
+msgstr "Giới hạn tối đa"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__message
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__message
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__message
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__message
+msgid "Message"
+msgstr "Thông báo"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_webhook_form
+msgid "Message & Error"
+msgstr "Thông báo & Lỗi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shopee_min_limit
+msgid "Min Limit"
+msgstr "Giới hạn tối thiểu"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_mismatch_details
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__mismatch_details
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_mismatch_details
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_transaction_log_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_transaction_log_list
+msgid "Mismatch Details"
+msgstr "Chi tiết sai lệch"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__model
+msgid "Model"
+msgstr "Model"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__model_name
+msgid "Model Name"
+msgstr "Tên Model"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_normal_stock
+msgid "Normal Stock"
+msgstr "Tồn kho khả dụng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__list_price
+msgid "Odoo List Price"
+msgstr "Giá bán Odoo"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_form
+msgid "Odoo Mapping & Shop"
+msgstr "Liên kết Odoo & Cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__odoo_tmpl_id
+msgid "Odoo Product"
+msgstr "Sản phẩm Odoo"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__odoo_variant_id
+msgid "Odoo Variant"
+msgstr "Biến thể Odoo"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__name
+msgid "Operation"
+msgstr "Thao tác"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_queue_order_form
+msgid "Order Data"
+msgstr "Dữ liệu đơn hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__order_data
+msgid "Order Payload"
+msgstr "Dữ liệu đơn hàng (JSON)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__order_code
+msgid "Order SN"
+msgstr "Mã đơn Shopee (SN)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__order_status
+msgid "Order Status"
+msgstr "Trạng thái đơn hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__order_time_from
+msgid "Order Time From"
+msgstr "Thời gian đơn từ"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__order_time_to
+msgid "Order Time To"
+msgstr "Thời gian đơn đến"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_orders
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_orders
+msgid "Orders"
+msgstr "Đơn hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__origin_shop_name
+msgid "Origin Shop Name"
+msgstr "Tên cửa hàng gốc"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__parent_id
+msgid "Parent Category"
+msgstr "Danh mục cha"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__parent_path
+msgid "Parent Path"
+msgstr "Đường dẫn cha"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__client_key
+msgid "Partner ID / Client Key"
+msgstr "Partner ID / Client Key"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__secret_key
+msgid "Partner Key / Secret Key"
+msgstr "Partner Key / Secret Key"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_partners
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_partners
+msgid "Partners"
+msgstr "Khách hàng / Đối tác"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__payload
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_webhook_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_log_history_shopee_form
+msgid "Payload"
+msgstr "Dữ liệu gửi (Payload)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__ecommerce_type
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__ecommerce_type
+msgid "Platform"
+msgstr "Nền tảng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__shop_type
+msgid "Platform Type"
+msgstr "Loại nền tảng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_is_pre_order
+msgid "Pre-Order"
+msgstr "Hàng đặt trước (Pre-Order)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_price_source
+msgid "Price Source"
+msgstr "Nguồn giá"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_form
+msgid "Pricing & Inventory"
+msgstr "Giá & Tồn kho"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_processes
+msgid "Processes"
+msgstr "Quy trình xử lý"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__name
+msgid "Product Name"
+msgstr "Tên sản phẩm"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__quantity_pro
+msgid "Product Quantity"
+msgstr "Số lượng sản phẩm"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__product_update_time_from
+msgid "Product Update From"
+msgstr "Cập nhật SP từ"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__product_update_time_to
+msgid "Product Update To"
+msgstr "Cập nhật SP đến"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_product_variants
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_product_variation
+msgid "Product variation"
+msgstr "Biến thể sản phẩm"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_odoo_products
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_odoo_products
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_products
+msgid "Products"
+msgstr "Sản phẩm"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_ecommerce_products
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_ecommerce_products
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_list
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_search
+msgid "Products Shopee"
+msgstr "Sản phẩm Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__name
+msgid "Queue Name"
+msgstr "Tên hàng đợi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_queue_order
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_queue_order
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_queue_order_list
+msgid "Queue Order"
+msgstr "Hàng đợi đơn hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__redirect_url
+msgid "Redirect URL"
+msgstr "URL chuyển hướng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__refresh_token
+msgid "Refresh Token"
+msgstr "Refresh Token"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__request_id
+msgid "Request ID"
+msgstr "Mã yêu cầu"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_reserved_stock
+msgid "Reserved Stock"
+msgstr "Tồn kho giữ chỗ"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__data
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_log_history_shopee_form
+msgid "Response Data"
+msgstr "Dữ liệu phản hồi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__sip_a_shops
+msgid "SIP Affiliate Shops"
+msgstr "Cửa hàng SIP liên kết"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_sip_item_price
+msgid "SIP Item Price"
+msgstr "Giá sản phẩm SIP"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__is_sip
+msgid "SIP Shop"
+msgstr "Cửa hàng SIP"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__sale_id
+msgid "Sale Order"
+msgstr "Đơn bán hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_sales
+msgid "Sales"
+msgstr "Bán hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_sales
+msgid "Sales Count"
+msgstr "Số lượng đã bán"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__description_sale
+msgid "Sales Description"
+msgstr "Mô tả bán hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_sale_order
+msgid "Sales Order"
+msgstr "Đơn bán hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_wizard_sync_ecommerce_shopee_form
+msgid "Save / Execute"
+msgstr "Lưu / Thực hiện"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_settings
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_settings
+msgid "Settings"
+msgstr "Thiết lập"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_shop
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_config_shop
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_search
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_shop_list
+msgid "Shop"
+msgstr "Cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_shop_form
+msgid "Shop Information"
+msgstr "Thông tin cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__shop_name
+msgid "Shop Name"
+msgstr "Tên cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_transaction_log__shop_id
+msgid "Shop Reference"
+msgstr "Tham chiếu cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.module.category,name:ngminhat_taycat_shopee.module_category_shopee
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_root
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_sale_order_form_shopee_tab
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.res_config_settings_view_form_shopee
+msgid "Shopee"
+msgstr "Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_ecommerce_shop
+msgid "Shopee App Management"
+msgstr "Quản lý ứng dụng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_buyer_cancel_reason
+msgid "Shopee Buyer Cancel Reason"
+msgstr "Lý do người mua hủy (Shopee)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_message_to_seller
+msgid "Shopee Buyer Message"
+msgstr "Lời nhắn khách Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_shipping_fee_paid_by_buyer
+msgid "Shopee Buyer Shipping Fee"
+msgstr "Phí ship người mua trả"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_cod
+msgid "Shopee COD"
+msgstr "Thanh toán COD Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_cancel_reason
+msgid "Shopee Cancel Reason"
+msgstr "Lý do hủy Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_cancel_by
+msgid "Shopee Cancelled By"
+msgstr "Người hủy đơn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_categories
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_categories
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_product_category_list
+msgid "Shopee Categories"
+msgstr "Danh mục Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_shopee_product_category
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_category_id
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_product_category_form
+msgid "Shopee Category"
+msgstr "Danh mục Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shopee_category_id
+msgid "Shopee Category ID"
+msgstr "Mã danh mục Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_create_time
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_create_time
+msgid "Shopee Created At"
+msgstr "Ngày tạo trên Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_currency
+msgid "Shopee Currency"
+msgstr "Tiền tệ Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_current_price
+msgid "Shopee Current Price"
+msgstr "Giá hiện tại trên Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_days_to_ship
+msgid "Shopee Days To Ship"
+msgstr "Số ngày chuẩn bị hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_dropshipper
+msgid "Shopee Dropshipper"
+msgstr "Dropshipper Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_escrow_amount
+msgid "Shopee Escrow Amount"
+msgstr "Số tiền thực nhận (Escrow)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_escrow_tax
+msgid "Shopee Escrow Tax"
+msgstr "Thuế / Phí sàn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__shopee_id
+msgid "Shopee External ID"
+msgstr "ID Shopee ngoài"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_fm_tn
+msgid "Shopee First-Mile Tracking"
+msgstr "Mã vận chuyển chặng đầu"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_item_id
+msgid "Shopee Item ID"
+msgstr "Mã sản phẩm Shopee (Item ID)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_item_sku
+msgid "Shopee Item SKU"
+msgstr "SKU sản phẩm Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_location
+msgid "Shopee Location"
+msgstr "Vị trí kho Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_message
+msgid "Shopee Message"
+msgstr "Thông báo Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_ecommerce_transaction_log
+msgid "Shopee Mismatch & Transaction Log"
+msgstr "Nhật ký giao dịch & sai lệch Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_modified_time
+msgid "Shopee Modified At"
+msgstr "Thời gian chỉnh sửa Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_note
+msgid "Shopee Note"
+msgstr "Ghi chú Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_wizard_sync_ecommerce_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_wizard_sync_ecommerce_shopee_form
+msgid "Shopee Operations"
+msgstr "Vận hành Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_order_flag
+msgid "Shopee Order Flag"
+msgstr "Cờ đơn hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__order_id
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_list
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_search
+msgid "Shopee Order SN"
+msgstr "Mã đơn Shopee (SN)"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_list
+msgid "Shopee Orders"
+msgstr "Đơn hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_original_price
+msgid "Shopee Original Price"
+msgstr "Giá gốc trên Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_pay_time
+msgid "Shopee Paid At"
+msgstr "Thời gian thanh toán Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shopee_parent_id
+msgid "Shopee Parent ID"
+msgstr "Mã danh mục cha Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_payment_method
+msgid "Shopee Payment Method"
+msgstr "Phương thức TT Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_form
+msgid "Shopee Product"
+msgstr "Sản phẩm Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_ecommerce_product
+msgid "Shopee Product Listing"
+msgstr "Danh sách sản phẩm Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_shopee_queue_order
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_queue_order_form
+msgid "Shopee Queue Order"
+msgstr "Hàng đợi đơn hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_region
+msgid "Shopee Region"
+msgstr "Khu vực Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_seller_order_status
+msgid "Shopee Seller Status"
+msgstr "Trạng thái người bán Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_service_code
+msgid "Shopee Service Code"
+msgstr "Mã dịch vụ vận chuyển Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_ship_by_date
+msgid "Shopee Ship By Date"
+msgstr "Hạn giao hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_shopee_shop
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__shopee_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_product_category__shopee_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__shopee_shop_id
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_search
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_shopee_shop_form
+msgid "Shopee Shop"
+msgstr "Cửa hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__shop_id
+msgid "Shopee Shop ID"
+msgstr "ID cửa hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__shopee_shop_ids
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__shopee_shop_ids
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_shop_form
+msgid "Shopee Shops"
+msgstr "Các cửa hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_status
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_order_status
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_list
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_search
+msgid "Shopee Status"
+msgstr "Trạng thái Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_order_status_str
+msgid "Shopee Status Label"
+msgstr "Nhãn trạng thái Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_stock
+msgid "Shopee Stock"
+msgstr "Tồn kho Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_total_amount
+msgid "Shopee Total Amount"
+msgstr "Tổng tiền đơn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_tracking_no
+msgid "Shopee Tracking No."
+msgstr "Mã vận đơn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_update_time
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_update_time
+msgid "Shopee Updated At"
+msgstr "Cập nhật trên Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_variation_id
+msgid "Shopee Variation ID"
+msgstr "Mã biến thể Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_sale_order__shopee_waybill
+msgid "Shopee Waybill"
+msgstr "Phiếu vận đơn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_webhook_form
+msgid "Shopee Webhook"
+msgstr "Webhook Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model,name:ngminhat_taycat_shopee.model_ecommerce_webhook
+msgid "Shopee Webhook Log"
+msgstr "Nhật ký Webhook Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_operations
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_operations
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_wizard_sync_ecommerce_shopee_list
+msgid "Shopee operations"
+msgstr "Vận hành Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__state
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__state
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_queue_order__state_create
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__status
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_product_search
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__message
+msgid "Status Message"
+msgstr "Thông báo trạng thái"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_status_note
+msgid "Status Note"
+msgstr "Ghi chú trạng thái"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__odoo_location_id
+msgid "Stock Location"
+msgstr "Địa điểm kho Odoo"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_stock_type
+msgid "Stock Type"
+msgstr "Loại tồn kho"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_categorys
+msgid "Sync Categories"
+msgstr "Đồng bộ danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_categorys_item
+msgid "Sync Category Items"
+msgstr "Đồng bộ SP theo danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_sync_category
+msgid "Sync Category Tree"
+msgstr "Đồng bộ cây danh mục"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__date_sync
+msgid "Sync Date"
+msgstr "Ngày đồng bộ"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_discount
+msgid "Sync Discounts"
+msgstr "Đồng bộ khuyến mãi"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__sync_inventory
+msgid "Sync Inventory"
+msgstr "Đồng bộ tồn kho"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_logistics
+msgid "Sync Logistics"
+msgstr "Đồng bộ đơn vị vận chuyển"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_order
+msgid "Sync Orders"
+msgstr "Đồng bộ đơn hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_product
+msgid "Sync Products"
+msgstr "Đồng bộ sản phẩm"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__check_shop
+msgid "Sync Shop"
+msgstr "Đồng bộ cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__synced_shop
+msgid "Synced Shop"
+msgstr "Đã đồng bộ cửa hàng"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_sale_order_form_shopee_tab
+msgid "Thông tin đơn hàng Shopee"
+msgstr "Thông tin đơn hàng Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_wizard_sync_ecommerce_shopee__order_time_range_field
+msgid "Time Range Field"
+msgstr "Trường lọc thời gian"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_shopee_shop__expire_time
+msgid "Token Expire Time"
+msgstr "Thời gian hết hạn Token"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_list
+msgid "Tracking No."
+msgstr "Mã vận đơn"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.res_config_settings_view_form_shopee
+msgid "Tự động đồng bộ tồn kho Shopee"
+msgstr "Tự động đồng bộ tồn kho Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.res_config_settings_view_form_shopee
+msgid "Tự động đồng bộ đơn Shopee"
+msgstr "Tự động đồng bộ đơn Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_log_history_shopee__url
+msgid "URL"
+msgstr "URL"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__use_bizapp_account
+msgid "Use BizApps Account"
+msgstr "Dùng tài khoản BizApps"
+
+#. module: ngminhat_taycat_shopee
+#: model:res.groups,name:ngminhat_taycat_shopee.group_shopee_user
+msgid "User: Shopee Orders & Products"
+msgstr "Người dùng: Đơn hàng & Sản phẩm Shopee"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__variant_name
+msgid "Variant Name"
+msgstr "Tên biến thể"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_views
+msgid "Views"
+msgstr "Lượt xem"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_sale_order_form_shopee_tab
+msgid "Vận chuyển & Thanh toán"
+msgstr "Vận chuyển & Thanh toán"
+
+#. module: ngminhat_taycat_shopee
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.ngminhat_taycat_sale_order_form_shopee_tab
+msgid "Vận đơn"
+msgstr "Vận đơn"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.actions.act_window,name:ngminhat_taycat_shopee.action_shopee_webhook
+#: model:ir.ui.menu,name:ngminhat_taycat_shopee.menu_shopee_webhook
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_shopee.view_ecommerce_webhook_list
+msgid "Webhook"
+msgstr "Webhook"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_webhook__name
+msgid "Webhook Name"
+msgstr "Tên Webhook"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_weight
+msgid "Weight (kg)"
+msgstr "Trọng lượng (kg)"
+
+#. module: ngminhat_taycat_shopee
+#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_product__shopee_package_width
+msgid "Width (cm)"
+msgstr "Rộng (cm)"

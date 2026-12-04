@@ -1,0 +1,35 @@
+from odoo import fields, models
+
+
+class SaleOrder(models.Model):
+    _inherit = "sale.order"
+
+    shopee_id = fields.Many2one("shopee.shop", string="Shopee Shop", ondelete="set null")
+    shopee_region = fields.Char("Shopee Region")
+    shopee_currency = fields.Char("Shopee Currency")
+    shopee_tracking_no = fields.Char("Shopee Tracking No.", index=True)
+    shopee_days_to_ship = fields.Integer("Shopee Days To Ship")
+    shopee_payment_method = fields.Char("Shopee Payment Method")
+    shopee_message_to_seller = fields.Char("Shopee Buyer Message")
+    shopee_note = fields.Char("Shopee Note")
+    shopee_dropshipper = fields.Char("Shopee Dropshipper")
+    shopee_cancel_by = fields.Char("Shopee Cancelled By")
+    shopee_fm_tn = fields.Char("Shopee First-Mile Tracking")
+    shopee_cancel_reason = fields.Char("Shopee Cancel Reason")
+    shopee_buyer_cancel_reason = fields.Char("Shopee Buyer Cancel Reason")
+    shopee_order_flag = fields.Char("Shopee Order Flag")
+    shopee_service_code = fields.Char("Shopee Service Code")
+    shopee_message = fields.Char("Shopee Message")
+    shopee_order_status = fields.Char("Shopee Status", index=True)
+    shopee_order_status_str = fields.Char("Shopee Status Label")
+    shopee_seller_order_status = fields.Char("Shopee Seller Status")
+    shopee_waybill = fields.Text("Shopee Waybill")
+    shopee_cod = fields.Boolean("Shopee COD")
+    shopee_total_amount = fields.Float("Shopee Total Amount")
+    shopee_escrow_amount = fields.Float("Shopee Escrow Amount")
+    shopee_escrow_tax = fields.Float("Shopee Escrow Tax")
+    shopee_shipping_fee_paid_by_buyer = fields.Float("Shopee Buyer Shipping Fee")
+    shopee_create_time = fields.Datetime("Shopee Created At")
+    shopee_update_time = fields.Datetime("Shopee Updated At")
+    shopee_pay_time = fields.Datetime("Shopee Paid At")
+    shopee_ship_by_date = fields.Datetime("Shopee Ship By Date")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_home_menu" model="ir.actions.client">
+        <field name="name">Home</field>
+        <field name="tag">ngminhat_taycat_studio.home</field>
+    </record>
+
+    <record id="action_studio_editor" model="ir.actions.client">
+        <field name="name">Studio</field>
+        <field name="tag">ngminhat_taycat_studio.editor</field>
+    </record>
+</odoo>

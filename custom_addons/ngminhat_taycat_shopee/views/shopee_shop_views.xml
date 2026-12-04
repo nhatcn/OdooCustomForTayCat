@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shopee Shop -->
+    <record id="view_shopee_shop_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.shop.list</field>
+        <field name="model">shopee.shop</field>
+        <field name="arch" type="xml">
+            <list string="Shop">
+                <field name="shop_name"/>
+                <field name="shop_id"/>
+                <field name="ecommerce_id"/>
+                <field name="country"/>
+                <field name="status" widget="badge"/>
+                <field name="sync_inventory"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shopee_shop_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.shop.form</field>
+        <field name="model">shopee.shop</field>
+        <field name="arch" type="xml">
+            <form string="Shopee Shop">
+                <sheet>
+                    <group>
+                        <group string="Shop Information">
+                            <field name="shop_name"/>
+                            <field name="origin_shop_name"/>
+                            <field name="shop_id"/>
+                            <field name="ecommerce_id"/>
+                            <field name="country"/>
+                            <field name="status"/>
+                            <field name="sync_inventory"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group string="Authorization &amp; Limits">
+                            <field name="auth_time"/>
+                            <field name="expire_time"/>
+                            <field name="last_call"/>
+                            <field name="expire_date"/>
+                            <field name="item_limit"/>
+                            <field name="non_pre_order_dts"/>
+                            <field name="is_cb"/>
+                            <field name="is_cnsc"/>
+                            <field name="is_sip"/>
+                        </group>
+                    </group>
+                    <group string="Description &amp; Status">
+                        <field name="shop_description"/>
+                        <field name="message"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_shop" model="ir.actions.act_window">
+        <field name="name">Shop</field>
+        <field name="res_model">shopee.shop</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- App Management (ecommerce.shop) -->
+    <record id="view_ecommerce_shop_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.ecommerce.shop.list</field>
+        <field name="model">ecommerce.shop</field>
+        <field name="arch" type="xml">
+            <list string="App Management">
+                <field name="name"/>
+                <field name="shop_type"/>
+                <field name="client_key"/>
+                <field name="url_api"/>
+                <field name="authorization"/>
+                <field name="use_bizapp_account"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ecommerce_shop_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.ecommerce.shop.form</field>
+        <field name="model">ecommerce.shop</field>
+        <field name="arch" type="xml">
+            <form string="App Management">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="shop_type"/>
+                            <field name="url_api"/>
+                            <field name="redirect_url"/>
+                            <field name="shop_sandbox"/>
+                        </group>
+                        <group>
+                            <field name="client_key"/>
+                            <field name="secret_key" password="True"/>
+                            <field name="authorization"/>
+                            <field name="use_bizapp_account"/>
+                            <field name="expires_in"/>
+                            <field name="message"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Shopee Shops" name="shops">
+                            <field name="shopee_shop_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_app_management" model="ir.actions.act_window">
+        <field name="name">App Management</field>
+        <field name="res_model">ecommerce.shop</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Shared Standard CE Configuration Actions -->
+    <record id="action_shopee_attributes" model="ir.actions.act_window">
+        <field name="name">Attributes</field>
+        <field name="res_model">product.attribute</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_shopee_locations" model="ir.actions.act_window">
+        <field name="name">Locations</field>
+        <field name="res_model">stock.location</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_shopee_logistics" model="ir.actions.act_window">
+        <field name="name">Logistics</field>
+        <field name="res_model">delivery.carrier</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Settings -->
+    <record id="res_config_settings_view_form_shopee" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.res.config.settings.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Shopee" name="ngminhat_taycat_shopee" groups="ngminhat_taycat_shopee.group_shopee_manager">
+                    <block title="Cấu hình Shopee" name="ngminhat_taycat_shopee_settings_block">
+                        <setting string="Tự động đồng bộ đơn Shopee">
+                            <field name="ngminhat_taycat_shopee_auto_sync"/>
+                        </setting>
+                        <setting string="Tự động đồng bộ tồn kho Shopee">
+                            <field name="ngminhat_taycat_shopee_sync_inventory"/>
+                        </setting>
+                        <setting string="Kho mặc định Shopee">
+                            <field name="ngminhat_taycat_shopee_default_warehouse_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_shopee_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ngminhat_taycat_shopee', 'bin_size': False}</field>
+    </record>
+</odoo>

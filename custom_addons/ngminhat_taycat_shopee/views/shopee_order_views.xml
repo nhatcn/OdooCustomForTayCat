@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ngminhat_taycat_shopee_sale_order_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.sale.order.list</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="mode">primary</field>
+        <field name="priority">55</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="string">Shopee Orders</attribute>
+                <attribute name="default_order">create_date desc</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="order_number" string="Shopee Order SN" optional="show"/>
+                <field name="shopee_id" optional="show"/>
+                <field name="shopee_order_status" string="Shopee Status" optional="show" widget="badge"/>
+                <field name="shopee_tracking_no" string="Tracking No." optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="after">
+                <field name="shopee_create_time" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_shopee_sale_order_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.sale.order.search</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="mode">primary</field>
+        <field name="priority">55</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="filter_domain">['|', '|', '|', '|', ('name', 'ilike', self), ('order_number', 'ilike', self), ('shopee_tracking_no', 'ilike', self), ('client_order_ref', 'ilike', self), ('partner_id', 'child_of', self)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="order_number" string="Shopee Order SN"/>
+                <field name="shopee_tracking_no"/>
+                <field name="shopee_id"/>
+                <field name="shopee_order_status"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Shopee Shop" name="group_shopee_shop" domain="[]" context="{'group_by': 'shopee_id'}"/>
+                <filter string="Shopee Status" name="group_shopee_status" domain="[]" context="{'group_by': 'shopee_order_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_sale_order_form_shopee_tab" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.sale.order.form.shopee.tab</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="shopee_info" string="Shopee" invisible="order_type != 'shopee'">
+                    <group>
+                        <group string="Thông tin đơn hàng Shopee">
+                            <field name="order_type" readonly="1"/>
+                            <field name="shopee_id"/>
+                            <field name="order_number"/>
+                            <field name="shopee_order_status"/>
+                            <field name="shopee_order_status_str"/>
+                            <field name="shopee_seller_order_status"/>
+                            <field name="shopee_region"/>
+                            <field name="shopee_currency"/>
+                            <field name="shopee_create_time"/>
+                            <field name="shopee_pay_time"/>
+                            <field name="shopee_update_time"/>
+                            <field name="shopee_ship_by_date"/>
+                        </group>
+                        <group string="Vận chuyển &amp; Thanh toán">
+                            <field name="ecommerce_shipping_carrier"/>
+                            <field name="shopee_tracking_no"/>
+                            <field name="shopee_fm_tn"/>
+                            <field name="shopee_service_code"/>
+                            <field name="shopee_payment_method"/>
+                            <field name="shopee_cod"/>
+                            <field name="shopee_days_to_ship"/>
+                            <field name="shopee_total_amount"/>
+                            <field name="shopee_escrow_amount"/>
+                            <field name="shopee_escrow_tax"/>
+                            <field name="shopee_shipping_fee_paid_by_buyer"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Ghi chú &amp; Hủy đơn">
+                            <field name="shopee_message_to_seller"/>
+                            <field name="shopee_note"/>
+                            <field name="shopee_message"/>
+                            <field name="shopee_cancel_by"/>
+                            <field name="shopee_cancel_reason"/>
+                            <field name="shopee_buyer_cancel_reason"/>
+                            <field name="shopee_dropshipper"/>
+                            <field name="shopee_order_flag"/>
+                        </group>
+                        <group string="Vận đơn">
+                            <field name="shopee_waybill"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_shopee_orders" model="ir.actions.act_window">
+        <field name="name">Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,kanban,calendar,pivot,graph</field>
+        <field name="domain">[('order_type', '=', 'shopee')]</field>
+        <field name="context">{'default_order_type': 'shopee'}</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('sale.view_order_form')})
+        ]"/>
+        <field name="search_view_id" ref="ngminhat_taycat_shopee.ngminhat_taycat_shopee_sale_order_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có đơn hàng Shopee nào.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_shopee_partners" model="ir.actions.act_window">
+        <field name="name">Partners</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_customer': 1, 'res_partner_search_mode': 'customer', 'default_customer_rank': 1}</field>
+    </record>
+</odoo>

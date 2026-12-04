@@ -1,0 +1,25 @@
+{
+    "name": "Ngminhat Tay Cat Shopee",
+    "version": "18.0.1.0.0",
+    "summary": "Shopee sales, products, logs, configuration and channel separation",
+    "category": "Sales/Shopee",
+    "author": "Tay Cat",
+    "license": "LGPL-3",
+    "depends": [
+        "ngminhat_taycat_tiktok",
+        "stock",
+        "delivery",
+    ],
+    "data": [
+        "security/shopee_security.xml",
+        "security/ir.model.access.csv",
+        "data/ir_cron_data.xml",
+        "views/shopee_order_views.xml",
+        "views/shopee_product_views.xml",
+        "views/shopee_operation_log_views.xml",
+        "views/shopee_shop_views.xml",
+        "views/shopee_menus.xml",
+    ],
+    "installable": True,
+    "application": True,
+}

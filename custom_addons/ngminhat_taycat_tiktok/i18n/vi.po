@@ -1,0 +1,1285 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ngminhat_taycat_tiktok
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 15:58+0000\n"
+"PO-Revision-Date: 2026-12-03 15:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_api_request
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_log_api_request
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_api_request_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_api_request_list
+msgid "API Request"
+msgstr "Yêu cầu API"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__api_url
+msgid "API URL"
+msgstr "Đường dẫn API"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__version
+msgid "API Version"
+msgstr "Phiên bản API"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__access_token
+msgid "Access Token"
+msgstr "Access Token"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__access_token_expire_in
+msgid "Access Token Expire In"
+msgstr "Thời hạn Access Token"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__active
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__active
+msgid "Active"
+msgstr "Đang hoạt động"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__is_active
+msgid "Active?"
+msgstr "Hoạt động?"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__app_id
+msgid "App ID"
+msgstr "App ID"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__app_key
+msgid "App Key"
+msgstr "App Key"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__app_secret
+msgid "App Secret"
+msgstr "App Secret"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__authorization_link
+msgid "Authorization Link"
+msgstr "Liên kết ủy quyền"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__brand_id
+msgid "Brand"
+msgstr "Thương hiệu"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__name
+msgid "Brand Name"
+msgstr "Tên thương hiệu"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_buyer_uid
+msgid "Buyer UID"
+msgstr "UID người mua"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_cod_risk_type
+msgid "COD Risk Type"
+msgstr "Loại rủi ro COD"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_cancel_order_sla
+msgid "Cancel SLA"
+msgstr "Hạn hủy (Cancel SLA)"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_cancel_user
+msgid "Cancel User"
+msgstr "Người hủy"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_carriers
+msgid "Carriers"
+msgstr "Đơn vị vận chuyển"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__is_cod_open
+msgid "Cash on Delivery"
+msgstr "Thanh toán khi nhận hàng (COD)"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__name
+msgid "Category Name"
+msgstr "Tên danh mục"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__check_message_tiktok
+msgid "Check Message"
+msgstr "Kiểm tra thông báo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__check_has_product_not_link
+msgid "Check Product Not Link"
+msgstr "Còn sản phẩm chưa liên kết"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+msgid "Chưa map Odoo"
+msgstr "Chưa map Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_search
+msgid "Chưa map sản phẩm"
+msgstr "Chưa map sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid ""
+"Chức năng đồng bộ API TikTok chưa gắn App Key/Webhook mới; dữ liệu lịch sử "
+"và mapping sản phẩm hiện tại đang hoạt động bình thường."
+msgstr "Chức năng đồng bộ API TikTok chưa gắn App Key/Webhook mới; dữ liệu lịch sử và mapping sản phẩm hiện tại đang hoạt động bình thường."
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__code
+msgid "Code"
+msgstr "Mã"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_res_config_settings
+msgid "Config Settings"
+msgstr "Thiết lập cấu hình"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_configuration
+msgid "Configuration"
+msgstr "Cấu hình"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__partner_id
+msgid "Contact"
+msgstr "Liên hệ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_create_time
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__tiktok_create_time
+msgid "Create Time"
+msgstr "Thời gian tạo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__create_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__create_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_customers
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_customers
+msgid "Customers"
+msgstr "Khách hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Cấu hình TikTok Shop"
+msgstr "Cấu hình TikTok Shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__data
+msgid "Data"
+msgstr "Dữ liệu"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__warehouse_id
+msgid "Default Warehouse"
+msgstr "Kho mặc định"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_carrier
+msgid "Delivery Carriers"
+msgstr "Đơn vị vận chuyển"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__description
+msgid "Delivery Option Description"
+msgstr "Mô tả tùy chọn giao hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__service_type
+msgid "Delivery Option Type"
+msgstr "Loại tùy chọn giao hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_template_form
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__display_name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__ecommerce_shipping_carrier
+msgid "Ecommerce Carrier"
+msgstr "Đơn vị vận chuyển sàn TMĐT"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__error
+msgid "Error"
+msgstr "Lỗi"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__error_message_tiktok
+msgid "Error Message"
+msgstr "Thông báo lỗi"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_form
+msgid "Execute"
+msgstr "Thực hiện"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_ext_status
+msgid "Ext Status"
+msgstr "Trạng thái mở rộng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_fulfillment_type
+msgid "Fulfillment Type"
+msgstr "Hình thức giao hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_sale_order_form_tiktok_tab
+msgid "Ghi chú"
+msgstr "Ghi chú"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+msgid "Group By"
+msgstr "Nhóm theo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_has_unlinked_product
+msgid "Has Unlinked Product"
+msgstr "Có sản phẩm chưa liên kết"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__headers
+msgid "Headers"
+msgstr "Headers"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_brand
+msgid "Import Brands"
+msgstr "Đồng bộ thương hiệu"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_category
+msgid "Import Categories"
+msgstr "Đồng bộ danh mục"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_order
+msgid "Import Orders"
+msgstr "Đồng bộ đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_product
+msgid "Import Products"
+msgstr "Đồng bộ sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_is_cod
+msgid "Is COD"
+msgstr "Đơn COD"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__is_default
+msgid "Is Default"
+msgstr "Mặc định"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__is_leaf
+msgid "Is Leaf"
+msgstr "Danh mục lá"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__ngminhat_taycat_tiktok_default_warehouse_id
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Kho mặc định TikTok"
+msgstr "Kho mặc định TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__write_uid
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__write_uid
+msgid "Last Updated by"
+msgstr "Người cập nhật cuối"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__write_date
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_logs
+msgid "Logs"
+msgstr "Nhật ký"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__is_mapped
+msgid "Mapped"
+msgstr "Đã liên kết"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__message
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__message
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__message
+msgid "Message"
+msgstr "Thông báo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__method
+msgid "Method"
+msgstr "Phương thức"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: ngminhat_taycat_tiktok
+#: model:res.groups,name:ngminhat_taycat_tiktok.group_tiktok_user
+msgid "Người dùng"
+msgstr "Người dùng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__order_type__odoo
+msgid "Odoo"
+msgstr "Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "Odoo Configuration"
+msgstr "Cấu hình Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__odoo_product_id
+msgid "Odoo Product"
+msgstr "Sản phẩm Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__odoo_product_template_id
+msgid "Odoo Product Template"
+msgstr "Mẫu sản phẩm Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__open_id
+msgid "Open ID"
+msgstr "Open ID"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__operations
+msgid "Operation"
+msgstr "Thao tác"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_operations
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_operations
+msgid "Operations"
+msgstr "Vận hành"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_create_time_from
+msgid "Order Create From"
+msgstr "Ngày tạo đơn từ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_create_time_to
+msgid "Order Create To"
+msgstr "Ngày tạo đơn đến"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__order_data
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_queue_order_form
+msgid "Order Data"
+msgstr "Dữ liệu đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_order_management
+msgid "Order Management"
+msgstr "Quản lý đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_page_size
+msgid "Order Page Size"
+msgstr "Số đơn mỗi trang"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_status
+msgid "Order Status"
+msgstr "Trạng thái đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_orders
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_orders
+msgid "Orders"
+msgstr "Đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_original_shipping_fee
+msgid "Original Shipping Fee"
+msgstr "Phí vận chuyển gốc"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__package_height
+msgid "Package Height"
+msgstr "Chiều cao kiện"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__package_length
+msgid "Package Length"
+msgstr "Chiều dài kiện"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__package_width
+msgid "Package Width"
+msgstr "Chiều rộng kiện"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__params
+msgid "Params"
+msgstr "Tham số"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_api_request_form
+msgid "Params / Headers"
+msgstr "Tham số / Headers"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__tiktok_parent_id
+msgid "Parent Category"
+msgstr "Danh mục cha"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__payload
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_api_request_form
+msgid "Payload"
+msgstr "Dữ liệu gửi (Payload)"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_payment_method
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_payments
+msgid "Payment Methods"
+msgstr "Phương thức thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__payment_term_id
+msgid "Payment Term"
+msgstr "Điều khoản thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__payment_method_code
+msgid "Payments Method Code"
+msgstr "Mã phương thức thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__payment_method_name
+msgid "Payments Method Name"
+msgstr "Tên phương thức thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__payment_method_type
+msgid "Payments Method Type"
+msgstr "Loại phương thức thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_sale_order_form_tiktok_tab
+msgid "Phí & Giảm giá"
+msgstr "Phí & Giảm giá"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_platform_discount
+msgid "Platform Discount"
+msgstr "Giảm giá từ sàn"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__order_number
+msgid "Platform Order No."
+msgstr "Mã đơn sàn TMĐT"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_product_brand
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_product_brands
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_brand_list
+msgid "Product Brands"
+msgstr "Thương hiệu sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_product_category
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_product_categories
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_category_list
+msgid "Product Categories"
+msgstr "Danh mục sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_create_time_from
+msgid "Product Create From"
+msgstr "Ngày tạo SP từ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_create_time_to
+msgid "Product Create To"
+msgstr "Ngày tạo SP đến"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__description
+msgid "Product Description"
+msgstr "Mô tả sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_product_management
+msgid "Product Management"
+msgstr "Quản lý sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__name
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__name
+msgid "Product Name"
+msgstr "Tên sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_page_size
+msgid "Product Page Size"
+msgstr "Số SP mỗi trang"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_status
+msgid "Product Status"
+msgstr "Trạng thái sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_form
+msgid "Product Variant"
+msgstr "Biến thể sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_product_product
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_product_variants
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_list
+msgid "Product Variants"
+msgstr "Biến thể sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_product_template
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_products
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_template_list
+msgid "Products"
+msgstr "Sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_queue_order
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_log_queue_order
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_queue_order_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_queue_order_list
+msgid "Queue Order"
+msgstr "Hàng đợi đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_quotations
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_quotations
+msgid "Quotations"
+msgstr "Báo giá"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.module.category,description:ngminhat_taycat_tiktok.module_category_tiktok
+msgid "Quản lý đơn hàng, sản phẩm, vận hành và cấu hình TikTok Shop"
+msgstr "Quản lý đơn hàng, sản phẩm, vận hành và cấu hình TikTok Shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:res.groups,name:ngminhat_taycat_tiktok.group_tiktok_manager
+msgid "Quản trị"
+msgstr "Quản trị"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_rts_sla
+msgid "RTS SLA"
+msgstr "Hạn sẵn sàng giao (RTS SLA)"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_webhook_form
+msgid "Raw Data"
+msgstr "Dữ liệu thô"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__redirect_url
+msgid "Redirect URL"
+msgstr "URL chuyển hướng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__refresh_token
+msgid "Refresh Token"
+msgstr "Refresh Token"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__refresh_token_expire_in
+msgid "Refresh Token Expire In"
+msgstr "Thời hạn Refresh Token"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__region
+msgid "Region"
+msgstr "Khu vực"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__res_id
+msgid "Resource ID"
+msgstr "ID tài nguyên"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__res_model
+msgid "Resource Model"
+msgstr "Model tài nguyên"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__response
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_api_request_form
+msgid "Response"
+msgstr "Phản hồi"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__list_price
+msgid "Retail Price"
+msgstr "Giá bán lẻ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__sale_id
+msgid "Sale Order"
+msgstr "Đơn bán hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__order_type
+msgid "Sales Channel"
+msgstr "Kênh bán hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_sale_order
+msgid "Sales Order"
+msgstr "Đơn bán hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__team_id
+msgid "Sales Team"
+msgstr "Đội ngũ kinh doanh"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+msgid "Search Product Variants"
+msgstr "Tìm kiếm biến thể sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__seller_base_region
+msgid "Seller Base Region"
+msgstr "Khu vực người bán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_seller_discount
+msgid "Seller Discount"
+msgstr "Giảm giá của shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__seller_name
+msgid "Seller Name"
+msgstr "Tên người bán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_seller_note
+msgid "Seller Note"
+msgstr "Ghi chú người bán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__seller_sku
+msgid "Seller SKU"
+msgstr "SKU người bán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_service
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__service_id
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_service
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_list
+msgid "Service"
+msgstr "Dịch vụ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__name
+msgid "Service Name"
+msgstr "Tên dịch vụ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_settings
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_settings
+msgid "Settings"
+msgstr "Thiết lập"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_shipping_fee
+msgid "Shipping Fee"
+msgstr "Phí vận chuyển"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_shipping_fee_platform_discount
+msgid "Shipping Platform Discount"
+msgstr "Trợ giá ship từ sàn"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_shipping_fee_seller_discount
+msgid "Shipping Seller Discount"
+msgstr "Trợ giá ship từ shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_shop
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__tiktok_shop_id
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_shop
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_list
+msgid "Shop"
+msgstr "Cửa hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__shop_cipher
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__shop_cipher
+msgid "Shop Cipher"
+msgstr "Shop Cipher"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__tiktok_shop_id
+msgid "Shop ID"
+msgstr "ID cửa hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "Shop Info"
+msgstr "Thông tin cửa hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__order_type__shopee
+msgid "Shopee"
+msgstr "Shopee"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__is_size_chart_mandatory
+msgid "Size Chart Mandatory"
+msgstr "Bắt buộc bảng quy đổi kích cỡ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__import_specific_order
+msgid "Specific Order IDs"
+msgstr "Mã đơn hàng cụ thể"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__import_specific_product
+msgid "Specific Product IDs"
+msgstr "Mã sản phẩm cụ thể"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__state
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__state_create
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__state
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_payment_method__active
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_tts_sla
+msgid "TTS SLA"
+msgstr "Hạn giao ĐVVC (TTS SLA)"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+msgid "Template"
+msgstr "Mẫu sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_sale_order_form_tiktok_tab
+msgid "Thông tin đơn hàng TikTok"
+msgstr "Thông tin đơn hàng TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__order_type__tiktok
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_root
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "TikTok"
+msgstr "TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_buyer_message
+msgid "TikTok Buyer Message"
+msgstr "Lời nhắn khách TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_cancel_reason
+msgid "TikTok Cancel Reason"
+msgstr "Lý do hủy TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_carrier_id
+msgid "TikTok Carrier"
+msgstr "ĐVVC TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_create_time
+msgid "TikTok Create Time"
+msgstr "Ngày tạo trên TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_service_id
+msgid "TikTok Delivery Service"
+msgstr "Dịch vụ giao hàng TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_fees_currency_id
+msgid "TikTok Fees Currency"
+msgstr "Tiền tệ phí TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_list
+msgid "TikTok Operations"
+msgstr "Vận hành TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__order_id
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_list
+msgid "TikTok Order ID"
+msgstr "Mã đơn TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_list
+msgid "TikTok Orders"
+msgstr "Đơn hàng TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_payment_method_id
+msgid "TikTok Payment Method"
+msgstr "Phương thức TT TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_template_form
+msgid "TikTok Product"
+msgstr "Sản phẩm TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
+msgid "TikTok Service"
+msgstr "Dịch vụ TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_shop_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__tiktok_shop_id
+#: model:ir.module.category,name:ngminhat_taycat_tiktok.module_category_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_sale_order_form_tiktok_tab
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_search
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "TikTok Shop"
+msgstr "TikTok Shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_order_status
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_list
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_search
+msgid "TikTok Status"
+msgstr "Trạng thái TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_tracking_number
+msgid "TikTok Tracking No."
+msgstr "Mã vận đơn TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_update_time
+msgid "TikTok Update Time"
+msgstr "Cập nhật trên TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_warehouse_id
+msgid "TikTok Warehouse ID"
+msgstr "Mã kho TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_api_request
+msgid "Tiktok API Request Log"
+msgstr "Nhật ký API TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__tiktok_categ_id
+msgid "Tiktok Category"
+msgstr "Danh mục TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_delivery_carrier
+msgid "Tiktok Delivery Carrier"
+msgstr "Đơn vị vận chuyển TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_delivery_service
+msgid "Tiktok Delivery Services"
+msgstr "Dịch vụ vận chuyển TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__tiktok_id
+msgid "Tiktok ID"
+msgstr "Mã TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_import_export_operation
+msgid "Tiktok Operations"
+msgstr "Vận hành TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_payment_method
+msgid "Tiktok Payment Method"
+msgstr "Phương thức thanh toán TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_product_product
+msgid "Tiktok Product"
+msgstr "Sản phẩm TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_product_brand
+msgid "Tiktok Product Brand"
+msgstr "Thương hiệu sản phẩm TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_product_category
+msgid "Tiktok Product Category"
+msgstr "Danh mục sản phẩm TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_id
+msgid "Tiktok Product ID"
+msgstr "Mã sản phẩm TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_product_template
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_tmpl_id
+msgid "Tiktok Product Template"
+msgstr "Mẫu sản phẩm TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_queue_order
+msgid "Tiktok Queue Order"
+msgstr "Hàng đợi đơn hàng TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_sku_id
+msgid "Tiktok SKU ID"
+msgstr "Mã SKU TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_service
+msgid "Tiktok Service"
+msgstr "Dịch vụ TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_shop
+msgid "Tiktok Shop"
+msgstr "TikTok Shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__tiktok_status
+msgid "Tiktok Status"
+msgstr "Trạng thái TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_stock_warehouse
+msgid "Tiktok Stock Warehouse"
+msgstr "Kho hàng TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_webhook
+msgid "Tiktok Webhook Event"
+msgstr "Sự kiện Webhook TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__timestamp
+msgid "Timestamp"
+msgstr "Dấu thời gian"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "Token / Auth"
+msgstr "Token / Xác thực"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__url_get_access_token
+msgid "Token URL"
+msgstr "Đường dẫn lấy Token"
+
+#. module: ngminhat_taycat_tiktok
+#: model:res.groups,comment:ngminhat_taycat_tiktok.group_tiktok_manager
+msgid "Toàn quyền quản trị, logs và cấu hình TikTok Shop."
+msgstr "Toàn quyền quản trị, logs và cấu hình TikTok Shop."
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_tiktok_sale_order_list
+msgid "Tracking No."
+msgstr "Mã vận đơn"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__type
+msgid "Type"
+msgstr "Loại"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__ngminhat_taycat_tiktok_auto_confirm
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Tự động xác nhận đơn TikTok"
+msgstr "Tự động xác nhận đơn TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__url
+msgid "URL"
+msgstr "URL"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__error_has_product_not_link_msg
+msgid "Unlinked Product Message"
+msgstr "Lỗi sản phẩm chưa liên kết"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__export_stock
+msgid "Update Stock to TikTok"
+msgstr "Cập nhật tồn kho lên TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_update_time
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__tiktok_update_time
+msgid "Update Time"
+msgstr "Thời gian cập nhật"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__user_id
+msgid "User"
+msgstr "Người dùng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__user_type
+msgid "User Type"
+msgstr "Loại người dùng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__variant_count
+msgid "Variant Count"
+msgstr "Số biến thể"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__variant_ids
+msgid "Variants"
+msgstr "Biến thể"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_template_form
+msgid "Variants & Mapping"
+msgstr "Biến thể & Liên kết Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.ngminhat_taycat_sale_order_form_tiktok_tab
+msgid "Vận chuyển & Thanh toán"
+msgstr "Vận chuyển & Thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__warehouse_address
+msgid "Warehouse Address"
+msgstr "Địa chỉ kho"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__warehouse_effect_status
+msgid "Warehouse Effect Status"
+msgstr "Trạng thái hiệu lực kho"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__warehouse_status
+msgid "Warehouse Status"
+msgstr "Trạng thái kho"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__warehouse_sub_type
+msgid "Warehouse Sub Type"
+msgstr "Loại kho phụ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__warehouse_type
+msgid "Warehouse Type"
+msgstr "Loại kho"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_warehouse
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_warehouses
+msgid "Warehouses"
+msgstr "Kho hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__warranty_period_id
+msgid "Warranty Period ID"
+msgstr "Mã thời hạn bảo hành"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__warranty_policy
+msgid "Warranty Policy"
+msgstr "Chính sách bảo hành"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_webhook
+#: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_log_webhook
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_webhook_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_webhook_list
+msgid "Webhook Event"
+msgstr "Sự kiện Webhook"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__webhook_type
+msgid "Webhook Type"
+msgstr "Loại Webhook"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__webhook_url
+msgid "Webhook URL"
+msgstr "URL Webhook"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__package_weight
+msgid "Weight with Package"
+msgstr "Trọng lượng đóng gói"
+
+#. module: ngminhat_taycat_tiktok
+#: model:res.groups,comment:ngminhat_taycat_tiktok.group_tiktok_user
+msgid "Xem và xử lý đơn hàng, mapping sản phẩm TikTok Shop."
+msgstr "Xem và xử lý đơn hàng, mapping sản phẩm TikTok Shop."
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+msgid "Đã map Odoo"
+msgstr "Đã map Odoo"

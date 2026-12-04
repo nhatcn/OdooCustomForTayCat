@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_studio.StudioEditor">
+        <div class="o_ngminhat_taycat_studio_root d-flex flex-column h-100 w-100 overflow-hidden">
+            <!-- Top Studio Toolbar -->
+            <div class="o_ngminhat_taycat_studio_topbar d-flex flex-wrap align-items-center justify-content-between px-3 py-2 gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fw-bold text-white d-flex align-items-center gap-2">
+                        <i class="fa fa-paint-brush text-warning"/>
+                        <span>Tay Cat Studio</span>
+                    </span>
+                    <span class="badge bg-dark bg-opacity-50 text-light">
+                        <t t-esc="state.modelLabel"/> (<t t-esc="state.model"/>)
+                    </span>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button
+                            type="button"
+                            class="btn"
+                            t-att-class="state.viewType === 'form' ? 'btn-light fw-bold' : 'btn-outline-light'"
+                            t-on-click="() => this.switchStudioViewType('form')"
+                        >
+                            <i class="fa fa-wpforms me-1"/>Form
+                        </button>
+                        <button
+                            type="button"
+                            class="btn"
+                            t-att-class="state.viewType === 'list' ? 'btn-light fw-bold' : 'btn-outline-light'"
+                            t-on-click="() => this.switchStudioViewType('list')"
+                        >
+                            <i class="fa fa-list me-1"/>List
+                        </button>
+                        <button
+                            type="button"
+                            class="btn"
+                            t-att-class="state.viewType === 'search' ? 'btn-light fw-bold' : 'btn-outline-light'"
+                            t-on-click="() => this.switchStudioViewType('search')"
+                        >
+                            <i class="fa fa-search me-1"/>Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span t-if="state.moveModeSourceXpath" class="badge bg-info text-dark">
+                        Đang chọn vị trí đích để di chuyển...
+                        <a href="#" class="text-dark ms-1 fw-bold" t-on-click.prevent="() => state.moveModeSourceXpath = null">(Hủy)</a>
+                    </span>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-light"
+                        t-att-disabled="state.historyCount === 0 || state.saving"
+                        t-on-click="undoEdit"
+                    >
+                        <i class="fa fa-undo me-1"/>Hoàn tác (<t t-esc="state.historyCount"/>)
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-warning"
+                        t-att-disabled="!state.hasStudioView || state.saving"
+                        t-on-click="resetView"
+                    >
+                        <i class="fa fa-refresh me-1"/>Khôi phục gốc
+                    </button>
+                    <button type="button" class="btn btn-sm btn-danger fw-semibold" t-on-click="closeStudio">
+                        <i class="fa fa-times me-1"/>Đóng Studio
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Studio Body -->
+            <div class="d-flex flex-grow-1 overflow-hidden">
+                <!-- Left Sidebar -->
+                <aside class="o_ngminhat_taycat_studio_sidebar d-flex flex-column border-end bg-white">
+                    <!-- Sidebar Tabs -->
+                    <ul class="nav nav-tabs nav-fill o_ngminhat_taycat_studio_tabs">
+                        <li class="nav-item">
+                            <button
+                                type="button"
+                                class="nav-link"
+                                t-att-class="{ 'active fw-bold': state.activeTab === 'add' }"
+                                t-on-click="() => state.activeTab = 'add'"
+                            >
+                                <i class="fa fa-plus me-1"/>Thêm
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button
+                                type="button"
+                                class="nav-link"
+                                t-att-class="{ 'active fw-bold': state.activeTab === 'props' }"
+                                t-on-click="() => state.activeTab = 'props'"
+                            >
+                                <i class="fa fa-sliders me-1"/>Thuộc tính
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button
+                                type="button"
+                                class="nav-link"
+                                t-att-class="{ 'active fw-bold': state.activeTab === 'view' }"
+                                t-on-click="() => state.activeTab = 'view'"
+                            >
+                                <i class="fa fa-cog me-1"/>View
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Sidebar Tab Content -->
+                    <div class="flex-grow-1 overflow-auto p-3">
+                        <!-- TAB 1: ADD FIELDS & BLOCKS -->
+                        <t t-if="state.activeTab === 'add'">
+                            <div class="mb-2 d-flex justify-content-between align-items-center">
+                                <span class="small fw-bold text-uppercase text-muted">Tạo trường mới</span>
+                                <span t-if="state.selectedNode" class="badge bg-primary-subtle text-primary text-truncate" style="max-width: 145px;">
+                                    Sau: <t t-esc="state.selectedNode.attrs?.string || state.selectedNode.attrs?.name || state.selectedNode.tag"/>
+                                </span>
+                            </div>
+                            <div class="o_ce_field_palette mb-3">
+                                <t t-foreach="newFieldTypes" t-as="ft" t-key="ft.ttype">
+                                    <div
+                                        class="o_ce_palette_item"
+                                        draggable="true"
+                                        t-on-dragstart="(ev) => this.onDragStartNewField(ft.ttype, ev)"
+                                        t-on-click="() => this.openNewFieldForm(ft.ttype)"
+                                        t-att-title="'Click hoặc kéo vào view để tạo trường ' + ft.label"
+                                    >
+                                        <i t-att-class="'fa ' + ft.icon + ' text-primary'"/>
+                                        <span><t t-esc="ft.label"/></span>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <div t-if="state.viewType === 'form'" class="mb-3 d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" t-on-click="addGroupBlock">
+                                    <i class="fa fa-object-group me-1"/>+ Nhóm (Group)
+                                </button>
+                            </div>
+
+                            <hr class="my-2"/>
+                            <div class="small fw-bold text-uppercase text-muted mb-2">Trường có sẵn của Model</div>
+                            <input
+                                type="text"
+                                class="form-control form-control-sm mb-2"
+                                placeholder="Tìm tên trường..."
+                                t-model="state.fieldSearch"
+                            />
+                            <div class="list-group list-group-flush o_ce_existing_fields">
+                                <t t-foreach="filteredExistingFields" t-as="fld" t-key="fld.name">
+                                    <button
+                                        type="button"
+                                        class="list-group-item list-group-item-action py-1 px-2 d-flex justify-content-between align-items-center"
+                                        draggable="true"
+                                        t-on-dragstart="(ev) => this.onDragStartExistingField(fld, ev)"
+                                        t-on-click="() => this.addExistingField(fld)"
+                                    >
+                                        <div class="text-truncate me-2">
+                                            <div class="small fw-semibold text-truncate"><t t-esc="fld.string"/></div>
+                                            <div class="text-muted" style="font-size: 11px;">
+                                                <t t-esc="fld.name"/> (<t t-esc="fld.type"/>)
+                                            </div>
+                                        </div>
+                                        <i class="fa fa-plus text-success small"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </t>
+
+                        <!-- TAB 2: SELECTED ELEMENT PROPERTIES -->
+                        <t t-if="state.activeTab === 'props'">
+                            <div t-if="!state.selectedNode" class="text-center text-muted py-5">
+                                <i class="fa fa-mouse-pointer fa-2x mb-2 d-block"/>
+                                <div class="small">Click vào bất kỳ trường, cột, tab hoặc nút nào ở khung bên phải để chỉnh sửa thuộc tính.</div>
+                            </div>
+                            <div t-else="">
+                                <div class="mb-3 p-2 rounded bg-light border">
+                                    <div class="fw-bold small">
+                                        <span class="badge bg-secondary me-1">&lt;<t t-esc="state.selectedNode.tag"/>&gt;</span>
+                                        <t t-esc="state.selectedNode.attrs?.name || state.selectedNode.attrs?.string || ''"/>
+                                    </div>
+                                    <div class="text-muted text-truncate" style="font-size: 11px;" t-att-title="state.selectedNode.xpath">
+                                        <t t-esc="state.selectedNode.xpath"/>
+                                    </div>
+                                    <div t-if="selectedFieldMeta" class="mt-1" style="font-size: 11px;">
+                                        Kiểu: <b><t t-esc="selectedFieldMeta.type"/></b>
+                                        <t t-if="selectedFieldMeta.relation"> → <t t-esc="selectedFieldMeta.relation"/></t>
+                                        <span t-if="selectedFieldMeta.manual" class="badge bg-info text-dark ms-1">Custom x_</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Nhãn hiển thị (Label)</label>
+                                    <input type="text" class="form-control form-control-sm" t-model="state.propForm.string"/>
+                                </div>
+
+                                <!-- Readonly (Allow Edit or Not) -->
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Cho phép sửa (Readonly)</label>
+                                    <select class="form-select form-select-sm" t-model="state.propForm.readonlyMode">
+                                        <option value="default">Mặc định hệ thống</option>
+                                        <option value="true">Khóa (Chỉ đọc / Không cho edit)</option>
+                                        <option value="false">Mở khóa (Cho phép edit)</option>
+                                        <option value="expr">Điều kiện Python...</option>
+                                    </select>
+                                    <input
+                                        t-if="state.propForm.readonlyMode === 'expr'"
+                                        type="text"
+                                        class="form-control form-control-sm mt-1"
+                                        placeholder="VD: state == 'done'"
+                                        t-model="state.propForm.readonlyExpr"
+                                    />
+                                </div>
+
+                                <!-- Required -->
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Bắt buộc nhập (Required)</label>
+                                    <select class="form-select form-select-sm" t-model="state.propForm.requiredMode">
+                                        <option value="default">Mặc định hệ thống</option>
+                                        <option value="true">Bắt buộc</option>
+                                        <option value="false">Không bắt buộc</option>
+                                        <option value="expr">Điều kiện Python...</option>
+                                    </select>
+                                    <input
+                                        t-if="state.propForm.requiredMode === 'expr'"
+                                        type="text"
+                                        class="form-control form-control-sm mt-1"
+                                        placeholder="VD: state != 'draft'"
+                                        t-model="state.propForm.requiredExpr"
+                                    />
+                                </div>
+
+                                <!-- Invisible -->
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Ẩn / Hiện (Invisible)</label>
+                                    <select class="form-select form-select-sm" t-model="state.propForm.invisibleMode">
+                                        <option value="default">Mặc định hệ thống</option>
+                                        <option value="true">Luôn ẩn</option>
+                                        <option value="false">Luôn hiện</option>
+                                        <option value="expr">Điều kiện Python...</option>
+                                    </select>
+                                    <input
+                                        t-if="state.propForm.invisibleMode === 'expr'"
+                                        type="text"
+                                        class="form-control form-control-sm mt-1"
+                                        placeholder="VD: not partner_id"
+                                        t-model="state.propForm.invisibleExpr"
+                                    />
+                                </div>
+
+                                <!-- List-specific column options -->
+                                <t t-if="state.viewType === 'list' and state.selectedNode.tag === 'field'">
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Ẩn cả cột (column_invisible)</label>
+                                        <select class="form-select form-select-sm" t-model="state.propForm.colInvisibleMode">
+                                            <option value="default">Mặc định</option>
+                                            <option value="true">Ẩn cột</option>
+                                            <option value="false">Hiện cột</option>
+                                            <option value="expr">Điều kiện...</option>
+                                        </select>
+                                        <input
+                                            t-if="state.propForm.colInvisibleMode === 'expr'"
+                                            type="text"
+                                            class="form-control form-control-sm mt-1"
+                                            t-model="state.propForm.colInvisibleExpr"
+                                        />
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Tùy chọn cột (Optional)</label>
+                                        <select class="form-select form-select-sm" t-model="state.propForm.optional">
+                                            <option value="">Bắt buộc hiện trên bảng</option>
+                                            <option value="show">Mặc định hiện (có thể tắt)</option>
+                                            <option value="hide">Mặc định ẩn (bật trong menu cột)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Tính tổng cuối cột (sum)</label>
+                                        <input type="text" class="form-control form-control-sm" placeholder="VD: Tổng cộng" t-model="state.propForm.sum"/>
+                                    </div>
+                                </t>
+
+                                <div class="mb-2" t-if="state.selectedNode.tag === 'field'">
+                                    <label class="form-label small fw-semibold mb-1">Widget</label>
+                                    <input type="text" list="ceStudioWidgets" class="form-control form-control-sm" placeholder="VD: many2many_tags, badge..." t-model="state.propForm.widget"/>
+                                    <datalist id="ceStudioWidgets">
+                                        <t t-foreach="widgetChoices" t-as="w" t-key="w">
+                                            <option t-if="w" t-att-value="w"/>
+                                        </t>
+                                    </datalist>
+                                </div>
+
+                                <div class="mb-2" t-if="state.selectedNode.tag === 'field'">
+                                    <label class="form-label small fw-semibold mb-1">Giới hạn nhóm quyền (Groups XMLID)</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="VD: sales_team.group_sale_manager" t-model="state.propForm.groups"/>
+                                </div>
+
+                                <div class="form-check mb-3" t-if="state.selectedNode.tag === 'field'">
+                                    <input class="form-check-input" type="checkbox" id="propForceSave" t-model="state.propForm.forceSave"/>
+                                    <label class="form-check-label small" for="propForceSave">Force Save (giữ giá trị khi readonly)</label>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-sm btn-primary" t-att-disabled="state.saving" t-on-click="applySelectedProps">
+                                        <i class="fa fa-check me-1"/>Áp dụng thay đổi
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="startMoveSelected">
+                                        <i class="fa fa-arrows me-1"/>Di chuyển vị trí...
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="removeSelectedNode">
+                                        <i class="fa fa-eye-slash me-1"/>Gỡ / Ẩn khỏi view
+                                    </button>
+                                    <button
+                                        t-if="selectedFieldMeta and selectedFieldMeta.manual"
+                                        type="button"
+                                        class="btn btn-sm btn-danger"
+                                        t-on-click="deleteCustomField"
+                                    >
+                                        <i class="fa fa-trash me-1"/>Xóa hẳn trường custom (<t t-esc="selectedFieldMeta.name"/>)
+                                    </button>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- TAB 3: VIEW & MASS EDIT SETTINGS -->
+                        <t t-if="state.activeTab === 'view'">
+                            <div class="small fw-bold text-uppercase text-muted mb-2">Cấu hình chung cho View</div>
+                            <t t-if="state.viewType === 'list'">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">
+                                        <i class="fa fa-th-list text-primary me-1"/>Edit hàng loạt (multi_edit)
+                                    </label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.multi_edit">
+                                        <option value="default">Mặc định</option>
+                                        <option value="1">BẬT - Cho phép tích nhiều dòng để sửa</option>
+                                        <option value="0">TẮT</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Sửa trực tiếp trên dòng (editable)</label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.editable">
+                                        <option value="default">Mở Form (Không sửa trực tiếp)</option>
+                                        <option value="bottom">Sửa trực tiếp - Thêm dòng ở dưới (bottom)</option>
+                                        <option value="top">Sửa trực tiếp - Thêm dòng ở trên (top)</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">Nút mở Form trên dòng (open_form_view)</label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.open_form_view">
+                                        <option value="default">Mặc định</option>
+                                        <option value="1">Có</option>
+                                        <option value="0">Không</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold mb-1">Sắp xếp mặc định (default_order)</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="VD: create_date desc" t-model="state.viewForm.default_order"/>
+                                </div>
+                            </t>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold mb-1">Cho Tạo (create)</label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.create">
+                                        <option value="default">Mặc định</option>
+                                        <option value="1">Cho phép</option>
+                                        <option value="0">Khóa</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold mb-1">Cho Sửa (edit)</label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.edit">
+                                        <option value="default">Mặc định</option>
+                                        <option value="1">Cho phép</option>
+                                        <option value="0">Khóa</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold mb-1">Cho Xóa (delete)</label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.delete">
+                                        <option value="default">Mặc định</option>
+                                        <option value="1">Cho phép</option>
+                                        <option value="0">Khóa</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-semibold mb-1">Nhân bản (duplicate)</label>
+                                    <select class="form-select form-select-sm" t-model="state.viewForm.duplicate">
+                                        <option value="default">Mặc định</option>
+                                        <option value="1">Cho phép</option>
+                                        <option value="0">Khóa</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-sm btn-primary" t-att-disabled="state.saving" t-on-click="applyViewSettings">
+                                    <i class="fa fa-save me-1"/>Lưu cài đặt View
+                                </button>
+                            </div>
+                        </t>
+                    </div>
+                </aside>
+
+                <!-- Right Interactive Preview Canvas -->
+                <main class="o_ngminhat_taycat_studio_canvas flex-grow-1 overflow-auto p-4 position-relative">
+                    <div t-if="state.loading" class="text-center py-5">
+                        <i class="fa fa-spinner fa-spin fa-2x text-primary"/>
+                        <div class="mt-2 text-muted">Đang tải cấu trúc View...</div>
+                    </div>
+
+                    <!-- LIST VIEW CANVAS -->
+                    <t t-elif="state.viewType === 'list' and state.archTree">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold">Danh sách (List View)</span>
+                                    <span t-if="state.viewForm.multi_edit === '1'" class="badge bg-success">
+                                        <i class="fa fa-check me-1"/>Edit hàng loạt: BẬT
+                                    </span>
+                                    <span t-else="" class="badge bg-secondary">Edit hàng loạt: TẮT</span>
+                                    <span t-if="state.viewForm.editable !== 'default'" class="badge bg-info text-dark">
+                                        Editable: <t t-esc="state.viewForm.editable"/>
+                                    </span>
+                                    <span t-if="state.viewForm.default_order" class="badge bg-light text-dark border">
+                                        Order: <t t-esc="state.viewForm.default_order"/>
+                                    </span>
+                                </div>
+                                <small class="text-muted">Kéo thả cột để đổi vị trí hoặc click cột để chỉnh thuộc tính / khóa edit / optional</small>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered mb-0 o_ngminhat_taycat_studio_list_table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width: 36px;" class="text-center text-muted">
+                                                <input type="checkbox" disabled="1"/>
+                                            </th>
+                                            <t t-foreach="listColumns" t-as="col" t-key="col.node_id">
+                                                <t t-set="flags" t-value="nodeBadgeFlags(col)"/>
+                                                <th
+                                                    class="o_ngminhat_taycat_studio_col_th"
+                                                    t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === col.xpath, 'opacity-50': flags.invisible }"
+                                                    draggable="true"
+                                                    t-on-dragstart="(ev) => this.onDragStartNode(col, ev)"
+                                                    t-on-dragover="onDragOver"
+                                                    t-on-drop="(ev) => this.onDropOnNode(col, 'after', ev)"
+                                                    t-on-click="(ev) => this.onNodeClick(col, ev)"
+                                                >
+                                                    <div class="d-flex align-items-center justify-content-between gap-1">
+                                                        <span class="text-truncate">
+                                                            <t t-esc="col.attrs?.string || col.field_info?.string || col.attrs?.name || col.tag"/>
+                                                        </span>
+                                                        <span class="d-flex gap-1">
+                                                            <i t-if="flags.readonly" class="fa fa-lock text-warning" title="Readonly"/>
+                                                            <i t-if="flags.required" class="fa fa-asterisk text-danger" title="Required"/>
+                                                            <i t-if="flags.invisible" class="fa fa-eye-slash text-secondary" title="Invisible"/>
+                                                            <span t-if="flags.optional" class="badge bg-light text-dark border" style="font-size: 9px;">
+                                                                <t t-esc="flags.optional"/>
+                                                            </span>
+                                                        </span>
+                                                    </div>
+                                                    <div class="text-muted fw-normal" style="font-size: 10px;">
+                                                        <t t-esc="col.attrs?.name || col.tag"/>
+                                                    </div>
+                                                </th>
+                                            </t>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="[1, 2, 3]" t-as="rowIdx" t-key="rowIdx">
+                                            <td class="text-center"><input type="checkbox" disabled="1"/></td>
+                                            <t t-foreach="listColumns" t-as="col" t-key="col.node_id">
+                                                <td class="text-muted small">
+                                                    <span t-if="col.tag === 'button'" class="btn btn-xs btn-outline-secondary py-0 px-1 disabled">
+                                                        <t t-esc="col.attrs?.string || 'Button'"/>
+                                                    </span>
+                                                    <span t-else="">—</span>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- SEARCH VIEW CANVAS -->
+                    <t t-elif="state.viewType === 'search' and state.archTree">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-bold">Cấu trúc Search View</div>
+                            <div class="card-body d-flex flex-wrap gap-2">
+                                <t t-foreach="searchItems" t-as="item" t-key="item.node_id">
+                                    <div
+                                        class="o_ngminhat_taycat_studio_chip p-2 border rounded"
+                                        t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === item.xpath }"
+                                        t-on-click="(ev) => this.onNodeClick(item, ev)"
+                                    >
+                                        <span class="badge bg-secondary me-1"><t t-esc="item.tag"/></span>
+                                        <span class="fw-semibold small"><t t-esc="item.attrs?.string || item.attrs?.name || item.tag"/></span>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- FORM VIEW CANVAS -->
+                    <t t-elif="state.viewType === 'form' and state.archTree">
+                        <div class="o_ngminhat_taycat_studio_form_sheet mx-auto bg-white shadow-sm border rounded p-3">
+                            <t t-call="ngminhat_taycat_studio.FormNode">
+                                <t t-set="node" t-value="state.archTree"/>
+                            </t>
+                        </div>
+                    </t>
+                </main>
+            </div>
+
+            <!-- Modal for Creating New Custom Field -->
+            <div t-if="state.showNewFieldForm" class="o_ngminhat_taycat_studio_modal_backdrop d-flex align-items-center justify-content-center">
+                <div class="card shadow-lg o_ngminhat_taycat_studio_modal">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="fa fa-plus-circle text-primary me-1"/>Thêm Trường Mới (<t t-esc="state.newFieldSpec.ttype"/>)</span>
+                        <button type="button" class="btn-close" t-on-click="() => state.showNewFieldForm = false"/>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-light border py-1 px-2 small mb-2">
+                            Vị trí chèn: <b><t t-esc="state.newFieldPlacement.position"/></b> → <code><t t-esc="state.newFieldPlacement.target_label"/></code>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Nhãn trường (Label) *</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="VD: Ghi chú sản xuất" t-model="state.newFieldSpec.label"/>
+                        </div>
+                        <div class="mb-2" t-if="state.newFieldSpec.ttype === 'selection'">
+                            <label class="form-label small fw-semibold mb-1">Danh sách lựa chọn (mỗi dòng 1 mục, hoặc key:Nhãn)</label>
+                            <textarea class="form-control form-control-sm" rows="4" t-model="state.newFieldSpec.selection_options"/>
+                        </div>
+                        <div class="mb-2" t-if="['many2one', 'many2many', 'one2many'].includes(state.newFieldSpec.ttype)">
+                            <label class="form-label small fw-semibold mb-1">Model liên kết *</label>
+                            <input type="text" class="form-control form-control-sm mb-1" placeholder="Lọc model (VD: res.partner, product.template)..." t-model="state.modelSearch"/>
+                            <select class="form-select form-select-sm" t-model="state.newFieldSpec.relation">
+                                <option value="">-- Chọn Model --</option>
+                                <t t-foreach="filteredTargetModels" t-as="tm" t-key="tm.model">
+                                    <option t-att-value="tm.model"><t t-esc="tm.name"/> (<t t-esc="tm.model"/>)</option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="mb-2" t-if="state.newFieldSpec.ttype === 'one2many'">
+                            <label class="form-label small fw-semibold mb-1">Tên trường Many2one nghịch đảo trên model đích *</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="VD: x_studio_order_id" t-model="state.newFieldSpec.relation_field"/>
+                        </div>
+                        <div class="mb-2" t-if="state.newFieldSpec.ttype === 'related'">
+                            <label class="form-label small fw-semibold mb-1">Đường dẫn Related *</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="VD: partner_id.phone" t-model="state.newFieldSpec.related"/>
+                            <div class="form-check mt-1">
+                                <input class="form-check-input" type="checkbox" id="newFldStore" t-model="state.newFieldSpec.store"/>
+                                <label class="form-check-label small" for="newFldStore">Lưu trong DB (Store)</label>
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-1">
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="newFldRO" t-model="state.newFieldSpec.field_readonly"/>
+                                    <label class="form-check-label small" for="newFldRO">Chỉ đọc (Readonly)</label>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="newFldReq" t-model="state.newFieldSpec.field_required"/>
+                                    <label class="form-check-label small" for="newFldReq">Bắt buộc (Required)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => state.showNewFieldForm = false">Hủy</button>
+                        <button type="button" class="btn btn-sm btn-primary" t-att-disabled="state.saving" t-on-click="submitNewField">Tạo &amp; Chèn</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Recursive Form Canvas Node Renderer -->
+    <t t-name="ngminhat_taycat_studio.FormNode">
+        <t t-if="node.tag === 'form'">
+            <t t-foreach="node.children" t-as="ch" t-key="ch.node_id">
+                <t t-call="ngminhat_taycat_studio.FormNode"><t t-set="node" t-value="ch"/></t>
+            </t>
+        </t>
+        <t t-elif="node.tag === 'header'">
+            <div class="o_ngminhat_taycat_studio_header p-2 mb-3 rounded border bg-light d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-secondary me-1">HEADER</span>
+                <t t-foreach="node.children" t-as="ch" t-key="ch.node_id">
+                    <t t-call="ngminhat_taycat_studio.FormNode"><t t-set="node" t-value="ch"/></t>
+                </t>
+            </div>
+        </t>
+        <t t-elif="node.tag === 'sheet'">
+            <div class="o_ngminhat_taycat_studio_sheet" t-on-dragover="onDragOver" t-on-drop="(ev) => this.onDropOnNode(node, 'inside', ev)">
+                <t t-foreach="node.children" t-as="ch" t-key="ch.node_id">
+                    <t t-call="ngminhat_taycat_studio.FormNode"><t t-set="node" t-value="ch"/></t>
+                </t>
+            </div>
+        </t>
+        <t t-elif="node.tag === 'notebook'">
+            <t t-set="pages" t-value="(node.children || []).filter(c => c.tag === 'page')"/>
+            <t t-set="activeIdx" t-value="getActivePageIndex(node)"/>
+            <div class="mt-3 border rounded">
+                <ul class="nav nav-tabs px-2 pt-2 bg-light">
+                    <t t-foreach="pages" t-as="pg" t-key="pg.node_id">
+                        <li class="nav-item">
+                            <a
+                                href="#"
+                                class="nav-link py-1 px-3 small"
+                                t-att-class="{ 'active fw-bold': pg_index === activeIdx, 'o_ce_selected': state.selectedNode?.xpath === pg.xpath }"
+                                t-on-click.prevent="(ev) => this.onClickNotebookPage(node, pg, pg_index, ev)"
+                            >
+                                <t t-esc="pg.attrs?.string || pg.attrs?.name || 'Tab'"/>
+                            </a>
+                        </li>
+                    </t>
+                    <li class="nav-item ms-1">
+                        <button type="button" class="btn btn-sm btn-link text-primary py-1" t-on-click="() => this.addNotebookPage(node)">
+                            + Thêm Tab
+                        </button>
+                    </li>
+                </ul>
+                <div class="p-3" t-if="pages[activeIdx]">
+                    <t t-set="activePage" t-value="pages[activeIdx]"/>
+                    <div t-on-dragover="onDragOver" t-on-drop="(ev) => this.onDropOnNode(activePage, 'inside', ev)">
+                        <t t-foreach="activePage.children" t-as="ch" t-key="ch.node_id">
+                            <t t-call="ngminhat_taycat_studio.FormNode"><t t-set="node" t-value="ch"/></t>
+                        </t>
+                        <div t-if="!activePage.children.length" class="text-muted small py-3 text-center border border-dashed rounded">
+                            Tab trống — kéo trường vào đây hoặc chọn tab này rồi bấm thêm trường ở Sidebar.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+        <t t-elif="node.tag === 'group'">
+            <div
+                class="o_ngminhat_taycat_studio_group p-2 mb-2 rounded border"
+                t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === node.xpath }"
+                t-on-dragover="onDragOver"
+                t-on-drop="(ev) => this.onDropOnNode(node, 'inside', ev)"
+                t-on-click="(ev) => this.onNodeClick(node, ev)"
+            >
+                <div t-if="node.attrs?.string" class="fw-bold small text-uppercase text-primary mb-2 border-bottom pb-1">
+                    <t t-esc="node.attrs.string"/>
+                </div>
+                <div class="row g-2">
+                    <t t-foreach="node.children" t-as="ch" t-key="ch.node_id">
+                        <div t-att-class="ch.tag === 'group' ? 'col-md-6' : 'col-12'">
+                            <t t-call="ngminhat_taycat_studio.FormNode"><t t-set="node" t-value="ch"/></t>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+        <t t-elif="node.tag === 'field'">
+            <t t-set="flags" t-value="nodeBadgeFlags(node)"/>
+            <div
+                class="o_ngminhat_taycat_studio_field_box p-2 rounded border d-flex align-items-center justify-content-between gap-2 mb-1"
+                t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === node.xpath, 'opacity-50': flags.invisible }"
+                draggable="true"
+                t-on-dragstart="(ev) => this.onDragStartNode(node, ev)"
+                t-on-dragover="onDragOver"
+                t-on-drop="(ev) => this.onDropOnNode(node, 'after', ev)"
+                t-on-click="(ev) => this.onNodeClick(node, ev)"
+            >
+                <div class="d-flex align-items-center gap-2 text-truncate">
+                    <i class="fa fa-bars text-muted small"/>
+                    <span class="fw-semibold small text-truncate">
+                        <t t-esc="node.attrs?.string || node.field_info?.string || node.attrs?.name"/>
+                    </span>
+                    <span class="text-muted" style="font-size: 11px;">
+                        (<t t-esc="node.attrs?.name"/>)
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <span t-if="flags.manual" class="badge bg-info text-dark" style="font-size: 10px;">x_</span>
+                    <span t-if="node.field_info?.type" class="badge bg-light text-dark border" style="font-size: 10px;">
+                        <t t-esc="node.field_info.type"/>
+                    </span>
+                    <i t-if="flags.readonly" class="fa fa-lock text-warning" title="Readonly"/>
+                    <i t-if="flags.required" class="fa fa-asterisk text-danger" title="Required"/>
+                    <i t-if="flags.invisible" class="fa fa-eye-slash text-secondary" title="Invisible"/>
+                </div>
+            </div>
+        </t>
+        <t t-elif="node.tag === 'button'">
+            <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary o_ngminhat_taycat_studio_btn"
+                t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === node.xpath }"
+                t-on-click="(ev) => this.onNodeClick(node, ev)"
+            >
+                <i t-if="node.attrs?.icon" t-att-class="'fa ' + node.attrs.icon + ' me-1'"/>
+                <t t-esc="node.attrs?.string || node.attrs?.name || 'Button'"/>
+            </button>
+        </t>
+        <t t-elif="node.tag === 'separator'">
+            <div
+                class="border-bottom fw-bold small text-uppercase text-muted my-2 pb-1"
+                t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === node.xpath }"
+                t-on-click="(ev) => this.onNodeClick(node, ev)"
+            >
+                <t t-esc="node.attrs?.string || 'Separator'"/>
+            </div>
+        </t>
+        <t t-elif="node.tag === 'chatter'">
+            <div class="mt-3 p-2 border rounded bg-light text-muted small text-center">
+                <i class="fa fa-comments me-1"/>Chatter / Lịch sử trao đổi
+            </div>
+        </t>
+        <t t-else="">
+            <div
+                t-if="node.children and node.children.length"
+                class="o_ngminhat_taycat_studio_container mb-1"
+                t-att-class="{ 'o_ce_selected': state.selectedNode?.xpath === node.xpath }"
+            >
+                <t t-foreach="node.children" t-as="ch" t-key="ch.node_id">
+                    <t t-call="ngminhat_taycat_studio.FormNode"><t t-set="node" t-value="ch"/></t>
+                </t>
+            </div>
+        </t>
+    </t>
+</templates>

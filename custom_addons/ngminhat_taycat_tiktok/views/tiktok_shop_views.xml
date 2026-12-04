@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tiktok_shop_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.shop.list</field>
+        <field name="model">tiktok.shop</field>
+        <field name="arch" type="xml">
+            <list string="Shop">
+                <field name="name"/>
+                <field name="tiktok_shop_id"/>
+                <field name="seller_name"/>
+                <field name="region"/>
+                <field name="state" widget="badge"/>
+                <field name="warehouse_id"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_shop_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.shop.form</field>
+        <field name="model">tiktok.shop</field>
+        <field name="arch" type="xml">
+            <form string="TikTok Shop">
+                <sheet>
+                    <group>
+                        <group string="Shop Info">
+                            <field name="name"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="seller_name"/>
+                            <field name="region"/>
+                            <field name="seller_base_region"/>
+                            <field name="service_id"/>
+                            <field name="state"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Odoo Configuration">
+                            <field name="partner_id"/>
+                            <field name="warehouse_id"/>
+                            <field name="team_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Token / Auth">
+                            <group>
+                                <field name="open_id"/>
+                                <field name="shop_cipher"/>
+                                <field name="access_token_expire_in"/>
+                                <field name="refresh_token_expire_in"/>
+                                <field name="access_token"/>
+                                <field name="refresh_token"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tiktok_shop" model="ir.actions.act_window">
+        <field name="name">Shop</field>
+        <field name="res_model">tiktok.shop</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_tiktok_service_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.service.list</field>
+        <field name="model">tiktok.service</field>
+        <field name="arch" type="xml">
+            <list string="Service">
+                <field name="name"/>
+                <field name="app_id"/>
+                <field name="app_key"/>
+                <field name="api_url"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_service_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.service.form</field>
+        <field name="model">tiktok.service</field>
+        <field name="arch" type="xml">
+            <form string="TikTok Service">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="app_id"/>
+                            <field name="app_key"/>
+                            <field name="app_secret"/>
+                            <field name="version"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="api_url"/>
+                            <field name="authorization_link"/>
+                            <field name="url_get_access_token"/>
+                            <field name="redirect_url"/>
+                            <field name="webhook_url"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tiktok_service" model="ir.actions.act_window">
+        <field name="name">Service</field>
+        <field name="res_model">tiktok.service</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Settings -->
+    <record id="res_config_settings_view_form_tiktok" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.res.config.settings.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="TikTok" name="ngminhat_taycat_tiktok" groups="ngminhat_taycat_tiktok.group_tiktok_manager">
+                    <block title="Cấu hình TikTok Shop" name="ngminhat_taycat_tiktok_settings_block">
+                        <setting string="Tự động xác nhận đơn TikTok">
+                            <field name="ngminhat_taycat_tiktok_auto_confirm"/>
+                        </setting>
+                        <setting string="Kho mặc định TikTok">
+                            <field name="ngminhat_taycat_tiktok_default_warehouse_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_tiktok_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ngminhat_taycat_tiktok', 'bin_size': False}</field>
+    </record>
+
+    <record id="action_tiktok_carrier" model="ir.actions.act_window">
+        <field name="name">Delivery Carriers</field>
+        <field name="res_model">tiktok.delivery.carrier</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_tiktok_payment_method" model="ir.actions.act_window">
+        <field name="name">Payment Methods</field>
+        <field name="res_model">tiktok.payment.method</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_tiktok_warehouse" model="ir.actions.act_window">
+        <field name="name">Warehouses</field>
+        <field name="res_model">tiktok.stock.warehouse</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

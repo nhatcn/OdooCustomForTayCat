@@ -2106,7 +2106,9 @@ msgid "Coupons & Loyalty"
 msgstr "쿠폰 및 적립"
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_report__create_date
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_quotation
+#: model_terms:ir.ui.view,arch_db:sale.view_order_product_search
 msgid "Create Date"
 msgstr "작성일자"
 

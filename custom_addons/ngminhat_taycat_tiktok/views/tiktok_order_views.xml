@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ngminhat_taycat_tiktok_sale_order_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.sale.order.list</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="string">TikTok Orders</attribute>
+                <attribute name="default_order">create_date desc</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="tiktok_id" string="TikTok Order ID" optional="show"/>
+                <field name="tiktok_shop_id" optional="show"/>
+                <field name="tiktok_order_status" string="TikTok Status" optional="show" widget="badge"/>
+                <field name="tiktok_tracking_number" string="Tracking No." optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="after">
+                <field name="tiktok_create_time" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_tiktok_sale_order_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.sale.order.search</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="filter_domain">['|', '|', '|', '|', ('name', 'ilike', self), ('tiktok_id', 'ilike', self), ('tiktok_tracking_number', 'ilike', self), ('client_order_ref', 'ilike', self), ('partner_id', 'child_of', self)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="tiktok_id"/>
+                <field name="tiktok_tracking_number"/>
+                <field name="tiktok_shop_id"/>
+                <field name="tiktok_order_status"/>
+            </xpath>
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <separator/>
+                <filter string="Chưa map sản phẩm" name="unlinked_products" domain="[('tiktok_has_unlinked_product', '=', True)]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="TikTok Shop" name="group_tiktok_shop" domain="[]" context="{'group_by': 'tiktok_shop_id'}"/>
+                <filter string="TikTok Status" name="group_tiktok_status" domain="[]" context="{'group_by': 'tiktok_order_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_sale_order_form_tiktok_tab" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.sale.order.form.tiktok.tab</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="tiktok_info" string="TikTok Shop" invisible="order_type != 'tiktok'">
+                    <group>
+                        <group string="Thông tin đơn hàng TikTok">
+                            <field name="order_type" readonly="1"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="tiktok_id"/>
+                            <field name="order_number"/>
+                            <field name="tiktok_order_status"/>
+                            <field name="tiktok_ext_status"/>
+                            <field name="tiktok_create_time"/>
+                            <field name="tiktok_update_time"/>
+                        </group>
+                        <group string="Vận chuyển &amp; Thanh toán">
+                            <field name="tiktok_tracking_number"/>
+                            <field name="tiktok_carrier_id"/>
+                            <field name="tiktok_service_id"/>
+                            <field name="tiktok_payment_method_id"/>
+                            <field name="tiktok_fulfillment_type"/>
+                            <field name="tiktok_is_cod"/>
+                            <field name="tiktok_warehouse_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Phí &amp; Giảm giá">
+                            <field name="tiktok_original_shipping_fee"/>
+                            <field name="tiktok_shipping_fee"/>
+                            <field name="tiktok_platform_discount"/>
+                            <field name="tiktok_seller_discount"/>
+                            <field name="tiktok_shipping_fee_platform_discount"/>
+                            <field name="tiktok_shipping_fee_seller_discount"/>
+                        </group>
+                        <group string="Ghi chú">
+                            <field name="tiktok_buyer_message"/>
+                            <field name="tiktok_seller_note"/>
+                            <field name="tiktok_cancel_reason"/>
+                            <field name="tiktok_has_unlinked_product"/>
+                            <field name="error_message_tiktok"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_tiktok_orders" model="ir.actions.act_window">
+        <field name="name">Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,calendar,activity</field>
+        <field name="view_id" ref="ngminhat_taycat_tiktok_sale_order_list"/>
+        <field name="search_view_id" ref="ngminhat_taycat_tiktok_sale_order_search"/>
+        <field name="domain">[('order_type', '=', 'tiktok')]</field>
+        <field name="context">{'default_order_type': 'tiktok'}</field>
+    </record>
+
+    <record id="action_tiktok_quotations" model="ir.actions.act_window">
+        <field name="name">Quotations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,pivot,graph,calendar,activity</field>
+        <field name="view_id" ref="ngminhat_taycat_tiktok_sale_order_list"/>
+        <field name="search_view_id" ref="ngminhat_taycat_tiktok_sale_order_search"/>
+        <field name="domain">[('order_type', '=', 'tiktok'), ('state', 'in', ('draft', 'sent', 'cancel'))]</field>
+        <field name="context">{'default_order_type': 'tiktok'}</field>
+    </record>
+
+    <record id="action_tiktok_customers" model="ir.actions.act_window">
+        <field name="name">Customers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('sale_order_ids.order_type', '=', 'tiktok')]</field>
+    </record>
+</odoo>

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Operations -->
+    <record id="view_tiktok_operation_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.operation.form</field>
+        <field name="model">tiktok.import.export.operation</field>
+        <field name="arch" type="xml">
+            <form string="TikTok Operations">
+                <header>
+                    <button name="action_execute" string="Execute" type="object" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tiktok_shop_id"/>
+                            <field name="operations"/>
+                            <field name="order_page_size"/>
+                            <field name="product_page_size"/>
+                        </group>
+                        <group>
+                            <field name="order_status"/>
+                            <field name="import_specific_order"/>
+                            <field name="order_create_time_from"/>
+                            <field name="order_create_time_to"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tiktok_operation_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.operation.list</field>
+        <field name="model">tiktok.import.export.operation</field>
+        <field name="arch" type="xml">
+            <list string="TikTok Operations">
+                <field name="tiktok_shop_id"/>
+                <field name="operations"/>
+                <field name="order_status"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tiktok_operations" model="ir.actions.act_window">
+        <field name="name">Operations</field>
+        <field name="res_model">tiktok.import.export.operation</field>
+        <field name="view_mode">form,list</field>
+    </record>
+
+    <!-- Logs: API Request -->
+    <record id="view_tiktok_api_request_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.api.request.list</field>
+        <field name="model">tiktok.api.request</field>
+        <field name="arch" type="xml">
+            <list string="API Request">
+                <field name="create_date"/>
+                <field name="tiktok_shop_id"/>
+                <field name="method"/>
+                <field name="url"/>
+                <field name="state" widget="badge"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_api_request_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.api.request.form</field>
+        <field name="model">tiktok.api.request</field>
+        <field name="arch" type="xml">
+            <form string="API Request">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="method"/>
+                            <field name="url"/>
+                        </group>
+                        <group>
+                            <field name="state"/>
+                            <field name="message"/>
+                            <field name="res_model"/>
+                            <field name="res_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payload"><field name="payload"/></page>
+                        <page string="Response"><field name="response"/></page>
+                        <page string="Params / Headers">
+                            <field name="params"/>
+                            <field name="headers"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tiktok_api_request" model="ir.actions.act_window">
+        <field name="name">API Request</field>
+        <field name="res_model">tiktok.api.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Logs: Queue Order -->
+    <record id="view_tiktok_queue_order_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.queue.order.list</field>
+        <field name="model">tiktok.queue.order</field>
+        <field name="arch" type="xml">
+            <list string="Queue Order">
+                <field name="create_date"/>
+                <field name="tiktok_shop_id"/>
+                <field name="order_id"/>
+                <field name="sale_id"/>
+                <field name="state_create" widget="badge"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_queue_order_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.queue.order.form</field>
+        <field name="model">tiktok.queue.order</field>
+        <field name="arch" type="xml">
+            <form string="Queue Order">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="order_id"/>
+                            <field name="sale_id"/>
+                        </group>
+                        <group>
+                            <field name="state_create"/>
+                            <field name="error"/>
+                            <field name="message"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Order Data"><field name="order_data"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tiktok_queue_order" model="ir.actions.act_window">
+        <field name="name">Queue Order</field>
+        <field name="res_model">tiktok.queue.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Logs: Webhook Event -->
+    <record id="view_tiktok_webhook_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.webhook.list</field>
+        <field name="model">tiktok.webhook</field>
+        <field name="arch" type="xml">
+            <list string="Webhook Event">
+                <field name="create_date"/>
+                <field name="tiktok_shop_id"/>
+                <field name="webhook_type"/>
+                <field name="state" widget="badge"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_webhook_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.webhook.form</field>
+        <field name="model">tiktok.webhook</field>
+        <field name="arch" type="xml">
+            <form string="Webhook Event">
+                <sheet>
+                    <group>
+                        <field name="tiktok_shop_id"/>
+                        <field name="webhook_type"/>
+                        <field name="state"/>
+                        <field name="timestamp"/>
+                        <field name="message"/>
+                    </group>
+                    <notebook>
+                        <page string="Raw Data"><field name="data"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tiktok_webhook" model="ir.actions.act_window">
+        <field name="name">Webhook Event</field>
+        <field name="res_model">tiktok.webhook</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

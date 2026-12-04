@@ -1,0 +1,1017 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ngminhat_taycat_studio
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 15:58+0000\n"
+"PO-Revision-Date: 2026-12-03 15:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "(Hủy)"
+msgstr "(Hủy)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "+ Nhóm (Group)"
+msgstr "+ Nhóm (Group)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "+ Thêm Tab"
+msgstr "+ Thêm Tab"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "-- Chọn Model --"
+msgstr "-- Chọn Model --"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "App name is required."
+msgstr "Vui lòng nhập tên App."
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__arch_db
+msgid "Arch Db"
+msgstr "Cấu trúc XML"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Biểu tượng"
+msgstr "Biểu tượng"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "BẬT - Cho phép tích nhiều dòng để sửa"
+msgstr "BẬT - Cho phép tích nhiều dòng để sửa"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/systray/studio_systray.xml:0
+msgid "Bật / Tắt Tay Cat Studio"
+msgstr "Bật / Tắt Tay Cat Studio"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Bật sẵn Edit hàng loạt (multi_edit)"
+msgstr "Bật sẵn Edit hàng loạt (multi_edit)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Bắt buộc"
+msgstr "Bắt buộc"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Bắt buộc (Required)"
+msgstr "Bắt buộc (Required)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Bắt buộc hiện trên bảng"
+msgstr "Bắt buộc hiện trên bảng"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Bắt buộc nhập (Required)"
+msgstr "Bắt buộc nhập (Required)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Cannot move an element onto itself."
+msgstr "Không thể di chuyển phần tử vào chính nó."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Chatter / Lịch sử trao đổi"
+msgstr "Chatter / Lịch sử trao đổi"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cho Sửa (edit)"
+msgstr "Cho Sửa (edit)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cho Tạo (create)"
+msgstr "Cho Tạo (create)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cho Xóa (delete)"
+msgstr "Cho Xóa (delete)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cho phép"
+msgstr "Cho phép"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cho phép sửa (Readonly)"
+msgstr "Cho phép sửa (Readonly)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Chế độ Studio Trang Home"
+msgstr "Chế độ Studio Trang Home"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Chỉ đọc (Readonly)"
+msgstr "Chỉ đọc (Readonly)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Chỉnh sửa App:"
+msgstr "Chỉnh sửa App:"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid ""
+"Click vào bất kỳ trường, cột, tab hoặc nút nào ở khung bên phải để chỉnh sửa"
+" thuộc tính."
+msgstr "Click vào bất kỳ trường, cột, tab hoặc nút nào ở khung bên phải để chỉnh sửa thuộc tính."
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Custom x_"
+msgstr "Tùy chỉnh x_"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Có"
+msgstr "Có"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cấu hình chung cho View"
+msgstr "Cấu hình chung cho View"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Cấu trúc Search View"
+msgstr "Cấu trúc Search View"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Danh sách (List View)"
+msgstr "Danh sách (List View)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Danh sách lựa chọn (mỗi dòng 1 mục, hoặc key:Nhãn)"
+msgstr "Danh sách lựa chọn (mỗi dòng 1 mục, hoặc key:Nhãn)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Di chuyển vị trí..."
+msgstr "Di chuyển vị trí..."
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Edit hàng loạt (multi_edit)"
+msgstr "Edit hàng loạt (multi_edit)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Edit hàng loạt: BẬT"
+msgstr "Edit hàng loạt: BẬT"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Edit hàng loạt: TẮT"
+msgstr "Edit hàng loạt: TẮT"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Editable:"
+msgstr "Sửa trực tiếp:"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+msgid "Enter your password"
+msgstr "Nhập mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+msgid "Enter your username"
+msgstr "Nhập tên đăng nhập"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Field '%s' does not exist on %s."
+msgstr "Trường '%s' không tồn tại trên %s."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Field '%s' is not relational."
+msgstr "Trường '%s' không phải kiểu quan hệ."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Force Save (giữ giá trị khi readonly)"
+msgstr "Force Save (giữ giá trị khi readonly)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Form"
+msgstr "Biểu mẫu (Form)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Giới hạn nhóm quyền (Groups XMLID)"
+msgstr "Giới hạn nhóm quyền (Groups XMLID)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Gỡ / Ẩn khỏi view"
+msgstr "Gỡ / Ẩn khỏi view"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "HEADER"
+msgstr "THANH ĐẦU TRANG (HEADER)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Hiển thị"
+msgstr "Hiển thị"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Hiện cột"
+msgstr "Hiện cột"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.actions.client,name:ngminhat_taycat_studio.action_home_menu
+msgid "Home"
+msgstr "Trang chủ"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Hoàn tác ("
+msgstr "Hoàn tác ("
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Hủy"
+msgstr "Hủy"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Invalid related field '%s' on %s."
+msgstr "Đường dẫn trường liên kết '%s' không hợp lệ trên %s."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Inverse Many2one field '%s' not found on %s."
+msgstr "Không tìm thấy trường Many2one nghịch đảo '%s' trên %s."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Invisible"
+msgstr "Ẩn / Hiện"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Khóa"
+msgstr "Khóa"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Khóa (Chỉ đọc / Không cho edit)"
+msgstr "Khóa (Chỉ đọc / Không cho edit)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Khôi phục gốc"
+msgstr "Khôi phục gốc"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Không"
+msgstr "Không"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Không bắt buộc"
+msgstr "Không bắt buộc"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Kiểu:"
+msgstr "Kiểu:"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid ""
+"Kéo thả cột để đổi vị trí hoặc click cột để chỉnh thuộc tính / khóa edit / "
+"optional"
+msgstr "Kéo thả cột để đổi vị trí hoặc click cột để chỉnh thuộc tính / khóa edit / optional"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__write_uid
+msgid "Last Updated by"
+msgstr "Người cập nhật cuối"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "List"
+msgstr "Danh sách (List)"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login_layout
+msgid "Logo"
+msgstr "Logo"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Luôn hiện"
+msgstr "Luôn hiện"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Luôn ẩn"
+msgstr "Luôn ẩn"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Lưu"
+msgstr "Lưu"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Lưu cài đặt View"
+msgstr "Lưu cài đặt View"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Lưu thay đổi"
+msgstr "Lưu thay đổi"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Lưu trong DB (Store)"
+msgstr "Lưu trong DB (Store)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Lọc model (VD: res.partner, product.template)..."
+msgstr "Lọc model (VD: res.partner, product.template)..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Menu not found."
+msgstr "Không tìm thấy menu."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Model '%s' does not exist."
+msgstr "Model '%s' không tồn tại."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Model '%s' not found."
+msgstr "Không tìm thấy model '%s'."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Model có sẵn (bỏ trống để tạo Model mới)"
+msgstr "Model có sẵn (bỏ trống để tạo Model mới)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Model liên kết *"
+msgstr "Model liên kết *"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Màu nền Icon"
+msgstr "Màu nền Icon"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Mặc định"
+msgstr "Mặc định"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Mặc định hiện (có thể tắt)"
+msgstr "Mặc định hiện (có thể tắt)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Mặc định hệ thống"
+msgstr "Mặc định hệ thống"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Mặc định ẩn (bật trong menu cột)"
+msgstr "Mặc định ẩn (bật trong menu cột)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Mở Form (Không sửa trực tiếp)"
+msgstr "Mở Form (Không sửa trực tiếp)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Mở khóa (Cho phép edit)"
+msgstr "Mở khóa (Cho phép edit)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Nhân bản (duplicate)"
+msgstr "Nhân bản (duplicate)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Nhãn hiển thị (Label)"
+msgstr "Nhãn hiển thị (Label)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Nhãn trường (Label) *"
+msgstr "Nhãn trường (Label) *"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Nothing to undo."
+msgstr "Không có thao tác nào để hoàn tác."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Nút mở Form trên dòng (open_form_view)"
+msgstr "Nút mở Form trên dòng (open_form_view)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Nền Trang Home"
+msgstr "Nền Trang Home"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Only System Administrators can use Tay Cat Studio."
+msgstr "Chỉ tài khoản có quyền Quản trị: Cài đặt mới được sử dụng Tay Cat Studio."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Only manual custom fields can be deleted."
+msgstr "Chỉ được xóa các trường tùy chỉnh tạo thủ công."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Order:"
+msgstr "Thứ tự:"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Readonly"
+msgstr "Chỉ đọc"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Related field path is required (e.g. partner_id.phone)."
+msgstr "Cần nhập đường dẫn trường liên kết (VD: partner_id.phone)."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Required"
+msgstr "Bắt buộc"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Sau:"
+msgstr "Sau:"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Search"
+msgstr "Tìm kiếm (Search)"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+msgid "Show/Hide Password"
+msgstr "Hiện / Ẩn mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login_layout
+msgid "Sign in to your account to continue"
+msgstr "Đăng nhập vào tài khoản của bạn để tiếp tục"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/systray/studio_systray.xml:0
+#: model:ir.actions.client,name:ngminhat_taycat_studio.action_studio_editor
+msgid "Studio"
+msgstr "Studio"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__studio_view_id
+msgid "Studio View"
+msgstr "Giao diện Studio"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Sắp xếp mặc định (default_order)"
+msgstr "Sắp xếp mặc định (default_order)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Sửa trực tiếp - Thêm dòng ở dưới (bottom)"
+msgstr "Sửa trực tiếp - Thêm dòng ở dưới (bottom)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Sửa trực tiếp - Thêm dòng ở trên (top)"
+msgstr "Sửa trực tiếp - Thêm dòng ở trên (top)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Sửa trực tiếp trên dòng (editable)"
+msgstr "Sửa trực tiếp trên dòng (editable)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid ""
+"Tab trống — kéo trường vào đây hoặc chọn tab này rồi bấm thêm trường ở "
+"Sidebar."
+msgstr "Tab trống — kéo trường vào đây hoặc chọn tab này rồi bấm thêm trường ở Sidebar."
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Target model '%s' does not exist."
+msgstr "Model đích '%s' không tồn tại."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tay Cat Studio"
+msgstr "Tay Cat Studio"
+
+#. module: ngminhat_taycat_studio
+#: model:ir.model,name:ngminhat_taycat_studio.model_ngminhat_taycat_studio_history
+msgid "Tay Cat Studio View Edit History"
+msgstr "Lịch sử chỉnh sửa Tay Cat Studio"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Tay Cat Studio supports Form, List, and Search views."
+msgstr "Tay Cat Studio chỉ hỗ trợ giao diện Form, List và Search."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Thuộc tính"
+msgstr "Thuộc tính"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Thêm"
+msgstr "Thêm"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Thêm Trường Mới ("
+msgstr "Thêm Trường Mới ("
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Thứ tự"
+msgstr "Thứ tự"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Trang Home (Apps)"
+msgstr "Trang Home (Apps)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Trường có sẵn của Model"
+msgstr "Trường có sẵn của Model"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Tên App"
+msgstr "Tên App"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Tên App *"
+msgstr "Tên App *"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tên trường Many2one nghịch đảo trên model đích *"
+msgstr "Tên trường Many2one nghịch đảo trên model đích *"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Tìm kiếm ứng dụng..."
+msgstr "Tìm kiếm ứng dụng..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tìm tên trường..."
+msgstr "Tìm tên trường..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tính tổng cuối cột (sum)"
+msgstr "Tính tổng cuối cột (sum)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tùy chọn cột (Optional)"
+msgstr "Tùy chọn cột (Optional)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tạo & Chèn"
+msgstr "Tạo & Chèn"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Tạo App"
+msgstr "Tạo App"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Tạo App Mới"
+msgstr "Tạo App Mới"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Tạo App mới"
+msgstr "Tạo App mới"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Tạo trường mới"
+msgstr "Tạo trường mới"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "TẮT"
+msgstr "TẮT"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "URL ảnh nền"
+msgstr "URL ảnh nền"
+
+#. module: ngminhat_taycat_studio
+#. odoo-python
+#: code:addons/ngminhat_taycat_studio/controllers/main.py:0
+msgid "Unknown Studio operation: %s"
+msgstr "Thao tác Studio không hợp lệ: %s"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+msgid "Username"
+msgstr "Tên đăng nhập"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: Ghi chú sản xuất"
+msgstr "VD: Ghi chú sản xuất"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "VD: Quản lý Bảo trì"
+msgstr "VD: Quản lý Bảo trì"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: Tổng cộng"
+msgstr "VD: Tổng cộng"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: create_date desc"
+msgstr "VD: create_date desc"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: many2many_tags, badge..."
+msgstr "VD: many2many_tags, badge..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: not partner_id"
+msgstr "VD: not partner_id"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: partner_id.phone"
+msgstr "VD: partner_id.phone"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "VD: sale.order"
+msgstr "VD: sale.order"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: sales_team.group_sale_manager"
+msgstr "VD: sales_team.group_sale_manager"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: state != 'draft'"
+msgstr "VD: state != 'draft'"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: state == 'done'"
+msgstr "VD: state == 'done'"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "VD: x_studio_order_id"
+msgstr "VD: x_studio_order_id"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+#: model:ir.model.fields,field_description:ngminhat_taycat_studio.field_ngminhat_taycat_studio_history__view_id
+msgid "View"
+msgstr "Giao diện"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Vị trí chèn:"
+msgstr "Vị trí chèn:"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login_layout
+msgid "Welcome Back"
+msgstr "Chào mừng trở lại"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Widget"
+msgstr "Widget hiển thị"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Xóa hẳn trường custom ("
+msgstr "Xóa hẳn trường custom ("
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "https://..."
+msgstr "https://..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "x_"
+msgstr "x_"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Áp dụng thay đổi"
+msgstr "Áp dụng thay đổi"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Đang chọn vị trí đích để di chuyển..."
+msgstr "Đang chọn vị trí đích để di chuyển..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Đang tải cấu trúc View..."
+msgstr "Đang tải cấu trúc View..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Điều kiện Python..."
+msgstr "Điều kiện Python..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Điều kiện..."
+msgstr "Điều kiện..."
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Đóng"
+msgstr "Đóng"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Đóng Studio"
+msgstr "Đóng Studio"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Đường dẫn Related *"
+msgstr "Đường dẫn Related *"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Đổi Icon"
+msgstr "Đổi Icon"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/home/home_menu.xml:0
+msgid "Đổi nền Home"
+msgstr "Đổi nền Home"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Ẩn / Hiện (Invisible)"
+msgstr "Ẩn / Hiện (Invisible)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Ẩn cả cột (column_invisible)"
+msgstr "Ẩn cả cột (column_invisible)"
+
+#. module: ngminhat_taycat_studio
+#. odoo-javascript
+#: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
+msgid "Ẩn cột"
+msgstr "Ẩn cột"

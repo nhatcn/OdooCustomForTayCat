@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Exclude Shopee and TikTok orders from standard Sales app views -->
+    <record id="sale.action_orders" model="ir.actions.act_window">
+        <field name="domain">[('state', 'not in', ('draft', 'sent', 'cancel')), '|', ('order_type', '=', 'odoo'), ('order_type', '=', False)]</field>
+    </record>
+
+    <record id="sale.action_quotations" model="ir.actions.act_window">
+        <field name="domain">['|', ('order_type', '=', 'odoo'), ('order_type', '=', False)]</field>
+    </record>
+
+    <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
+        <field name="domain">['|', ('order_type', '=', 'odoo'), ('order_type', '=', False)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shopee Operations -->
+    <record id="view_wizard_sync_ecommerce_shopee_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.operations.list</field>
+        <field name="model">wizard.sync.ecommerce.shopee</field>
+        <field name="arch" type="xml">
+            <list string="Shopee operations" default_order="id desc">
+                <field name="name"/>
+                <field name="shop_id"/>
+                <field name="shopee_shop_ids" widget="many2many_tags"/>
+                <field name="check_order"/>
+                <field name="check_product"/>
+                <field name="check_categorys"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wizard_sync_ecommerce_shopee_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.operations.form</field>
+        <field name="model">wizard.sync.ecommerce.shopee</field>
+        <field name="arch" type="xml">
+            <form string="Shopee Operations">
+                <header>
+                    <button name="action_run_operation" type="object" string="Save / Execute" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="shop_id"/>
+                            <field name="shopee_shop_ids" widget="many2many_tags"/>
+                            <field name="order_code"/>
+                            <field name="order_status"/>
+                        </group>
+                        <group>
+                            <field name="check_shop"/>
+                            <field name="check_categorys"/>
+                            <field name="check_product"/>
+                            <field name="check_order"/>
+                            <field name="check_logistics"/>
+                            <field name="check_discount"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="order_time_from"/>
+                            <field name="order_time_to"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_operations" model="ir.actions.act_window">
+        <field name="name">Shopee operations</field>
+        <field name="res_model">wizard.sync.ecommerce.shopee</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Queue Order -->
+    <record id="view_shopee_queue_order_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.queue.order.list</field>
+        <field name="model">shopee.queue.order</field>
+        <field name="arch" type="xml">
+            <list string="Queue Order" default_order="id desc">
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="shopee_shop_id"/>
+                <field name="sale_id"/>
+                <field name="state_create" widget="badge"/>
+                <field name="message"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shopee_queue_order_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.queue.order.form</field>
+        <field name="model">shopee.queue.order</field>
+        <field name="arch" type="xml">
+            <form string="Shopee Queue Order">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="order_id"/>
+                            <field name="shopee_shop_id"/>
+                            <field name="sale_id"/>
+                        </group>
+                        <group>
+                            <field name="state_create"/>
+                            <field name="message"/>
+                            <field name="error"/>
+                            <field name="create_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Order Data" name="order_data">
+                            <field name="order_data"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_queue_order" model="ir.actions.act_window">
+        <field name="name">Queue Order</field>
+        <field name="res_model">shopee.queue.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Webhook -->
+    <record id="view_ecommerce_webhook_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.webhook.list</field>
+        <field name="model">ecommerce.webhook</field>
+        <field name="arch" type="xml">
+            <list string="Webhook" default_order="id desc">
+                <field name="name"/>
+                <field name="ecommerce_type"/>
+                <field name="state" widget="badge"/>
+                <field name="message"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ecommerce_webhook_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.webhook.form</field>
+        <field name="model">ecommerce.webhook</field>
+        <field name="arch" type="xml">
+            <form string="Shopee Webhook">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="ecommerce_type"/>
+                        <field name="state"/>
+                        <field name="create_date"/>
+                    </group>
+                    <notebook>
+                        <page string="Payload" name="data_input">
+                            <field name="data_input"/>
+                        </page>
+                        <page string="Message &amp; Error" name="messages">
+                            <group>
+                                <field name="message"/>
+                                <field name="error"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_webhook" model="ir.actions.act_window">
+        <field name="name">Webhook</field>
+        <field name="res_model">ecommerce.webhook</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Mismatch Details -->
+    <record id="view_ecommerce_transaction_log_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.transaction.log.list</field>
+        <field name="model">ecommerce.transaction.log</field>
+        <field name="arch" type="xml">
+            <list string="Mismatch Details" default_order="id desc">
+                <field name="ecommerce_type"/>
+                <field name="type"/>
+                <field name="shop_id"/>
+                <field name="model_name"/>
+                <field name="mismatch_details"/>
+                <field name="message"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ecommerce_transaction_log_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.transaction.log.form</field>
+        <field name="model">ecommerce.transaction.log</field>
+        <field name="arch" type="xml">
+            <form string="Mismatch Details">
+                <sheet>
+                    <group>
+                        <field name="ecommerce_type"/>
+                        <field name="type"/>
+                        <field name="shop_id"/>
+                        <field name="model_name"/>
+                        <field name="mismatch_details"/>
+                        <field name="create_date"/>
+                    </group>
+                    <group>
+                        <field name="message"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_mismatch_details" model="ir.actions.act_window">
+        <field name="name">Mismatch Details</field>
+        <field name="res_model">ecommerce.transaction.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('mismatch_details', '=', True)]</field>
+        <field name="context">{'default_mismatch_details': True, 'default_ecommerce_type': 'shopee'}</field>
+    </record>
+
+    <!-- Log Shopee -->
+    <record id="view_log_history_shopee_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.log.history.list</field>
+        <field name="model">log.history.shopee</field>
+        <field name="arch" type="xml">
+            <list string="Log Shopee" default_order="id desc">
+                <field name="date_sync"/>
+                <field name="shopee_shop_id"/>
+                <field name="activity_selection"/>
+                <field name="state" widget="badge"/>
+                <field name="model"/>
+                <field name="error"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_log_history_shopee_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.log.history.form</field>
+        <field name="model">log.history.shopee</field>
+        <field name="arch" type="xml">
+            <form string="Log Shopee">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="shopee_shop_id"/>
+                            <field name="activity_selection"/>
+                            <field name="state"/>
+                            <field name="model"/>
+                            <field name="date_sync"/>
+                        </group>
+                        <group>
+                            <field name="url"/>
+                            <field name="error"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payload" name="payload">
+                            <field name="payload"/>
+                        </page>
+                        <page string="Response Data" name="data">
+                            <field name="data"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_log_history" model="ir.actions.act_window">
+        <field name="name">Log Shopee</field>
+        <field name="res_model">log.history.shopee</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

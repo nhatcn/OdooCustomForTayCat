@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_tiktok" model="ir.module.category">
+        <field name="name">TikTok Shop</field>
+        <field name="description">Quản lý đơn hàng, sản phẩm, vận hành và cấu hình TikTok Shop</field>
+        <field name="parent_id" ref="base.module_category_sales"/>
+        <field name="sequence">25</field>
+    </record>
+
+    <record id="group_tiktok_user" model="res.groups">
+        <field name="name">Người dùng</field>
+        <field name="category_id" ref="module_category_tiktok"/>
+        <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        <field name="comment">Xem và xử lý đơn hàng, mapping sản phẩm TikTok Shop.</field>
+    </record>
+
+    <record id="group_tiktok_manager" model="res.groups">
+        <field name="name">Quản trị</field>
+        <field name="category_id" ref="module_category_tiktok"/>
+        <field name="implied_ids" eval="[(4, ref('group_tiktok_user')), (4, ref('sales_team.group_sale_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Toàn quyền quản trị, logs và cấu hình TikTok Shop.</field>
+    </record>
+</odoo>

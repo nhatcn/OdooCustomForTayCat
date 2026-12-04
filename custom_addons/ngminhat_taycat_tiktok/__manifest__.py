@@ -1,0 +1,23 @@
+{
+    "name": "Ngminhat Tay Cat TikTok",
+    "summary": "TikTok Shop Orders, Products, Operations, Logs & Configuration for Odoo 18 CE",
+    "version": "18.0.1.0.0",
+    "category": "Sales",
+    "license": "LGPL-3",
+    "author": "ngminhat",
+    "depends": ["sale_management", "sale_stock", "delivery"],
+    "data": [
+        "security/tiktok_security.xml",
+        "security/ir.model.access.csv",
+        "data/ir_cron_data.xml",
+        "views/sale_filter_views.xml",
+        "views/tiktok_order_views.xml",
+        "views/tiktok_product_views.xml",
+        "views/tiktok_operation_log_views.xml",
+        "views/tiktok_shop_views.xml",
+        "views/tiktok_menus.xml",
+    ],
+    "installable": True,
+    "application": True,
+    "auto_install": False,
+}

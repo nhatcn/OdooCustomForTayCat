@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="ngminhat_taycat_studio.login_layout" inherit_id="web.login_layout" name="Tay Cat Studio Glassmorphism Login Layout" priority="20">
+        <xpath expr="//t[@t-set='body_classname']" position="attributes">
+            <attribute name="t-value">'o_ce_login_body'</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('container')]" position="replace">
+            <div class="o_ce_login_page" style="background-image: url('/ngminhat_taycat_studio/login_bg');">
+                <div class="o_ce_login_overlay"/>
+                <div t-attf-class="o_ce_login_card {{login_card_classes}} o_database_list">
+                    <div class="o_ce_login_logo text-center mb-3">
+                        <img t-attf-src="/web/binary/company_logo{{ '?dbname='+db if db else '' }}" alt="Logo"/>
+                    </div>
+                    <div class="text-center mb-4">
+                        <h3 class="o_ce_login_title mb-1">Welcome Back</h3>
+                        <p class="o_ce_login_subtitle mb-0">Sign in to your account to continue</p>
+                    </div>
+                    <t t-out="0"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="ngminhat_taycat_studio.login" inherit_id="web.login" name="Tay Cat Studio Glassmorphism Login Form" priority="20">
+        <xpath expr="//div[hasclass('field-login')]" position="replace">
+            <div class="mb-3 field-login">
+                <label for="login" class="form-label o_ce_login_label">Username</label>
+                <div class="o_ce_input_wrap">
+                    <i class="fa fa-user o_ce_input_icon"/>
+                    <input type="text" placeholder="Enter your username" name="login" t-att-value="login" id="login" class="form-control o_ce_login_input" required="required" autocapitalize="off" autocomplete="username"/>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//input[@id='password']" position="replace">
+            <div class="o_ce_input_wrap">
+                <i class="fa fa-lock o_ce_input_icon"/>
+                <input type="password" placeholder="Enter your password" name="password" id="password" class="form-control o_ce_login_input o_ce_password_input" required="required" autocomplete="current-password" t-att-autofocus="'autofocus' if login else None" maxlength="4096"/>
+                <button type="button" class="o_ce_toggle_pw" title="Show/Hide Password" tabindex="-1">
+                    <i class="fa fa-eye"/>
+                </button>
+            </div>
+        </xpath>
+        <xpath expr="//button[@type='submit'][hasclass('btn-primary')]" position="attributes">
+            <attribute name="class">btn btn-primary o_ce_login_submit</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_login_auth')]" position="attributes">
+            <attribute name="class">o_login_auth o_ce_oauth_wrap mt-2</attribute>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tiktok_root"
+              name="TikTok"
+              web_icon="ngminhat_taycat_tiktok,static/description/icon.png"
+              groups="ngminhat_taycat_tiktok.group_tiktok_user"
+              sequence="22"/>
+
+    <!-- Order Management -->
+    <menuitem id="menu_tiktok_order_management"
+              name="Order Management"
+              parent="menu_tiktok_root"
+              sequence="10"/>
+    <menuitem id="menu_tiktok_orders"
+              name="Orders"
+              parent="menu_tiktok_order_management"
+              action="action_tiktok_orders"
+              sequence="10"/>
+    <menuitem id="menu_tiktok_quotations"
+              name="Quotations"
+              parent="menu_tiktok_order_management"
+              action="action_tiktok_quotations"
+              sequence="20"/>
+    <menuitem id="menu_tiktok_customers"
+              name="Customers"
+              parent="menu_tiktok_order_management"
+              action="action_tiktok_customers"
+              sequence="30"/>
+
+    <!-- Product Management -->
+    <menuitem id="menu_tiktok_product_management"
+              name="Product Management"
+              parent="menu_tiktok_root"
+              sequence="20"/>
+    <menuitem id="menu_tiktok_products"
+              name="Products"
+              parent="menu_tiktok_product_management"
+              action="action_tiktok_product_template"
+              sequence="10"/>
+    <menuitem id="menu_tiktok_product_variants"
+              name="Product Variants"
+              parent="menu_tiktok_product_management"
+              action="action_tiktok_product_product"
+              sequence="20"/>
+    <menuitem id="menu_tiktok_product_categories"
+              name="Product Categories"
+              parent="menu_tiktok_product_management"
+              action="action_tiktok_product_category"
+              sequence="30"/>
+    <menuitem id="menu_tiktok_product_brands"
+              name="Product Brands"
+              parent="menu_tiktok_product_management"
+              action="action_tiktok_product_brand"
+              sequence="40"/>
+
+    <!-- Operations -->
+    <menuitem id="menu_tiktok_operations"
+              name="Operations"
+              parent="menu_tiktok_root"
+              action="action_tiktok_operations"
+              sequence="30"/>
+
+    <!-- Logs -->
+    <menuitem id="menu_tiktok_logs"
+              name="Logs"
+              parent="menu_tiktok_root"
+              groups="ngminhat_taycat_tiktok.group_tiktok_manager"
+              sequence="40"/>
+    <menuitem id="menu_tiktok_log_api_request"
+              name="API Request"
+              parent="menu_tiktok_logs"
+              action="action_tiktok_api_request"
+              sequence="10"/>
+    <menuitem id="menu_tiktok_log_queue_order"
+              name="Queue Order"
+              parent="menu_tiktok_logs"
+              action="action_tiktok_queue_order"
+              sequence="20"/>
+    <menuitem id="menu_tiktok_log_webhook"
+              name="Webhook Event"
+              parent="menu_tiktok_logs"
+              action="action_tiktok_webhook"
+              sequence="30"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_tiktok_configuration"
+              name="Configuration"
+              parent="menu_tiktok_root"
+              groups="ngminhat_taycat_tiktok.group_tiktok_manager"
+              sequence="90"/>
+    <menuitem id="menu_tiktok_config_shop"
+              name="Shop"
+              parent="menu_tiktok_configuration"
+              action="action_tiktok_shop"
+              sequence="10"/>
+    <menuitem id="menu_tiktok_config_service"
+              name="Service"
+              parent="menu_tiktok_configuration"
+              action="action_tiktok_service"
+              sequence="20"/>
+    <menuitem id="menu_tiktok_config_settings"
+              name="Settings"
+              parent="menu_tiktok_configuration"
+              action="action_tiktok_settings"
+              sequence="30"/>
+    <menuitem id="menu_tiktok_config_carriers"
+              name="Carriers"
+              parent="menu_tiktok_configuration"
+              action="action_tiktok_carrier"
+              sequence="40"/>
+    <menuitem id="menu_tiktok_config_payments"
+              name="Payment Methods"
+              parent="menu_tiktok_configuration"
+              action="action_tiktok_payment_method"
+              sequence="50"/>
+    <menuitem id="menu_tiktok_config_warehouses"
+              name="Warehouses"
+              parent="menu_tiktok_configuration"
+              action="action_tiktok_warehouse"
+              sequence="60"/>
+</odoo>

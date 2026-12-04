@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_shopee_root"
+              name="Shopee"
+              web_icon="ngminhat_taycat_shopee,static/description/icon.png"
+              groups="ngminhat_taycat_shopee.group_shopee_user"
+              sequence="23"/>
+
+    <!-- Sales -->
+    <menuitem id="menu_shopee_sales"
+              name="Sales"
+              parent="menu_shopee_root"
+              sequence="10"/>
+    <menuitem id="menu_shopee_orders"
+              name="Orders"
+              parent="menu_shopee_sales"
+              action="action_shopee_orders"
+              sequence="10"/>
+    <menuitem id="menu_shopee_partners"
+              name="Partners"
+              parent="menu_shopee_sales"
+              action="action_shopee_partners"
+              sequence="20"/>
+
+    <!-- Products -->
+    <menuitem id="menu_shopee_products"
+              name="Products"
+              parent="menu_shopee_root"
+              sequence="20"/>
+    <menuitem id="menu_shopee_odoo_products"
+              name="Products"
+              parent="menu_shopee_products"
+              action="action_shopee_odoo_products"
+              sequence="10"/>
+    <menuitem id="menu_shopee_ecommerce_products"
+              name="Products Shopee"
+              parent="menu_shopee_products"
+              action="action_shopee_ecommerce_products"
+              sequence="20"/>
+    <menuitem id="menu_shopee_product_variation"
+              name="Product variation"
+              parent="menu_shopee_products"
+              action="action_shopee_product_variants"
+              sequence="30"/>
+    <menuitem id="menu_shopee_categories"
+              name="Shopee Categories"
+              parent="menu_shopee_products"
+              action="action_shopee_categories"
+              sequence="40"/>
+
+    <!-- Processes -->
+    <menuitem id="menu_shopee_processes"
+              name="Processes"
+              parent="menu_shopee_root"
+              sequence="30"/>
+    <menuitem id="menu_shopee_operations"
+              name="Shopee operations"
+              parent="menu_shopee_processes"
+              action="action_shopee_operations"
+              sequence="10"/>
+
+    <!-- Log Details -->
+    <menuitem id="menu_shopee_log_details"
+              name="Log Details"
+              parent="menu_shopee_root"
+              groups="ngminhat_taycat_shopee.group_shopee_manager"
+              sequence="40"/>
+    <menuitem id="menu_shopee_queue_order"
+              name="Queue Order"
+              parent="menu_shopee_log_details"
+              action="action_shopee_queue_order"
+              sequence="10"/>
+    <menuitem id="menu_shopee_webhook"
+              name="Webhook"
+              parent="menu_shopee_log_details"
+              action="action_shopee_webhook"
+              sequence="20"/>
+    <menuitem id="menu_shopee_mismatch_details"
+              name="Mismatch Details"
+              parent="menu_shopee_log_details"
+              action="action_shopee_mismatch_details"
+              sequence="30"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_shopee_configuration"
+              name="Configuration"
+              parent="menu_shopee_root"
+              groups="ngminhat_taycat_shopee.group_shopee_manager"
+              sequence="90"/>
+    <menuitem id="menu_shopee_config_shop"
+              name="Shop"
+              parent="menu_shopee_configuration"
+              action="action_shopee_shop"
+              sequence="10"/>
+    <menuitem id="menu_shopee_config_app_management"
+              name="App Management"
+              parent="menu_shopee_configuration"
+              action="action_shopee_app_management"
+              sequence="20"/>
+    <menuitem id="menu_shopee_config_attributes"
+              name="Attributes"
+              parent="menu_shopee_configuration"
+              action="action_shopee_attributes"
+              sequence="30"/>
+    <menuitem id="menu_shopee_config_locations"
+              name="Locations"
+              parent="menu_shopee_configuration"
+              action="action_shopee_locations"
+              sequence="40"/>
+    <menuitem id="menu_shopee_config_log_shopee"
+              name="Log Shopee"
+              parent="menu_shopee_configuration"
+              action="action_shopee_log_history"
+              sequence="50"/>
+    <menuitem id="menu_shopee_config_logistics"
+              name="Logistics"
+              parent="menu_shopee_configuration"
+              action="action_shopee_logistics"
+              sequence="60"/>
+    <menuitem id="menu_shopee_config_settings"
+              name="Settings"
+              parent="menu_shopee_configuration"
+              action="action_shopee_settings"
+              sequence="70"/>
+</odoo>

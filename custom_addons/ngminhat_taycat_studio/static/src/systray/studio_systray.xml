@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_studio.StudioSystray">
+        <div t-if="isSystem" class="o_ngminhat_taycat_studio_systray d-flex align-items-center">
+            <button
+                type="button"
+                class="btn btn-link px-2 d-flex align-items-center gap-1 o_ngminhat_taycat_studio_toggle"
+                t-att-class="{ 'active': state.active }"
+                title="Bật / Tắt Tay Cat Studio"
+                t-on-click="onClick"
+            >
+                <i class="fa fa-paint-brush"/>
+                <span class="d-none d-md-inline small fw-semibold">Studio</span>
+            </button>
+        </div>
+    </t>
+</templates>

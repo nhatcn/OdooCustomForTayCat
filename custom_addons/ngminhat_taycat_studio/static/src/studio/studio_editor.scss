@@ -1,0 +1,95 @@
+.o_ngminhat_taycat_studio_root {
+    background-color: #f4f5f7;
+
+    .o_ngminhat_taycat_studio_topbar {
+        background: #2b2640;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .o_ngminhat_taycat_studio_sidebar {
+        width: 340px;
+        min-width: 320px;
+        flex-shrink: 0;
+    }
+
+    .o_ngminhat_taycat_studio_tabs .nav-link {
+        font-size: 0.85rem;
+        padding: 0.55rem 0.5rem;
+        color: #495057;
+        &.active {
+            color: #714b67;
+            border-bottom: 2px solid #714b67;
+        }
+    }
+
+    .o_ce_field_palette {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+
+    .o_ce_palette_item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: #f8f9fa;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: grab;
+        transition: all 0.12s ease;
+
+        &:hover {
+            background: #eef2ff;
+            border-color: #714b67;
+        }
+    }
+
+    .o_ngminhat_taycat_studio_form_sheet {
+        max-width: 1080px;
+    }
+
+    .o_ngminhat_taycat_studio_field_box {
+        background: #ffffff;
+        cursor: pointer;
+        transition: border-color 0.12s ease, background-color 0.12s ease;
+
+        &:hover {
+            background: #faf7fc;
+            border-color: #714b67 !important;
+        }
+    }
+
+    .o_ngminhat_taycat_studio_group {
+        background: #fcfcfd;
+        cursor: pointer;
+    }
+
+    .o_ngminhat_taycat_studio_col_th {
+        cursor: pointer;
+        min-width: 120px;
+        &:hover {
+            background: #f3edf7;
+        }
+    }
+
+    .o_ce_selected {
+        outline: 2px solid #714b67 !important;
+        background-color: #f8f0fb !important;
+    }
+
+    .o_ngminhat_taycat_studio_modal_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1060;
+    }
+
+    .o_ngminhat_taycat_studio_modal {
+        width: 480px;
+        max-width: 95vw;
+    }
+}

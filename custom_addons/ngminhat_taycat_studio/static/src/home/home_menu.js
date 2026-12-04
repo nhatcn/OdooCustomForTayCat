@@ -1,0 +1,315 @@
+/** @odoo-module **/
+
+import { Component, onMounted, onWillStart, useRef, useState } from "@odoo/owl";
+import { registry } from "@web/core/registry";
+import { rpc } from "@web/core/network/rpc";
+import { useBus, useService } from "@web/core/utils/hooks";
+import { patch } from "@web/core/utils/patch";
+import { NavBar } from "@web/webclient/navbar/navbar";
+import { WebClient } from "@web/webclient/webclient";
+import { standardActionServiceProps } from "@web/webclient/actions/action_service";
+
+const PRESET_BG_STYLES = [
+    { label: "Odoo Tím", value: "linear-gradient(135deg, #2b2640 0%, #4b3b6b 50%, #714b67 100%)" },
+    { label: "Xanh Đại Dương", value: "linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)" },
+    { label: "Xanh Ngọc", value: "linear-gradient(135deg, #134e5e 0%, #71b280 100%)" },
+    { label: "Hoàng Hôn", value: "linear-gradient(135deg, #3a1c71 0%, #d76d77 55%, #ffaf7b 100%)" },
+    { label: "Sáng Tối Giản", value: "linear-gradient(135deg, #eef2f7 0%, #d8e2ef 100%)" },
+];
+
+const ICON_CHOICES = [
+    "fa fa-cubes",
+    "fa fa-shopping-bag",
+    "fa fa-shopping-cart",
+    "fa fa-industry",
+    "fa fa-truck",
+    "fa fa-users",
+    "fa fa-money",
+    "fa fa-bar-chart",
+    "fa fa-calendar",
+    "fa fa-tasks",
+    "fa fa-folder-open",
+    "fa fa-cogs",
+    "fa fa-star",
+    "fa fa-tag",
+    "fa fa-file-text",
+    "fa fa-globe",
+];
+
+const COLOR_CHOICES = ["#714B67", "#017E84", "#2B6CB0", "#2F855A", "#C05621", "#B83280", "#4A5568", "#D69E2E"];
+
+export class NgminhatTaycatStudioHomeMenu extends Component {
+    static template = "ngminhat_taycat_studio.HomeMenu";
+    static props = { ...standardActionServiceProps };
+
+    setup() {
+        this.actionService = useService("action");
+        this.menuService = useService("menu");
+        this.notification = useService("notification");
+        this.studio = useService("ngminhat_taycat_studio");
+        this.searchRef = useRef("searchInput");
+
+        this.state = useState({
+            apps: [],
+            search: "",
+            isSystem: false,
+            studioActive: this.studio.state.active && this.studio.state.mode === "home",
+            bgStyle: PRESET_BG_STYLES[0].value,
+            bgImage: "",
+            editingApp: null,
+            creatingApp: false,
+            showBgModal: false,
+            newApp: {
+                app_name: "",
+                model_name: "",
+                icon_class: "fa fa-cubes",
+                icon_color: "#FFFFFF",
+                bg_color: "#714B67",
+                enable_multi_edit: true,
+            },
+            editAppForm: {
+                id: null,
+                name: "",
+                sequence: 10,
+                active: true,
+                icon_class: "fa fa-cubes",
+                icon_color: "#FFFFFF",
+                bg_color: "#714B67",
+            },
+        });
+
+        this.presetBgs = PRESET_BG_STYLES;
+        this.iconChoices = ICON_CHOICES;
+        this.colorChoices = COLOR_CHOICES;
+
+        useBus(this.env.bus, "CE_STUDIO:HOME_TOGGLE", ({ detail }) => {
+            this.state.studioActive = Boolean(detail.active);
+            if (!detail.active) {
+                this.state.editingApp = null;
+                this.state.creatingApp = false;
+                this.state.showBgModal = false;
+            }
+        });
+
+        onWillStart(async () => {
+            await this.loadHomeData();
+        });
+
+        onMounted(() => {
+            if (this.searchRef.el && !this.state.studioActive) {
+                this.searchRef.el.focus();
+            }
+        });
+    }
+
+    async loadHomeData() {
+        const data = await rpc("/ngminhat_taycat_studio/get_home_data", {});
+        this.state.apps = data.apps || [];
+        this.state.isSystem = Boolean(data.is_system);
+        this.state.bgStyle = data.bg_style || PRESET_BG_STYLES[0].value;
+        this.state.bgImage = data.bg_image || "";
+    }
+
+    parseIcon(app) {
+        if (app.webIcon && app.webIcon.split(",").length === 3) {
+            const [iconClass, iconColor, bgColor] = app.webIcon.split(",");
+            return { isFontIcon: true, iconClass, iconColor, bgColor };
+        }
+        return { isFontIcon: false, src: app.webIconData };
+    }
+
+    get filteredApps() {
+        const q = (this.state.search || "").trim().toLowerCase();
+        return this.state.apps.filter((app) => {
+            if (!this.state.studioActive && !app.active) {
+                return false;
+            }
+            if (!this.state.studioActive && !app.has_action) {
+                return false;
+            }
+            if (q && !(app.name || "").toLowerCase().includes(q)) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    get containerStyle() {
+        if (this.state.bgImage) {
+            return `background-image: url('${this.state.bgImage}'); background-size: cover; background-position: center;`;
+        }
+        return `background: ${this.state.bgStyle};`;
+    }
+
+    get isLightBg() {
+        return !this.state.bgImage && this.state.bgStyle.includes("#eef2f7");
+    }
+
+    onSearchKeydown(ev) {
+        if (ev.key === "Enter" && !this.state.studioActive) {
+            const first = this.filteredApps[0];
+            if (first) {
+                this.openApp(first);
+            }
+        }
+    }
+
+    async openApp(app) {
+        if (this.state.studioActive) {
+            this.selectEditApp(app);
+            return;
+        }
+        if (app.actionID) {
+            await this.menuService.selectMenu(app.id);
+        }
+    }
+
+    selectEditApp(app) {
+        const parsed = this.parseIcon(app);
+        this.state.editingApp = app;
+        this.state.creatingApp = false;
+        this.state.editAppForm = {
+            id: app.id,
+            name: app.name,
+            sequence: app.sequence,
+            active: app.active,
+            icon_class: parsed.isFontIcon ? parsed.iconClass : "fa fa-cubes",
+            icon_color: parsed.isFontIcon ? parsed.iconColor : "#FFFFFF",
+            bg_color: parsed.isFontIcon ? parsed.bgColor : "#714B67",
+            use_custom_icon: parsed.isFontIcon,
+        };
+    }
+
+    async saveEditApp() {
+        const f = this.state.editAppForm;
+        const payload = {
+            menu_id: f.id,
+            name: f.name,
+            sequence: Number(f.sequence) || 10,
+            active: f.active,
+        };
+        if (f.use_custom_icon) {
+            payload.web_icon = `${f.icon_class},${f.icon_color},${f.bg_color}`;
+        }
+        const res = await rpc("/ngminhat_taycat_studio/update_app_menu", payload);
+        if (res.error) {
+            this.notification.add(res.error, { type: "danger" });
+            return;
+        }
+        this.state.apps = res.apps || [];
+        this.state.editingApp = null;
+        await this.menuService.reload();
+        this.notification.add("Đã cập nhật App trên Trang Home.", { type: "success" });
+    }
+
+    async toggleAppActive(app, ev) {
+        ev.stopPropagation();
+        const res = await rpc("/ngminhat_taycat_studio/update_app_menu", {
+            menu_id: app.id,
+            active: !app.active,
+        });
+        if (!res.error) {
+            this.state.apps = res.apps || [];
+            await this.menuService.reload();
+        }
+    }
+
+    openCreateApp() {
+        this.state.creatingApp = true;
+        this.state.editingApp = null;
+        this.state.newApp = {
+            app_name: "",
+            model_name: "",
+            icon_class: "fa fa-cubes",
+            icon_color: "#FFFFFF",
+            bg_color: "#714B67",
+            enable_multi_edit: true,
+        };
+    }
+
+    async submitCreateApp() {
+        const res = await rpc("/ngminhat_taycat_studio/create_app", this.state.newApp);
+        if (res.error) {
+            this.notification.add(res.error, { type: "danger" });
+            return;
+        }
+        this.state.apps = res.apps || [];
+        this.state.creatingApp = false;
+        await this.menuService.reload();
+        this.notification.add("Đã tạo App mới thành công!", { type: "success" });
+    }
+
+    async selectPresetBg(bg) {
+        this.state.bgStyle = bg.value;
+        this.state.bgImage = "";
+        await rpc("/ngminhat_taycat_studio/save_home_bg", { bg_style: bg.value, bg_image: "" });
+    }
+
+    async saveBgImage() {
+        await rpc("/ngminhat_taycat_studio/save_home_bg", {
+            bg_style: this.state.bgStyle,
+            bg_image: this.state.bgImage,
+        });
+        this.state.showBgModal = false;
+        this.notification.add("Đã lưu hình nền Trang Home.", { type: "success" });
+    }
+
+    async closeHomeStudio() {
+        await this.studio.closeStudio(true);
+    }
+}
+
+registry.category("actions").add("ngminhat_taycat_studio.home", NgminhatTaycatStudioHomeMenu);
+
+// Patch NavBar so clicking the 9-dots Apps icon opens Trang Home App Grid
+// and hides the app menu bar while on Trang Home
+patch(NavBar.prototype, {
+    setup() {
+        super.setup(...arguments);
+        useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
+            this.render();
+        });
+    },
+    get isHomeMenu() {
+        return this.actionService.currentController?.action?.tag === "ngminhat_taycat_studio.home";
+    },
+    get currentApp() {
+        if (this.isHomeMenu) {
+            return undefined;
+        }
+        return super.currentApp;
+    },
+    get currentAppSections() {
+        if (this.isHomeMenu) {
+            return [];
+        }
+        return super.currentAppSections;
+    },
+    async openHomeMenu() {
+        const current = this.actionService.currentController;
+        if (current && current.action?.tag === "ngminhat_taycat_studio.home") {
+            const studioSvc = this.env.services.ngminhat_taycat_studio;
+            if (studioSvc?.state?.active) {
+                await studioSvc.closeStudio(false);
+            }
+            window.history.back();
+            return;
+        }
+        await this.actionService.doAction("ngminhat_taycat_studio.action_home_menu", {
+            clearBreadcrumbs: true,
+        });
+    },
+});
+
+// Patch WebClient so opening /odoo without a target action lands on Trang Home
+patch(WebClient.prototype, {
+    async _loadDefaultApp() {
+        try {
+            return await this.actionService.doAction("ngminhat_taycat_studio.action_home_menu", {
+                clearBreadcrumbs: true,
+            });
+        } catch {
+            return super._loadDefaultApp(...arguments);
+        }
+    },
+});

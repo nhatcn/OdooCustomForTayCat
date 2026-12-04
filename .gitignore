@@ -4,6 +4,7 @@ _build/
 # dotfiles
 .*
 !.gitignore
+!.dockerignore
 !.github
 !.mailmap
 !.weblate.json
@@ -50,3 +51,13 @@ package.json
 /man/
 /share/
 /src/
+
+# custom project local files (not pushed to git)
+odoo-venv/
+taycat/
+docker/seed/
+*.dump
+*.log
+*.tar.gz
+.env
+*:Zone.Identifier

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tiktok_product_product_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.product.list</field>
+        <field name="model">tiktok.product.product</field>
+        <field name="arch" type="xml">
+            <list string="Product Variants" editable="bottom">
+                <field name="tiktok_shop_id" optional="show"/>
+                <field name="name" readonly="1"/>
+                <field name="tiktok_id" readonly="1" optional="show"/>
+                <field name="tiktok_sku_id" readonly="1" optional="show"/>
+                <field name="seller_sku" optional="show"/>
+                <field name="odoo_product_id" options="{'no_create': True}"/>
+                <field name="is_mapped" widget="boolean"/>
+                <field name="tiktok_tmpl_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_product_product_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.product.form</field>
+        <field name="model">tiktok.product.product</field>
+        <field name="arch" type="xml">
+            <form string="Product Variant">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="tiktok_tmpl_id"/>
+                            <field name="odoo_product_id"/>
+                            <field name="is_mapped"/>
+                        </group>
+                        <group>
+                            <field name="tiktok_id"/>
+                            <field name="tiktok_sku_id"/>
+                            <field name="seller_sku"/>
+                            <field name="tiktok_create_time"/>
+                            <field name="tiktok_update_time"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tiktok_product_product_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.product.search</field>
+        <field name="model">tiktok.product.product</field>
+        <field name="arch" type="xml">
+            <search string="Search Product Variants">
+                <field name="name"/>
+                <field name="seller_sku"/>
+                <field name="tiktok_sku_id"/>
+                <field name="tiktok_id"/>
+                <field name="odoo_product_id"/>
+                <filter string="Chưa map Odoo" name="unmapped" domain="[('odoo_product_id', '=', False)]"/>
+                <filter string="Đã map Odoo" name="mapped" domain="[('odoo_product_id', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Shop" name="group_shop" context="{'group_by': 'tiktok_shop_id'}"/>
+                    <filter string="Template" name="group_tmpl" context="{'group_by': 'tiktok_tmpl_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tiktok_product_product" model="ir.actions.act_window">
+        <field name="name">Product Variants</field>
+        <field name="res_model">tiktok.product.product</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_tiktok_product_template_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.template.list</field>
+        <field name="model">tiktok.product.template</field>
+        <field name="arch" type="xml">
+            <list string="Products">
+                <field name="tiktok_shop_id" optional="show"/>
+                <field name="name"/>
+                <field name="tiktok_id"/>
+                <field name="brand_id" optional="show"/>
+                <field name="tiktok_categ_id" optional="hide"/>
+                <field name="odoo_product_template_id"/>
+                <field name="list_price"/>
+                <field name="variant_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_product_template_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.template.form</field>
+        <field name="model">tiktok.product.template</field>
+        <field name="arch" type="xml">
+            <form string="TikTok Product">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="tiktok_id"/>
+                            <field name="brand_id"/>
+                            <field name="tiktok_categ_id"/>
+                            <field name="odoo_product_template_id"/>
+                        </group>
+                        <group>
+                            <field name="list_price"/>
+                            <field name="is_cod_open"/>
+                            <field name="package_weight"/>
+                            <field name="tiktok_create_time"/>
+                            <field name="tiktok_update_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Variants &amp; Mapping">
+                            <field name="variant_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="tiktok_sku_id"/>
+                                    <field name="seller_sku"/>
+                                    <field name="odoo_product_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tiktok_product_template" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">tiktok.product.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_tiktok_product_category_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.category.list</field>
+        <field name="model">tiktok.product.category</field>
+        <field name="arch" type="xml">
+            <list string="Product Categories">
+                <field name="name"/>
+                <field name="tiktok_id"/>
+                <field name="tiktok_parent_id"/>
+                <field name="is_leaf"/>
+                <field name="tiktok_shop_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tiktok_product_category" model="ir.actions.act_window">
+        <field name="name">Product Categories</field>
+        <field name="res_model">tiktok.product.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_tiktok_product_brand_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.product.brand.list</field>
+        <field name="model">tiktok.product.brand</field>
+        <field name="arch" type="xml">
+            <list string="Product Brands">
+                <field name="name"/>
+                <field name="tiktok_id"/>
+                <field name="tiktok_shop_id"/>
+                <field name="tiktok_status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tiktok_product_brand" model="ir.actions.act_window">
+        <field name="name">Product Brands</field>
+        <field name="res_model">tiktok.product.brand</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

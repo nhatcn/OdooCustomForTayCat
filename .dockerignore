@@ -1,0 +1,15 @@
+.git
+.gitignore
+.github
+.weblate.json
+odoo-venv
+taycat
+docker/seed
+**/__pycache__
+**/*.pyc
+**/*.pyo
+*.dump
+*.log
+*.swp
+.DS_Store
+*:Zone.Identifier

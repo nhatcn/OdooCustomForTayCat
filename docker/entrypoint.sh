@@ -1,0 +1,61 @@
+#!/bin/bash
+set -euo pipefail
+
+DB_HOST="${HOST:-db}"
+DB_PORT="${PORT:-5432}"
+DB_USER="${USER:-odoo}"
+DB_PASSWORD="${PASSWORD:-odoo}"
+DB_NAME="${ODOO_DB_NAME:-taycat_ce}"
+FILESTORE_TARGET="/var/lib/odoo/filestore/${DB_NAME}"
+
+export PGPASSWORD="${DB_PASSWORD}"
+
+echo "[entrypoint] Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT}..."
+until pg_isready -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" >/dev/null 2>&1; do
+    sleep 1
+done
+
+DB_EXISTS="$(psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'")"
+if [ "${DB_EXISTS}" != "1" ]; then
+    echo "[entrypoint] Initializing database '${DB_NAME}'..."
+    createdb -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -E UTF8 -T template0 "${DB_NAME}"
+
+    if [ -f "/seed/taycat_ce.sql.gz" ]; then
+        echo "[entrypoint] Restoring /seed/taycat_ce.sql.gz into '${DB_NAME}'..."
+        gunzip -c "/seed/taycat_ce.sql.gz" | psql -v ON_ERROR_STOP=1 -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" >/dev/null
+    elif [ -f "/seed/taycat_ce.dump" ]; then
+        echo "[entrypoint] Restoring /seed/taycat_ce.dump into '${DB_NAME}'..."
+        pg_restore --no-owner --no-privileges --role="${DB_USER}" \
+            -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" \
+            "/seed/taycat_ce.dump"
+    fi
+    psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -c \
+        "DELETE FROM ir_attachment WHERE url LIKE '/web/assets/%';" >/dev/null 2>&1 || true
+fi
+
+if [ -d "/seed/filestore" ] && [ ! -d "${FILESTORE_TARGET}" ]; then
+    echo "[entrypoint] Copying /seed/filestore to ${FILESTORE_TARGET}..."
+    mkdir -p "/var/lib/odoo/filestore"
+    cp -a "/seed/filestore" "${FILESTORE_TARGET}"
+fi
+
+# Auto-upgrade custom modules only when packaged custom_addons code changes
+ADDONS_HASH_FILE="/var/lib/odoo/.last_custom_addons_hash"
+CURRENT_HASH="$(find /opt/odoo/custom_addons -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum | awk '{print $1}')"
+PREVIOUS_HASH=""
+if [ -f "${ADDONS_HASH_FILE}" ]; then
+    PREVIOUS_HASH="$(cat "${ADDONS_HASH_FILE}")"
+fi
+
+if [ "${CURRENT_HASH}" != "${PREVIOUS_HASH}" ]; then
+    echo "[entrypoint] Detected custom_addons update (${CURRENT_HASH:0:12}), upgrading modules..."
+    python3 /opt/odoo/odoo-bin -c /etc/odoo/odoo.conf -d "${DB_NAME}" \
+        -u "${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee}" \
+        --stop-after-init --no-http --log-level=warn
+    psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -c \
+        "DELETE FROM ir_attachment WHERE url LIKE '/web/assets/%';" >/dev/null 2>&1 || true
+    echo "${CURRENT_HASH}" > "${ADDONS_HASH_FILE}"
+fi
+
+echo "[entrypoint] Starting Odoo 18 CE..."
+exec "$@"

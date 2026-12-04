@@ -19,6 +19,7 @@ class SaleReport(models.Model):
     # sale.order fields
     name = fields.Char(string="Order Reference", readonly=True)
     date = fields.Datetime(string="Order Date", readonly=True)
+    create_date = fields.Datetime(string="Create Date", readonly=True)
     partner_id = fields.Many2one(comodel_name='res.partner', string="Customer", readonly=True)
     company_id = fields.Many2one(comodel_name='res.company', readonly=True)
     pricelist_id = fields.Many2one(comodel_name='product.pricelist', readonly=True)
@@ -134,6 +135,7 @@ class SaleReport(models.Model):
             COUNT(*) AS nbr,
             s.name AS name,
             s.date_order AS date,
+            s.create_date AS create_date,
             s.state AS state,
             s.invoice_status as invoice_status,
             s.partner_id AS partner_id,

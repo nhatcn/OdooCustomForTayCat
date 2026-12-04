@@ -1661,7 +1661,9 @@ msgid "Coupons & Loyalty"
 msgstr "Kupóny a vernostné programy"
 
 #. module: sale
+#: model:ir.model.fields,field_description:sale.field_sale_report__create_date
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_quotation
+#: model_terms:ir.ui.view,arch_db:sale.view_order_product_search
 msgid "Create Date"
 msgstr "Dátum vytvorenia"
 

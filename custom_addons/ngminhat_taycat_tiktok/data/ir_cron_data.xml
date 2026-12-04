@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_ngminhat_taycat_tiktok_daily_order" model="ir.cron">
+        <field name="name">Tiktok: Get daily order list</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_get_daily_order_list()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">3</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_ngminhat_taycat_tiktok_create_orders" model="ir.cron">
+        <field name="name">Tiktok: Runs create orders</field>
+        <field name="model_id" ref="ngminhat_taycat_tiktok.model_tiktok_queue_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_tiktok_run_create_orders()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">3</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_ngminhat_taycat_tiktok_runs_webhook" model="ir.cron">
+        <field name="name">Tiktok: Runs webhook</field>
+        <field name="model_id" ref="ngminhat_taycat_tiktok.model_tiktok_webhook"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_tiktok_run_webhook()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_ngminhat_taycat_tiktok_token_refresh" model="ir.cron">
+        <field name="name">Tiktok: Token refesh</field>
+        <field name="model_id" ref="ngminhat_taycat_tiktok.model_tiktok_shop"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_token_refesh()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">6</field>
+        <field name="interval_type">days</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

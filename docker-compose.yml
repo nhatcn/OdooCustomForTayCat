@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: taycat_odoo_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-odoo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+      POSTGRES_DB: postgres
+    volumes:
+      - taycat_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odoo} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${ODOO_IMAGE:-nhatcn24/ngminhat-taycat-odoo:18.0}
+    container_name: taycat_odoo_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: ${POSTGRES_USER:-odoo}
+      PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+      ODOO_DB_NAME: ${ODOO_DB_NAME:-taycat_ce}
+      AUTO_UPGRADE_MODULES: ${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee}
+    ports:
+      - "${ODOO_HOST_PORT:-8070}:8069"
+    volumes:
+      - taycat_filestore:/var/lib/odoo
+      - ./docker/seed:/seed:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: taycat_cloudflared
+    restart: unless-stopped
+    depends_on:
+      - odoo
+    # Quick Tunnel (mặc định): tự tạo URL công khai https://*.trycloudflare.com để test ngay
+    # Nếu dùng domain riêng cố định với Cloudflare Zero Trust Token, đổi command thành:
+    # command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate --url http://odoo:8069
+
+volumes:
+  taycat_pgdata:
+  taycat_filestore:

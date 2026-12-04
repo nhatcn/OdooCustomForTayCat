@@ -1,0 +1,217 @@
+body.o_ce_login_body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #0b2618;
+
+    main {
+        min-height: 100vh;
+    }
+}
+
+.o_ce_login_page {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.o_ce_login_overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 24, 15, 0.14) 0%, rgba(8, 24, 15, 0.30) 100%);
+    pointer-events: none;
+}
+
+.o_ce_login_card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 400px;
+    padding: 34px 30px 28px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(28px) saturate(140%);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+
+    .o_ce_login_logo img {
+        max-height: 76px;
+        max-width: 180px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.28));
+    }
+
+    .o_ce_login_title {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: -0.01em;
+    }
+
+    .o_ce_login_subtitle {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    .o_ce_login_label,
+    label.form-label,
+    label.col-form-label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.92);
+        margin-bottom: 6px;
+    }
+
+    label[for="password"] a.btn-link {
+        color: #6ee7b7 !important;
+        padding: 0;
+        font-size: 0.78rem;
+        text-decoration: none;
+        &:hover {
+            color: #a7f3d0 !important;
+            text-decoration: underline;
+        }
+    }
+
+    .o_ce_input_wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .o_ce_input_icon {
+        position: absolute;
+        left: 13px;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.88rem;
+        pointer-events: none;
+        z-index: 3;
+    }
+
+    .o_ce_login_input {
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.26) !important;
+        border-radius: 8px !important;
+        color: #ffffff !important;
+        padding: 10px 38px 10px 36px !important;
+        font-size: 0.9rem;
+        box-shadow: none !important;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &::placeholder {
+            color: rgba(255, 255, 255, 0.68);
+        }
+
+        &:focus {
+            background: rgba(255, 255, 255, 0.20) !important;
+            border-color: rgba(12, 124, 63, 0.95) !important;
+            box-shadow: 0 0 0 3px rgba(12, 124, 63, 0.28) !important;
+        }
+
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active,
+        &:autofill {
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.14) !important;
+            transition: background-color 999999s ease-in-out 0s, color 999999s ease-in-out 0s !important;
+        }
+    }
+
+    .o_ce_toggle_pw {
+        position: absolute;
+        right: 10px;
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.78);
+        padding: 4px 6px;
+        cursor: pointer;
+        z-index: 3;
+
+        &:hover {
+            color: #ffffff;
+        }
+    }
+
+    .o_ce_login_submit {
+        background: #0c7c3f !important;
+        border-color: #0c7c3f !important;
+        border-radius: 8px !important;
+        padding: 10px 16px !important;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(12, 124, 63, 0.42);
+
+        &:hover,
+        &:focus {
+            background: #096332 !important;
+            border-color: #096332 !important;
+        }
+    }
+
+    .o_ce_oauth_wrap {
+        em.d-block {
+            color: rgba(255, 255, 255, 0.72) !important;
+        }
+        a.list-group-item {
+            background: rgba(255, 255, 255, 0.94) !important;
+            color: #1f2937 !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-weight: 500;
+            font-size: 0.88rem;
+            padding: 9px 14px;
+            margin-bottom: 6px;
+            text-align: center;
+
+            &:hover {
+                background: #ffffff !important;
+            }
+        }
+    }
+
+    .btn-link,
+    .o_ce_login_link {
+        color: #6ee7b7;
+        text-decoration: none;
+        &:hover {
+            color: #a7f3d0;
+            text-decoration: underline;
+        }
+    }
+
+    p.text-center {
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    .alert-danger {
+        background: rgba(220, 38, 38, 0.82);
+        border: 1px solid rgba(254, 202, 202, 0.4);
+        color: #ffffff;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        padding: 8px 12px;
+    }
+
+    .alert-success {
+        background: rgba(12, 124, 63, 0.88);
+        border: 1px solid rgba(167, 243, 208, 0.45);
+        color: #ffffff;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        padding: 8px 12px;
+    }
+}

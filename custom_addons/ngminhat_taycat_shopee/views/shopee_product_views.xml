@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ecommerce Product (Products Shopee) -->
+    <record id="view_ecommerce_product_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.ecommerce.product.list</field>
+        <field name="model">ecommerce.product</field>
+        <field name="arch" type="xml">
+            <list string="Products Shopee" default_order="id desc">
+                <field name="name"/>
+                <field name="variant_name" optional="show"/>
+                <field name="shopee_item_id" optional="show"/>
+                <field name="shopee_item_sku" optional="show"/>
+                <field name="shopee_variation_id" optional="hide"/>
+                <field name="odoo_tmpl_id" optional="show"/>
+                <field name="odoo_variant_id" optional="show"/>
+                <field name="shopee_id" optional="show"/>
+                <field name="shopee_current_price" optional="show"/>
+                <field name="shopee_stock" optional="show"/>
+                <field name="shopee_status" widget="badge" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ecommerce_product_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.ecommerce.product.form</field>
+        <field name="model">ecommerce.product</field>
+        <field name="arch" type="xml">
+            <form string="Products Shopee">
+                <sheet>
+                    <group>
+                        <group string="Shopee Product">
+                            <field name="name"/>
+                            <field name="variant_name"/>
+                            <field name="default_code"/>
+                            <field name="shopee_item_id"/>
+                            <field name="shopee_item_sku"/>
+                            <field name="shopee_variation_id"/>
+                            <field name="shopee_status"/>
+                            <field name="is_shopee"/>
+                        </group>
+                        <group string="Odoo Mapping &amp; Shop">
+                            <field name="odoo_tmpl_id"/>
+                            <field name="odoo_variant_id"/>
+                            <field name="odoo_location_id"/>
+                            <field name="shopee_id"/>
+                            <field name="shop_id"/>
+                            <field name="shopee_category_id"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Pricing &amp; Inventory">
+                            <field name="list_price"/>
+                            <field name="shopee_original_price"/>
+                            <field name="shopee_current_price"/>
+                            <field name="shopee_stock"/>
+                            <field name="shopee_normal_stock"/>
+                            <field name="shopee_reserved_stock"/>
+                            <field name="shopee_sales"/>
+                            <field name="shopee_days_to_ship"/>
+                        </group>
+                        <group string="Dimensions &amp; Timestamps">
+                            <field name="shopee_weight"/>
+                            <field name="shopee_package_length"/>
+                            <field name="shopee_package_width"/>
+                            <field name="shopee_package_height"/>
+                            <field name="shopee_create_time"/>
+                            <field name="shopee_update_time"/>
+                            <field name="last_date_update_stock"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description_sale"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ecommerce_product_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.ecommerce.product.search</field>
+        <field name="model">ecommerce.product</field>
+        <field name="arch" type="xml">
+            <search string="Products Shopee">
+                <field name="name"/>
+                <field name="shopee_item_id"/>
+                <field name="shopee_item_sku"/>
+                <field name="odoo_tmpl_id"/>
+                <field name="shopee_id"/>
+                <filter string="Active Status" name="active_status" domain="[('shopee_status', '=', 'NORMAL')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Shop" name="group_shop" domain="[]" context="{'group_by': 'shopee_id'}"/>
+                    <filter string="Category" name="group_category" domain="[]" context="{'group_by': 'shopee_category_id'}"/>
+                    <filter string="Status" name="group_status" domain="[]" context="{'group_by': 'shopee_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shopee_ecommerce_products" model="ir.actions.act_window">
+        <field name="name">Products Shopee</field>
+        <field name="res_model">ecommerce.product</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_shopee_odoo_products" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'sale_multi_pricelist_product_template': 1}</field>
+    </record>
+
+    <record id="action_shopee_product_variants" model="ir.actions.act_window">
+        <field name="name">Product variation</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <!-- Shopee Categories -->
+    <record id="view_shopee_product_category_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.product.category.list</field>
+        <field name="model">shopee.product.category</field>
+        <field name="arch" type="xml">
+            <list string="Shopee Categories">
+                <field name="shopee_category_id"/>
+                <field name="complete_name"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="shopee_has_children"/>
+                <field name="shopee_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_shopee_product_category_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.shopee.product.category.form</field>
+        <field name="model">shopee.product.category</field>
+        <field name="arch" type="xml">
+            <form string="Shopee Category">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="complete_name"/>
+                            <field name="parent_id"/>
+                            <field name="shopee_has_children"/>
+                        </group>
+                        <group>
+                            <field name="shopee_category_id"/>
+                            <field name="shopee_parent_id"/>
+                            <field name="shopee_id"/>
+                            <field name="shop_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shopee_categories" model="ir.actions.act_window">
+        <field name="name">Shopee Categories</field>
+        <field name="res_model">shopee.product.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
