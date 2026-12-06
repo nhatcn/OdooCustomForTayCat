@@ -25,8 +25,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxml2-dev \
     libxslt1-dev \
     postgresql-client \
-    wkhtmltopdf \
+    xfonts-75dpi \
+    xfonts-base \
     zlib1g-dev \
+    && curl -fsSL "https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.bookworm_amd64.deb" -o /tmp/wkhtmltox.deb \
+    && apt-get install -y --no-install-recommends /tmp/wkhtmltox.deb \
+    && rm -f /tmp/wkhtmltox.deb \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/odoo
@@ -35,7 +39,7 @@ WORKDIR /opt/odoo
 COPY requirements.txt /opt/odoo/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
     && pip install --no-cache-dir -r /opt/odoo/requirements.txt \
-    && pip install --no-cache-dir pdfminer.six
+    && pip install --no-cache-dir rl-renderPM==4.0.3 pdfminer.six
 
 # Create dedicated unprivileged odoo user and data dir
 RUN useradd -m -d /var/lib/odoo -s /bin/bash odoo \

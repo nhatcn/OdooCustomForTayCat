@@ -57,5 +57,9 @@ if [ "${CURRENT_HASH}" != "${PREVIOUS_HASH}" ]; then
     echo "${CURRENT_HASH}" > "${ADDONS_HASH_FILE}"
 fi
 
+# Ensure wkhtmltopdf inside container fetches report CSS/logo via internal port 8069
+psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -c \
+    "INSERT INTO ir_config_parameter (key, value, create_uid, create_date, write_uid, write_date) VALUES ('report.url', 'http://127.0.0.1:8069', 1, NOW(), 1, NOW()) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, write_date = NOW();" >/dev/null 2>&1 || true
+
 echo "[entrypoint] Starting Odoo 18 CE..."
 exec "$@"
