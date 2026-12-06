@@ -6,14 +6,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 15:58+0000\n"
-"PO-Revision-Date: 2026-12-03 15:58+0000\n"
+"POT-Creation-Date: 2026-12-06 17:00+0000\n"
+"PO-Revision-Date: 2026-12-06 17:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
+msgid "API Endpoints"
+msgstr "Đường dẫn API"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_api_request
@@ -36,12 +41,12 @@ msgstr "Phiên bản API"
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__access_token
 msgid "Access Token"
-msgstr "Access Token"
+msgstr "Token truy cập"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__access_token_expire_in
 msgid "Access Token Expire In"
-msgstr "Thời hạn Access Token"
+msgstr "Thời hạn access token"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__active
@@ -57,17 +62,17 @@ msgstr "Hoạt động?"
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__app_id
 msgid "App ID"
-msgstr "App ID"
+msgstr "ID ứng dụng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__app_key
 msgid "App Key"
-msgstr "App Key"
+msgstr "Khóa ứng dụng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__app_secret
 msgid "App Secret"
-msgstr "App Secret"
+msgstr "Khóa bí mật ứng dụng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__authorization_link
@@ -75,14 +80,39 @@ msgid "Authorization Link"
 msgstr "Liên kết ủy quyền"
 
 #. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
+msgid "Authorize"
+msgstr "Ủy quyền"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
+msgid "Basic Info"
+msgstr "THÔNG TIN CƠ BẢN"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__brand_id
 msgid "Brand"
 msgstr "Thương hiệu"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__brand_suggest
+msgid "Brand Keyword"
+msgstr "Từ khóa thương hiệu"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_brand__name
 msgid "Brand Name"
 msgstr "Tên thương hiệu"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__brand_page_number
+msgid "Brand Page Number"
+msgstr "Trang thương hiệu"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__brand_page_size
+msgid "Brand Page Size"
+msgstr "Số thương hiệu / trang"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_buyer_uid
@@ -93,6 +123,11 @@ msgstr "UID người mua"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_cod_risk_type
 msgid "COD Risk Type"
 msgstr "Loại rủi ro COD"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_form
+msgid "Cancel"
+msgstr "Hủy"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_cancel_order_sla
@@ -113,6 +148,11 @@ msgstr "Đơn vị vận chuyển"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__is_cod_open
 msgid "Cash on Delivery"
 msgstr "Thanh toán khi nhận hàng (COD)"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__category_id
+msgid "Category"
+msgstr "Danh mục"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__name
@@ -140,14 +180,6 @@ msgid "Chưa map sản phẩm"
 msgstr "Chưa map sản phẩm"
 
 #. module: ngminhat_taycat_tiktok
-#. odoo-python
-#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
-msgid ""
-"Chức năng đồng bộ API TikTok chưa gắn App Key/Webhook mới; dữ liệu lịch sử "
-"và mapping sản phẩm hiện tại đang hoạt động bình thường."
-msgstr "Chức năng đồng bộ API TikTok chưa gắn App Key/Webhook mới; dữ liệu lịch sử và mapping sản phẩm hiện tại đang hoạt động bình thường."
-
-#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__code
 msgid "Code"
 msgstr "Mã"
@@ -156,6 +188,12 @@ msgstr "Mã"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__company_id
 msgid "Company"
 msgstr "Công ty"
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid "Completed '%s' (%s record(s))."
+msgstr "Hoàn tất '%s' (%s bản ghi)."
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model,name:ngminhat_taycat_tiktok.model_res_config_settings
@@ -168,9 +206,25 @@ msgid "Configuration"
 msgstr "Cấu hình"
 
 #. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "Connect"
+msgstr "Kết nối"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_shop__state__connect
+msgid "Connected"
+msgstr "Kết nối"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__partner_id
 msgid "Contact"
 msgstr "Liên hệ"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_queue_order_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_queue_order_list
+msgid "Create Sale Orders"
+msgstr "Tạo đơn bán hàng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__tiktok_create_time
@@ -215,6 +269,12 @@ msgid "Created on"
 msgstr "Ngày tạo"
 
 #. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "Credentials"
+msgstr "CHỨNG DANH"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_customers
 #: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_customers
 msgid "Customers"
@@ -241,6 +301,11 @@ msgid "Delivery Carriers"
 msgstr "Đơn vị vận chuyển"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_delivery_option_type
+msgid "Delivery Option"
+msgstr "Tùy chọn giao hàng"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_service__description
 msgid "Delivery Option Description"
 msgstr "Mô tả tùy chọn giao hàng"
@@ -254,6 +319,11 @@ msgstr "Loại tùy chọn giao hàng"
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_template_form
 msgid "Description"
 msgstr "Mô tả"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "Disconnect"
+msgstr "Đóng kết nối"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__display_name
@@ -280,6 +350,7 @@ msgstr "Đơn vị vận chuyển sàn TMĐT"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__error
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_shop__state__error
 msgid "Error"
 msgstr "Lỗi"
 
@@ -342,24 +413,49 @@ msgid "ID"
 msgstr "ID"
 
 #. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_form
+msgid "ID1, ID2..."
+msgstr "ID1, ID2..."
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_brand
 msgid "Import Brands"
-msgstr "Đồng bộ thương hiệu"
+msgstr "Import Brands"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_category
 msgid "Import Categories"
-msgstr "Đồng bộ danh mục"
+msgstr "Import hạng mục sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_category_rule
+msgid "Import Category Rule"
+msgstr "Import Category Rule"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_order
 msgid "Import Orders"
-msgstr "Đồng bộ đơn hàng"
+msgstr "Import danh sách đơn hàng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_product
 msgid "Import Products"
-msgstr "Đồng bộ sản phẩm"
+msgstr "Import danh sách sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_specific_order
+msgid "Import Specific Orders"
+msgstr "Import đơn hàng cụ thể(s)"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_specific_product
+msgid "Import Specific Products"
+msgstr "Import sản phẩm cụ thể(s)"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__operations__import_warehouse
+msgid "Import Warehouses"
+msgstr "Import danh sách kho hàng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_is_cod
@@ -450,6 +546,11 @@ msgid "Name"
 msgstr "Tên"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_shop__state__new
+msgid "New"
+msgstr "Mới"
+
+#. module: ngminhat_taycat_tiktok
 #: model:res.groups,name:ngminhat_taycat_tiktok.group_tiktok_user
 msgid "Người dùng"
 msgstr "Người dùng"
@@ -458,11 +559,6 @@ msgstr "Người dùng"
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__order_type__odoo
 msgid "Odoo"
 msgstr "Odoo"
-
-#. module: ngminhat_taycat_tiktok
-#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
-msgid "Odoo Configuration"
-msgstr "Cấu hình Odoo"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_product__odoo_product_id
@@ -475,6 +571,11 @@ msgid "Odoo Product Template"
 msgstr "Mẫu sản phẩm Odoo"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__only_authorized
+msgid "Only Authorized"
+msgstr "Chỉ đã ủy quyền"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__open_id
 msgid "Open ID"
 msgstr "Open ID"
@@ -485,8 +586,8 @@ msgid "Operation"
 msgstr "Thao tác"
 
 #. module: ngminhat_taycat_tiktok
-#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_operations
 #: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_operations
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
 msgid "Operations"
 msgstr "Vận hành"
 
@@ -507,6 +608,16 @@ msgid "Order Data"
 msgstr "Dữ liệu đơn hàng"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_end_time
+msgid "Order End Time"
+msgstr "Thời gian kết thúc"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_form
+msgid "Order ID1, Order ID2..."
+msgstr "Order ID1, Order ID2..."
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_order_management
 msgid "Order Management"
 msgstr "Quản lý đơn hàng"
@@ -517,9 +628,24 @@ msgid "Order Page Size"
 msgstr "Số đơn mỗi trang"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_start_time
+msgid "Order Start Time"
+msgstr "Thời gian bắt đầu"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_status
 msgid "Order Status"
 msgstr "Trạng thái đơn hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_update_time_from
+msgid "Order Update From"
+msgstr "Cập nhật đơn từ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_update_time_to
+msgid "Order Update To"
+msgstr "Cập nhật đơn đến"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_orders
@@ -610,6 +736,30 @@ msgid "Platform Order No."
 msgstr "Mã đơn sàn TMĐT"
 
 #. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
+msgid "Please configure a TikTok Service before connecting."
+msgstr "Vui lòng cấu hình Dịch vụ TikTok trước khi kết nối."
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid "Please enter at least one Specific Order ID."
+msgstr "Vui lòng nhập ít nhất 1 ID đơn hàng TikTok."
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid "Please enter at least one Specific Product ID."
+msgstr "Vui lòng nhập ít nhất 1 ID sản phẩm TikTok."
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid "Please select a TikTok Category first."
+msgstr "Vui lòng chọn Danh mục TikTok trước."
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_product_brand
 #: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_product_brands
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_brand_list
@@ -658,6 +808,16 @@ msgstr "Số SP mỗi trang"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_status
 msgid "Product Status"
 msgstr "Trạng thái sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_update_time_from
+msgid "Product Update From"
+msgstr "Cập nhật SP từ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__product_update_time_to
+msgid "Product Update To"
+msgstr "Cập nhật SP đến"
 
 #. module: ngminhat_taycat_tiktok
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_form
@@ -719,13 +879,20 @@ msgstr "URL chuyển hướng"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__refresh_token
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
 msgid "Refresh Token"
 msgstr "Refresh Token"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__refresh_token_expire_in
 msgid "Refresh Token Expire In"
-msgstr "Thời hạn Refresh Token"
+msgstr "Thời hạn refresh token"
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
+msgid "Refreshed token successfully."
+msgstr "Làm mới token thành công."
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__region
@@ -752,6 +919,12 @@ msgstr "Phản hồi"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__list_price
 msgid "Retail Price"
 msgstr "Giá bán lẻ"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_webhook_form
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_webhook_list
+msgid "Runs"
+msgstr "Chạy xử lý"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_queue_order__sale_id
@@ -781,7 +954,7 @@ msgstr "Tìm kiếm biến thể sản phẩm"
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__seller_base_region
 msgid "Seller Base Region"
-msgstr "Khu vực người bán"
+msgstr "Khu vực cơ sở người bán"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_seller_discount
@@ -838,6 +1011,8 @@ msgid "Shipping Seller Discount"
 msgstr "Trợ giá ship từ shop"
 
 #. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
 #: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_shop
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__tiktok_shop_id
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_delivery_carrier__tiktok_shop_id
@@ -852,9 +1027,28 @@ msgstr "Trợ giá ship từ shop"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__tiktok_shop_id
 #: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_shop
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_list
 msgid "Shop"
 msgstr "Cửa hàng"
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid "Shop '%s' has no TikTok Warehouse configured."
+msgstr "Cửa hàng '%s' chưa cấu hình Kho TikTok."
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
+msgid "Shop '%s' has no refresh token."
+msgstr "Cửa hàng '%s' chưa có Refresh Token."
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+msgid "Shop '%s' is not connected (missing access token)."
+msgstr "Cửa hàng '%s' chưa kết nối (thiếu Access Token)."
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__shop_cipher
@@ -863,14 +1057,19 @@ msgid "Shop Cipher"
 msgstr "Shop Cipher"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__shop_count
+msgid "Shop Count"
+msgstr "Số cửa hàng"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__tiktok_shop_id
 msgid "Shop ID"
 msgstr "ID cửa hàng"
 
 #. module: ngminhat_taycat_tiktok
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
-msgid "Shop Info"
-msgstr "Thông tin cửa hàng"
+msgid "Shop Name..."
+msgstr "Tên cửa hàng..."
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__order_type__shopee
@@ -878,9 +1077,24 @@ msgid "Shopee"
 msgstr "Shopee"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__shop_ids
+msgid "Shops"
+msgstr "Cửa hàng"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__is_size_chart_mandatory
 msgid "Size Chart Mandatory"
 msgstr "Bắt buộc bảng quy đổi kích cỡ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_sort_by
+msgid "Sort By"
+msgstr "Sắp xếp theo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_sort_type
+msgid "Sort Type"
+msgstr "Kiểu sắp xếp"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__import_specific_order
@@ -906,6 +1120,11 @@ msgid "Status"
 msgstr "Trạng thái"
 
 #. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_service_form
+msgid "TIKTOK"
+msgstr "TIKTOK"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_tts_sla
 msgid "TTS SLA"
 msgstr "Hạn giao ĐVVC (TTS SLA)"
@@ -926,6 +1145,12 @@ msgstr "Thông tin đơn hàng TikTok"
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
 msgid "TikTok"
 msgstr "TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
+msgid "TikTok API error (%s): %s"
+msgstr "Lỗi API TikTok (%s): %s"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_buyer_message
@@ -958,7 +1183,15 @@ msgid "TikTok Fees Currency"
 msgstr "Tiền tệ phí TikTok"
 
 #. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_logs_operations.py:0
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
+#: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_operations
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_form
+msgid "TikTok Operation"
+msgstr "TikTok Operation"
+
+#. module: ngminhat_taycat_tiktok
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_operation_list
 msgid "TikTok Operations"
 msgstr "Vận hành TikTok"
@@ -991,6 +1224,8 @@ msgid "TikTok Service"
 msgstr "Dịch vụ TikTok"
 
 #. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_shop_id
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__tiktok_shop_id
 #: model:ir.module.category,name:ngminhat_taycat_tiktok.module_category_tiktok
@@ -1018,9 +1253,26 @@ msgid "TikTok Update Time"
 msgstr "Cập nhật trên TikTok"
 
 #. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_warehouse_form
+msgid "TikTok Warehouse"
+msgstr "Kho TikTok"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_sale_order__tiktok_warehouse_id
 msgid "TikTok Warehouse ID"
 msgstr "Mã kho TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_shop__warehouse_ids
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
+msgid "TikTok Warehouses"
+msgstr "Kho Tiktok"
+
+#. module: ngminhat_taycat_tiktok
+#. odoo-python
+#: code:addons/ngminhat_taycat_tiktok/models/tiktok_shop.py:0
+msgid "TikTok connection failed: %s"
+msgstr "Kết nối TikTok thất bại: %s"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model,name:ngminhat_taycat_tiktok.model_tiktok_api_request
@@ -1124,14 +1376,29 @@ msgid "Tiktok Webhook Event"
 msgstr "Sự kiện Webhook TikTok"
 
 #. module: ngminhat_taycat_tiktok
+#: model:ir.actions.server,name:ngminhat_taycat_tiktok.ir_cron_ngminhat_taycat_tiktok_daily_order_ir_actions_server
+msgid "Tiktok: Get daily order list"
+msgstr "Tiktok: Get daily order list"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.server,name:ngminhat_taycat_tiktok.ir_cron_ngminhat_taycat_tiktok_create_orders_ir_actions_server
+msgid "Tiktok: Runs create orders"
+msgstr "Tiktok: Runs create orders"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.server,name:ngminhat_taycat_tiktok.ir_cron_ngminhat_taycat_tiktok_runs_webhook_ir_actions_server
+msgid "Tiktok: Runs webhook"
+msgstr "Tiktok: Runs webhook"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.actions.server,name:ngminhat_taycat_tiktok.ir_cron_ngminhat_taycat_tiktok_token_refresh_ir_actions_server
+msgid "Tiktok: Token refesh"
+msgstr "Tiktok: Token refesh"
+
+#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__timestamp
 msgid "Timestamp"
 msgstr "Dấu thời gian"
-
-#. module: ngminhat_taycat_tiktok
-#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_shop_form
-msgid "Token / Auth"
-msgstr "Token / Xác thực"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_service__url_get_access_token
@@ -1179,6 +1446,11 @@ msgstr "Cập nhật tồn kho lên TikTok"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_template__tiktok_update_time
 msgid "Update Time"
 msgstr "Thời gian cập nhật"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_import_export_operation__order_use_sort_by
+msgid "Use Sort By"
+msgstr "Dùng sắp xếp"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__user_id
@@ -1237,7 +1509,9 @@ msgstr "Loại kho"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.actions.act_window,name:ngminhat_taycat_tiktok.action_tiktok_warehouse
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_stock_warehouse__warehouse_ids
 #: model:ir.ui.menu,name:ngminhat_taycat_tiktok.menu_tiktok_config_warehouses
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_warehouse_list
 msgid "Warehouses"
 msgstr "Kho hàng"
 

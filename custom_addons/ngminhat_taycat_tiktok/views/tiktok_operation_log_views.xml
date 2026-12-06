@@ -5,26 +5,50 @@
         <field name="name">ngminhat.taycat.tiktok.operation.form</field>
         <field name="model">tiktok.import.export.operation</field>
         <field name="arch" type="xml">
-            <form string="TikTok Operations">
-                <header>
-                    <button name="action_execute" string="Execute" type="object" class="btn-primary"/>
-                </header>
+            <form string="TikTok Operation">
                 <sheet>
                     <group>
+                        <field name="tiktok_shop_id"/>
+                        <field name="operations"/>
+                    </group>
+                    <group invisible="operations != 'import_specific_product'">
+                        <field name="import_specific_product" placeholder="ID1, ID2..."/>
+                    </group>
+                    <group invisible="operations != 'import_specific_order'">
+                        <field name="import_specific_order" placeholder="Order ID1, Order ID2..."/>
+                    </group>
+                    <group invisible="operations != 'import_order'">
                         <group>
-                            <field name="tiktok_shop_id"/>
-                            <field name="operations"/>
+                            <field name="order_status"/>
                             <field name="order_page_size"/>
+                        </group>
+                        <group>
+                            <field name="order_create_time_from"/>
+                            <field name="order_create_time_to"/>
+                            <field name="order_update_time_from"/>
+                            <field name="order_update_time_to"/>
+                        </group>
+                    </group>
+                    <group invisible="operations != 'import_product'">
+                        <group>
+                            <field name="product_status"/>
                             <field name="product_page_size"/>
                         </group>
                         <group>
-                            <field name="order_status"/>
-                            <field name="import_specific_order"/>
-                            <field name="order_create_time_from"/>
-                            <field name="order_create_time_to"/>
+                            <field name="product_create_time_from"/>
+                            <field name="product_create_time_to"/>
                         </group>
                     </group>
+                    <group invisible="operations not in ('import_brand', 'import_category_rule')">
+                        <field name="category_id"/>
+                        <field name="brand_suggest" invisible="operations != 'import_brand'"/>
+                        <field name="brand_page_size" invisible="operations != 'import_brand'"/>
+                    </group>
                 </sheet>
+                <footer>
+                    <button name="action_execute" string="Execute" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>
@@ -43,9 +67,11 @@
     </record>
 
     <record id="action_tiktok_operations" model="ir.actions.act_window">
-        <field name="name">Operations</field>
+        <field name="name">TikTok Operation</field>
         <field name="res_model">tiktok.import.export.operation</field>
-        <field name="view_mode">form,list</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_tiktok_operation_form"/>
+        <field name="target">new</field>
     </record>
 
     <!-- Logs: API Request -->
@@ -53,12 +79,12 @@
         <field name="name">ngminhat.taycat.tiktok.api.request.list</field>
         <field name="model">tiktok.api.request</field>
         <field name="arch" type="xml">
-            <list string="API Request">
+            <list string="API Request" default_order="id desc">
                 <field name="create_date"/>
                 <field name="tiktok_shop_id"/>
                 <field name="method"/>
                 <field name="url"/>
-                <field name="state" widget="badge"/>
+                <field name="state" widget="badge" decoration-success="state == 'success'" decoration-danger="state == 'error'"/>
                 <field name="message"/>
             </list>
         </field>
@@ -108,12 +134,15 @@
         <field name="name">ngminhat.taycat.tiktok.queue.order.list</field>
         <field name="model">tiktok.queue.order</field>
         <field name="arch" type="xml">
-            <list string="Queue Order">
+            <list string="Queue Order" default_order="id desc">
+                <header>
+                    <button name="action_create_sale_order" string="Create Sale Orders" type="object" class="btn-secondary"/>
+                </header>
                 <field name="create_date"/>
                 <field name="tiktok_shop_id"/>
                 <field name="order_id"/>
                 <field name="sale_id"/>
-                <field name="state_create" widget="badge"/>
+                <field name="state_create" widget="badge" decoration-success="state_create == 'done'" decoration-danger="state_create == 'error'"/>
                 <field name="message"/>
             </list>
         </field>
@@ -124,6 +153,9 @@
         <field name="model">tiktok.queue.order</field>
         <field name="arch" type="xml">
             <form string="Queue Order">
+                <header>
+                    <button name="action_create_sale_order" string="Create Sale Orders" type="object" class="btn-primary"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
@@ -157,11 +189,14 @@
         <field name="name">ngminhat.taycat.tiktok.webhook.list</field>
         <field name="model">tiktok.webhook</field>
         <field name="arch" type="xml">
-            <list string="Webhook Event">
+            <list string="Webhook Event" default_order="id desc">
+                <header>
+                    <button name="tiktok_webhook_action_runs" string="Runs" type="object" class="btn-secondary" context="{'manual_webhook_run': True}"/>
+                </header>
                 <field name="create_date"/>
                 <field name="tiktok_shop_id"/>
                 <field name="webhook_type"/>
-                <field name="state" widget="badge"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'error'"/>
                 <field name="message"/>
             </list>
         </field>
@@ -172,6 +207,9 @@
         <field name="model">tiktok.webhook</field>
         <field name="arch" type="xml">
             <form string="Webhook Event">
+                <header>
+                    <button name="tiktok_webhook_action_runs" string="Runs" type="object" class="btn-primary" context="{'manual_webhook_run': True}"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="tiktok_shop_id"/>

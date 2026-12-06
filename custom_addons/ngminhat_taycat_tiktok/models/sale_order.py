@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import logging
 
 from odoo import api, fields, models
@@ -61,7 +62,24 @@ class SaleOrder(models.Model):
 
     @api.model
     def cron_get_daily_order_list(self):
-        """Scheduled hook for fetching daily TikTok orders."""
-        shops = self.env["tiktok.shop"].search([("active", "=", True)])
+        """Fetch updated TikTok orders over the last 48 hours for active connected shops."""
+        shops = self.env["tiktok.shop"].sudo().search(
+            [("active", "=", True), ("is_active", "=", True), ("state", "=", "connect"), ("access_token", "!=", False)]
+        )
+        since_dt = (datetime.now(timezone.utc) - timedelta(days=2)).replace(tzinfo=None)
+        for shop in shops:
+            try:
+                op = self.env["tiktok.import.export.operation"].sudo().create(
+                    {
+                        "tiktok_shop_id": shop.id,
+                        "operations": "import_order",
+                        "order_page_size": 50,
+                        "order_update_time_from": since_dt,
+                    }
+                )
+                service = shop._ensure_service()
+                op._op_import_orders(service, shop)
+            except Exception as exc:
+                _logger.warning("TikTok cron_get_daily_order_list skipped/failed for %s: %s", shop.name, exc)
         _logger.info("TikTok cron_get_daily_order_list executed for %s active shop(s).", len(shops))
         return True

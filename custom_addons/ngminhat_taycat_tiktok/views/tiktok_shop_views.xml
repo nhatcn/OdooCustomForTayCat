@@ -7,11 +7,12 @@
             <list string="Shop">
                 <field name="name"/>
                 <field name="tiktok_shop_id"/>
-                <field name="seller_name"/>
-                <field name="region"/>
-                <field name="state" widget="badge"/>
-                <field name="warehouse_id"/>
-                <field name="active"/>
+                <field name="service_id" optional="show"/>
+                <field name="seller_name" optional="show"/>
+                <field name="seller_base_region" optional="show"/>
+                <field name="is_active"/>
+                <field name="state" widget="badge" decoration-success="state == 'connect'" decoration-danger="state == 'error'" decoration-info="state == 'new'"/>
+                <field name="warehouse_id" optional="hide"/>
             </list>
         </field>
     </record>
@@ -21,34 +22,57 @@
         <field name="model">tiktok.shop</field>
         <field name="arch" type="xml">
             <form string="TikTok Shop">
+                <header>
+                    <button name="action_refresh_token" string="Refresh Token" type="object" class="btn-primary"/>
+                    <button name="action_open_operation_wizard" string="Operations" type="object" class="btn-primary"/>
+                    <button name="action_disconnect" string="Disconnect" type="object" class="btn-warning" invisible="state != 'connect'"/>
+                    <button name="action_connect_state" string="Connect" type="object" class="btn-secondary" invisible="state == 'connect'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,error,connect"/>
+                </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Shop Name..."/>
+                        </h1>
+                    </div>
                     <group>
-                        <group string="Shop Info">
-                            <field name="name"/>
+                        <group>
                             <field name="tiktok_shop_id"/>
-                            <field name="seller_name"/>
-                            <field name="region"/>
-                            <field name="seller_base_region"/>
                             <field name="service_id"/>
-                            <field name="state"/>
-                            <field name="active"/>
-                        </group>
-                        <group string="Odoo Configuration">
+                            <field name="type"/>
                             <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="is_active"/>
                             <field name="warehouse_id"/>
                             <field name="team_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Token / Auth">
+                        <page string="Credentials" name="credentials">
                             <group>
-                                <field name="open_id"/>
-                                <field name="shop_cipher"/>
-                                <field name="access_token_expire_in"/>
-                                <field name="refresh_token_expire_in"/>
                                 <field name="access_token"/>
+                                <field name="access_token_expire_in"/>
                                 <field name="refresh_token"/>
+                                <field name="refresh_token_expire_in"/>
+                                <field name="open_id"/>
+                                <field name="seller_name"/>
+                                <field name="seller_base_region"/>
+                                <field name="user_type"/>
+                                <field name="shop_cipher"/>
+                                <field name="region"/>
+                            </group>
+                            <group string="TikTok Warehouses" name="tiktok_warehouses">
+                                <field name="warehouse_ids" nolabel="1" colspan="2">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="tiktok_id"/>
+                                        <field name="warehouse_ids" widget="many2many_tags"/>
+                                        <field name="warehouse_status" optional="hide"/>
+                                        <field name="is_default" optional="hide"/>
+                                    </list>
+                                </field>
                             </group>
                         </page>
                     </notebook>
@@ -70,8 +94,8 @@
             <list string="Service">
                 <field name="name"/>
                 <field name="app_id"/>
-                <field name="app_key"/>
                 <field name="api_url"/>
+                <field name="version"/>
                 <field name="active"/>
             </list>
         </field>
@@ -82,24 +106,53 @@
         <field name="model">tiktok.service</field>
         <field name="arch" type="xml">
             <form string="TikTok Service">
+                <header>
+                    <button name="action_authorize" string="Authorize" type="object" class="btn-primary"/>
+                </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_shops" type="object" class="oe_stat_button" icon="fa-link">
+                            <field name="shop_count" widget="statinfo" string="Shop"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="TIKTOK"/>
+                        </h1>
+                    </div>
                     <group>
-                        <group>
-                            <field name="name"/>
+                        <group string="Credentials" name="credentials">
                             <field name="app_id"/>
-                            <field name="app_key"/>
-                            <field name="app_secret"/>
+                            <field name="app_key" password="True"/>
+                            <field name="app_secret" password="True"/>
+                        </group>
+                        <group string="Basic Info" name="basic_info">
+                            <field name="shop_cipher"/>
                             <field name="version"/>
                             <field name="active"/>
                         </group>
-                        <group>
-                            <field name="api_url"/>
-                            <field name="authorization_link"/>
-                            <field name="url_get_access_token"/>
-                            <field name="redirect_url"/>
-                            <field name="webhook_url"/>
-                        </group>
                     </group>
+                    <notebook>
+                        <page string="Shop" name="shops">
+                            <field name="shop_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="tiktok_shop_id"/>
+                                    <field name="is_active"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'connect'" decoration-danger="state == 'error'" decoration-info="state == 'new'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="API Endpoints" name="endpoints">
+                            <group>
+                                <field name="api_url"/>
+                                <field name="authorization_link"/>
+                                <field name="url_get_access_token"/>
+                                <field name="redirect_url"/>
+                                <field name="webhook_url"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -109,6 +162,52 @@
         <field name="name">Service</field>
         <field name="res_model">tiktok.service</field>
         <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Warehouses -->
+    <record id="view_tiktok_warehouse_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.warehouse.list</field>
+        <field name="model">tiktok.stock.warehouse</field>
+        <field name="arch" type="xml">
+            <list string="Warehouses">
+                <field name="name"/>
+                <field name="tiktok_id"/>
+                <field name="tiktok_shop_id"/>
+                <field name="warehouse_ids" widget="many2many_tags"/>
+                <field name="warehouse_type"/>
+                <field name="warehouse_status"/>
+                <field name="is_default"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tiktok_warehouse_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.tiktok.warehouse.form</field>
+        <field name="model">tiktok.stock.warehouse</field>
+        <field name="arch" type="xml">
+            <form string="TikTok Warehouse">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tiktok_id"/>
+                            <field name="tiktok_shop_id"/>
+                            <field name="warehouse_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="warehouse_type"/>
+                            <field name="warehouse_sub_type"/>
+                            <field name="warehouse_status"/>
+                            <field name="warehouse_effect_status"/>
+                            <field name="is_default"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="warehouse_address"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
     </record>
 
     <!-- Settings -->
