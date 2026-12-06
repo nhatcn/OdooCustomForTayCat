@@ -1,25 +1,151 @@
 .o_ngminhat_taycat_studio_root {
-    background-color: #f4f5f7;
+    background-color: #eef1f5;
 
     .o_ngminhat_taycat_studio_topbar {
-        background: #2b2640;
-        color: #ffffff;
+        background: #232730;
+        color: #f1f5f9;
+        border-bottom: 1px solid #15181e;
         flex-shrink: 0;
+        font-size: 0.84rem;
+    }
+
+    .o_ce_ee_top_btn {
+        color: #cbd5e1;
+        background: transparent;
+        border: 1px solid transparent;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+
+        &:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+        &:disabled {
+            opacity: 0.45;
+        }
+    }
+
+    .o_ce_ee_close_btn {
+        background: #017e84;
+        color: #ffffff;
+        border: none;
+
+        &:hover {
+            background: #01666b;
+            color: #ffffff;
+        }
     }
 
     .o_ngminhat_taycat_studio_sidebar {
         width: 340px;
         min-width: 320px;
         flex-shrink: 0;
+        background: #2b303a;
+        color: #e2e8f0;
     }
 
-    .o_ngminhat_taycat_studio_tabs .nav-link {
-        font-size: 0.85rem;
-        padding: 0.55rem 0.5rem;
-        color: #495057;
-        &.active {
-            color: #714b67;
-            border-bottom: 2px solid #714b67;
+    .o_ngminhat_taycat_studio_tabs {
+        background: #232730;
+        border-bottom: 1px solid #3c4352;
+
+        .nav-link {
+            font-size: 0.82rem;
+            padding: 0.62rem 0.4rem;
+            color: #94a3b8;
+            border: none;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: transparent;
+
+            &:hover {
+                color: #f8fafc;
+            }
+
+            &.active {
+                color: #ffffff;
+                background: #2b303a;
+                border-bottom: 2px solid #00a09d;
+                font-weight: 600;
+            }
+        }
+    }
+
+    .o_ce_ee_sidebar_body {
+        font-size: 0.82rem;
+    }
+
+    .o_ce_ee_sec_title {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #94a3b8;
+        font-weight: 700;
+    }
+
+    .o_ce_ee_label {
+        display: block;
+        font-size: 0.78rem;
+        color: #cbd5e1;
+        margin-bottom: 4px;
+        font-weight: 500;
+    }
+
+    .o_ce_ee_input {
+        background-color: #1f232b !important;
+        border: 1px solid #404859 !important;
+        color: #f8fafc !important;
+        font-size: 0.81rem;
+
+        &:focus {
+            border-color: #00a09d !important;
+            box-shadow: 0 0 0 2px rgba(0, 160, 157, 0.2) !important;
+        }
+
+        option {
+            background-color: #1f232b;
+            color: #f8fafc;
+        }
+    }
+
+    .o_ce_ee_checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        color: #e2e8f0;
+        cursor: pointer;
+        user-select: none;
+        font-size: 0.82rem;
+
+        input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #00a09d;
+            cursor: pointer;
+        }
+    }
+
+    .o_ce_ee_side_btn {
+        background: #353b48;
+        color: #e2e8f0;
+        border: 1px solid #475061;
+
+        &:hover {
+            background: #424a59;
+            color: #ffffff;
+        }
+    }
+
+    .o_ce_ee_save_btn {
+        background: #00a09d;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+
+        &:hover:not(:disabled) {
+            background: #028986;
+            color: #ffffff;
         }
     }
 
@@ -32,59 +158,225 @@
     .o_ce_palette_item {
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 6px 8px;
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
-        background: #f8f9fa;
+        gap: 7px;
+        padding: 7px 8px;
+        border: 1px solid #3c4352;
+        border-radius: 5px;
+        background: #232730;
+        color: #e2e8f0;
         font-size: 12px;
         font-weight: 500;
         cursor: grab;
         transition: all 0.12s ease;
 
         &:hover {
-            background: #eef2ff;
-            border-color: #714b67;
+            background: #313744;
+            border-color: #00a09d;
+            color: #ffffff;
         }
     }
 
-    .o_ngminhat_taycat_studio_form_sheet {
-        max-width: 1080px;
+    .o_ce_ee_existing_item {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #353b48;
+        padding: 6px 4px;
+        cursor: grab;
+
+        &:hover {
+            background: #343a46;
+        }
     }
 
-    .o_ngminhat_taycat_studio_field_box {
+    /* LIST VIEW CANVAS (Images 1, 2, 3) */
+    .o_ce_ee_list_table {
+        font-size: 12.5px;
+        border-collapse: separate;
+        border-spacing: 0;
+
+        thead th {
+            background: #f8fafc;
+            color: #1e293b;
+            font-weight: 600;
+            border-bottom: 1px solid #dee2e6;
+            padding: 9px 10px;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+
+            &:hover {
+                background: #eef9f8;
+            }
+        }
+
+        tbody tr td {
+            padding: 7px 10px;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf0f3;
+            color: #334155;
+            cursor: pointer;
+        }
+
+        tbody tr:hover td {
+            background-color: #f8fbfc;
+        }
+
+        .o_ce_ee_chk_col {
+            width: 34px;
+        }
+
+        .o_ce_ee_add_col_th {
+            width: 34px;
+        }
+
+        /* Vertical teal selection highlight around entire column (Images 2 & 3) */
+        .o_ce_col_sel_th {
+            border-top: 2px solid #00a09d !important;
+            border-left: 2px solid #00a09d !important;
+            border-right: 2px solid #00a09d !important;
+            background-color: #f0fdfa !important;
+            color: #0f766e !important;
+        }
+
+        .o_ce_col_sel_td {
+            border-left: 2px solid #00a09d !important;
+            border-right: 2px solid #00a09d !important;
+            background-color: #f8fffe !important;
+        }
+
+        .o_ce_col_sel_last {
+            border-bottom: 2px solid #00a09d !important;
+        }
+    }
+
+    .o_ce_ee_avatar_sq {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+
+    .o_ce_ee_status_pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background-color: #017e84;
+        color: #ffffff;
+    }
+
+    /* FORM VIEW CANVAS (Image 4) */
+    .o_ce_ee_form_wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+    }
+
+    .o_ce_ee_form_sheet {
+        max-width: 1240px;
+    }
+
+    .o_ce_ee_doc_title {
+        font-size: 1.75rem;
+        color: #1e293b;
+    }
+
+    .o_ce_ee_add_image_box {
+        width: 72px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed #94a3b8;
+        border-radius: 4px;
+        background: #f8fafc;
+    }
+
+    .o_ce_ee_form_group {
+        border: 1px solid #cceeee;
         background: #ffffff;
-        cursor: pointer;
-        transition: border-color 0.12s ease, background-color 0.12s ease;
+        transition: border-color 0.12s ease;
 
         &:hover {
-            background: #faf7fc;
-            border-color: #714b67 !important;
+            border-color: #00a09d;
         }
     }
 
-    .o_ngminhat_taycat_studio_group {
-        background: #fcfcfd;
+    .o_ce_ee_form_row {
         cursor: pointer;
+        border: 1px solid transparent;
+
+        &:hover {
+            background: #f0fdfa;
+            border-color: #99e2df;
+        }
     }
 
-    .o_ngminhat_taycat_studio_col_th {
-        cursor: pointer;
+    .o_ce_ee_field_label {
+        width: 38%;
         min-width: 120px;
+        color: #1e293b;
+        padding-right: 10px;
+    }
+
+    .o_ce_ee_field_val {
+        color: #334155;
+    }
+
+    .o_ce_ee_o2m_wrap {
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+
         &:hover {
-            background: #f3edf7;
+            border-color: #00a09d;
         }
+    }
+
+    .o_ce_ee_o2m_table {
+        font-size: 12px;
+
+        thead th {
+            background: #f8fafc;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 7px 8px;
+            border-bottom: 1px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #eef2f6;
+            vertical-align: middle;
+        }
+    }
+
+    .o_ce_hidden_elem {
+        opacity: 0.48;
+        background-image: repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 6px,
+            rgba(148, 163, 184, 0.12) 6px,
+            rgba(148, 163, 184, 0.12) 12px
+        );
     }
 
     .o_ce_selected {
-        outline: 2px solid #714b67 !important;
-        background-color: #f8f0fb !important;
+        outline: 2px solid #00a09d !important;
+        background-color: #f0fdfa !important;
     }
 
     .o_ngminhat_taycat_studio_modal_backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.45);
+        background: rgba(15, 23, 42, 0.55);
         z-index: 1060;
     }
 

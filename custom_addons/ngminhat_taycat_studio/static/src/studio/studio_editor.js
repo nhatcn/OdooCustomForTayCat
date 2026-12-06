@@ -8,40 +8,46 @@ import { user } from "@web/core/user";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 const NEW_FIELD_TYPES = [
-    { ttype: "char", label: "Văn bản ngắn", icon: "fa-font" },
-    { ttype: "text", label: "Văn bản dài", icon: "fa-align-left" },
+    { ttype: "char", label: "Văn bản", icon: "fa-font" },
+    { ttype: "text", label: "Đoạn văn", icon: "fa-align-left" },
     { ttype: "html", label: "HTML", icon: "fa-code" },
     { ttype: "integer", label: "Số nguyên", icon: "fa-hashtag" },
     { ttype: "float", label: "Số thập phân", icon: "fa-calculator" },
     { ttype: "monetary", label: "Tiền tệ", icon: "fa-money" },
-    { ttype: "boolean", label: "Checkbox", icon: "fa-check-square-o" },
+    { ttype: "boolean", label: "Hộp kiểm", icon: "fa-check-square-o" },
     { ttype: "date", label: "Ngày", icon: "fa-calendar" },
     { ttype: "datetime", label: "Ngày & Giờ", icon: "fa-clock-o" },
     { ttype: "selection", label: "Lựa chọn", icon: "fa-list-ul" },
-    { ttype: "many2one", label: "Liên kết (M2O)", icon: "fa-link" },
-    { ttype: "many2many", label: "Nhiều thẻ (M2M)", icon: "fa-tags" },
+    { ttype: "many2one", label: "Many2one", icon: "fa-link" },
+    { ttype: "many2many", label: "Many2many Tags", icon: "fa-tags" },
     { ttype: "one2many", label: "Bảng con (O2M)", icon: "fa-table" },
-    { ttype: "related", label: "Liên quan (Related)", icon: "fa-share-alt" },
+    { ttype: "related", label: "Liên quan", icon: "fa-share-alt" },
 ];
 
-const WIDGET_CHOICES = [
-    "",
-    "many2many_tags",
-    "badge",
-    "boolean_toggle",
-    "monetary",
-    "datetime",
-    "date",
-    "remaining_days",
-    "handle",
-    "image",
-    "email",
-    "phone",
-    "url",
-    "selection",
-    "radio",
-    "statusbar",
-    "progressbar",
+const WIDGET_OPTIONS = [
+    { value: "", label: "Mặc định hệ thống" },
+    { value: "char", label: "Văn bản (char)" },
+    { value: "datetime", label: "Ngày & giờ (datetime)" },
+    { value: "date", label: "Ngày (date)" },
+    { value: "remaining_days", label: "Số ngày còn lại (remaining_days)" },
+    { value: "many2one", label: "Many2one (many2one)" },
+    { value: "many2one_avatar", label: "Many2one Avatar (many2one_avatar)" },
+    { value: "many2one_avatar_user", label: "Many2one (many2one_avatar_user)" },
+    { value: "many2many_tags", label: "Thẻ Many2many (many2many_tags)" },
+    { value: "badge", label: "Thẻ trạng thái (badge)" },
+    { value: "boolean_toggle", label: "Công tắc (boolean_toggle)" },
+    { value: "monetary", label: "Tiền tệ (monetary)" },
+    { value: "selection", label: "Lựa chọn (selection)" },
+    { value: "radio", label: "Nút chọn (radio)" },
+    { value: "statusbar", label: "Thanh trạng thái (statusbar)" },
+    { value: "progressbar", label: "Tiến trình (progressbar)" },
+    { value: "handle", label: "Kéo sắp xếp (handle)" },
+    { value: "image", label: "Hình ảnh (image)" },
+    { value: "email", label: "Email (email)" },
+    { value: "phone", label: "Điện thoại (phone)" },
+    { value: "url", label: "Liên kết (url)" },
+    { value: "contact", label: "Địa chỉ liên hệ (contact)" },
+    { value: "sol_product_many2one", label: "Sản phẩm dòng đơn hàng" },
 ];
 
 function classifyModifier(val) {
@@ -56,6 +62,17 @@ function classifyModifier(val) {
         return { mode: "false", expr: "" };
     }
     return { mode: "expr", expr: v };
+}
+
+function safeParseJsonObj(str) {
+    if (!str || typeof str !== "string") return {};
+    try {
+        const normalized = str.trim().replace(/'/g, '"').replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false");
+        const parsed = JSON.parse(normalized);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+        return {};
+    }
 }
 
 export class NgminhatTaycatStudioEditor extends Component {
@@ -76,19 +93,32 @@ export class NgminhatTaycatStudioEditor extends Component {
             modelLabel: "",
             viewId: params.viewId || false,
             viewType: params.viewType || "form",
+            resId: params.resId || false,
             archTree: null,
             allFields: [],
             targetModels: [],
             groups: [],
+            sampleRecords: [],
+            sampleRecord: null,
+            subViews: {},
             hasStudioView: false,
             historyCount: 0,
-            activeTab: "add", // 'add' | 'props' | 'view'
+            activeTab: "view", // 'add' | 'view' | 'props'
+            showInvisible: false,
             fieldSearch: "",
             modelSearch: "",
             selectedNode: null,
             activeNotebookPages: {},
             dragPayload: null,
             moveModeSourceXpath: null,
+
+            // Condition toggles in Properties tab
+            showCond: {
+                invisible: false,
+                required: false,
+                readonly: false,
+                colInvisible: false,
+            },
 
             // Modal / sub-form for adding a new field
             showNewFieldForm: false,
@@ -110,9 +140,20 @@ export class NgminhatTaycatStudioEditor extends Component {
                 widget: "",
             },
 
+            // Modal for adding a button ("Thêm một nút")
+            showAddButtonModal: false,
+            newButtonForm: {
+                string: "",
+                name: "",
+                btn_type: "object",
+                class: "btn-secondary",
+            },
+
             // Quick properties form bound to selectedNode
             propForm: {
                 string: "",
+                help: "",
+                cssClass: "",
                 readonlyMode: "default",
                 readonlyExpr: "",
                 requiredMode: "default",
@@ -126,14 +167,33 @@ export class NgminhatTaycatStudioEditor extends Component {
                 sum: "",
                 forceSave: false,
                 groups: "",
+                domain: "",
+                context: "",
+                placeholder: "",
+                // Widget-specific options JSON
+                optMinPrecision: "",
+                optMaxPrecision: "",
+                optWarnFuture: false,
+                optShowDate: false,
+                optShowSeconds: false,
+                optShowTime: false,
+                optRounding: "",
+                optNoOpen: false,
+                optNoCreate: false,
+                optNoQuickCreate: false,
+                optNoCreateEdit: false,
+                rawExtraOptions: {},
             },
 
-            // View-level settings form
+            // View-level settings form (matches EE View tab)
             viewForm: {
                 multi_edit: "default",
                 editable: "default",
                 open_form_view: "default",
+                sort_field: "",
+                sort_dir: "desc",
                 default_order: "",
+                default_group_by: "",
                 create: "default",
                 edit: "default",
                 delete: "default",
@@ -142,7 +202,7 @@ export class NgminhatTaycatStudioEditor extends Component {
         });
 
         this.newFieldTypes = NEW_FIELD_TYPES;
-        this.widgetChoices = WIDGET_CHOICES;
+        this.widgetOptions = WIDGET_OPTIONS;
 
         onWillStart(async () => {
             const hasSettings = await user.hasGroup("base.group_system");
@@ -162,6 +222,7 @@ export class NgminhatTaycatStudioEditor extends Component {
                 model: this.state.model,
                 view_id: this.state.viewId,
                 view_type: this.state.viewType,
+                res_id: this.state.resId,
             });
             this._applyPayload(data);
         } catch (e) {
@@ -183,6 +244,9 @@ export class NgminhatTaycatStudioEditor extends Component {
         this.state.allFields = data.all_fields || [];
         this.state.targetModels = data.target_models || [];
         this.state.groups = data.groups || [];
+        this.state.sampleRecords = data.sample_records || [];
+        this.state.sampleRecord = data.sample_record || null;
+        this.state.subViews = data.sub_views || {};
         this.state.hasStudioView = Boolean(data.has_studio_view);
         this.state.historyCount = data.history_count || 0;
         this._syncViewForm();
@@ -217,16 +281,231 @@ export class NgminhatTaycatStudioEditor extends Component {
             const s = String(val).toLowerCase();
             return s === "1" || s === "true" ? "1" : "0";
         };
+        const rawOrder = (attrs.default_order || "").trim();
+        let sortField = "";
+        let sortDir = "desc";
+        if (rawOrder) {
+            const firstClause = rawOrder.split(",")[0].trim().split(/\s+/);
+            sortField = firstClause[0] || "";
+            sortDir = (firstClause[1] || "asc").toLowerCase() === "desc" ? "desc" : "asc";
+        }
         this.state.viewForm = {
             multi_edit: toTri(attrs.multi_edit),
             editable: attrs.editable || "default",
             open_form_view: toTri(attrs.open_form_view),
-            default_order: attrs.default_order || "",
+            sort_field: sortField,
+            sort_dir: sortDir,
+            default_order: rawOrder,
+            default_group_by: attrs.default_group_by || "",
             create: toTri(attrs.create),
             edit: toTri(attrs.edit),
             delete: toTri(attrs.delete),
             duplicate: toTri(attrs.duplicate),
         };
+    }
+
+    onSortChange() {
+        const sf = this.state.viewForm.sort_field;
+        const sd = this.state.viewForm.sort_dir || "asc";
+        this.state.viewForm.default_order = sf ? `${sf} ${sd}` : "";
+    }
+
+    get viewBreadcrumbLabel() {
+        if (this.state.viewType === "list") return "DANH SÁCH";
+        if (this.state.viewType === "form") return "BIỂU MẪU";
+        if (this.state.viewType === "search") return "TÌM KIẾM";
+        return String(this.state.viewType || "").toUpperCase();
+    }
+
+    get sortableFields() {
+        return this.state.allFields.filter((f) => f.sortable);
+    }
+
+    get groupableFields() {
+        return this.state.allFields.filter((f) => f.groupable);
+    }
+
+    get selectedFieldMeta() {
+        const node = this.state.selectedNode;
+        if (!node || node.tag !== "field") return null;
+        return this.state.allFields.find((f) => f.name === node.attrs?.name) || null;
+    }
+
+    get selectedEffectiveWidget() {
+        const node = this.state.selectedNode;
+        if (!node || node.tag !== "field") return "";
+        const w = (this.state.propForm.widget || "").trim();
+        if (w) return w;
+        const ftype = this.selectedFieldMeta?.type || node.field_info?.type || "";
+        return ftype;
+    }
+
+    get isSelectedDatetime() {
+        const w = this.selectedEffectiveWidget;
+        const ftype = this.selectedFieldMeta?.type || this.state.selectedNode?.field_info?.type || "";
+        return ["datetime", "date", "remaining_days"].includes(w) || ["datetime", "date"].includes(ftype);
+    }
+
+    get isSelectedMany2one() {
+        const w = this.selectedEffectiveWidget;
+        const ftype = this.selectedFieldMeta?.type || this.state.selectedNode?.field_info?.type || "";
+        return (
+            ["many2one", "many2one_avatar", "many2one_avatar_user"].includes(w) ||
+            ftype === "many2one"
+        );
+    }
+
+    get listHeaderButtons() {
+        if (!this.state.archTree || this.state.viewType !== "list") return [];
+        const hdr = (this.state.archTree.children || []).find((n) => n.tag === "header");
+        if (!hdr) return [];
+        return (hdr.children || []).filter((n) => n.tag === "button");
+    }
+
+    get listColumns() {
+        if (!this.state.archTree || this.state.viewType !== "list") return [];
+        const cols = (this.state.archTree.children || []).filter((n) =>
+            ["field", "button", "widget"].includes(n.tag)
+        );
+        if (this.state.showInvisible) {
+            return cols;
+        }
+        return cols.filter((col) => !this.isNodeHiddenInPreview(col));
+    }
+
+    get searchItems() {
+        if (!this.state.archTree || this.state.viewType !== "search") return [];
+        return this.state.archTree.children || [];
+    }
+
+    get formHeaderNode() {
+        if (!this.state.archTree || this.state.viewType !== "form") return null;
+        return (this.state.archTree.children || []).find((n) => n.tag === "header") || null;
+    }
+
+    get formSheetNode() {
+        if (!this.state.archTree || this.state.viewType !== "form") return null;
+        return (this.state.archTree.children || []).find((n) => n.tag === "sheet") || null;
+    }
+
+    get formChatterNode() {
+        if (!this.state.archTree || this.state.viewType !== "form") return null;
+        return (this.state.archTree.children || []).find((n) => n.tag === "chatter") || null;
+    }
+
+    getFormHeaderButtons(headerNode) {
+        if (!headerNode) return [];
+        return (headerNode.children || []).filter((n) => n.tag === "button");
+    }
+
+    getFormStatusbarNode(headerNode) {
+        if (!headerNode) return null;
+        return (headerNode.children || []).find(
+            (n) => n.tag === "field" && n.attrs?.widget === "statusbar"
+        ) || null;
+    }
+
+    getStatusbarStages(sbNode) {
+        if (!sbNode) return [];
+        const sel = sbNode.field_info?.selection || [];
+        if (sel.length) return sel;
+        return [
+            ["draft", "Quotation"],
+            ["sent", "Quotation Sent"],
+            ["sale", "Sales Order"],
+        ];
+    }
+
+    isNodeHiddenInPreview(node) {
+        const a = node?.attrs || {};
+        const inv = String(a.invisible || "").toLowerCase();
+        const cinv = String(a.column_invisible || "").toLowerCase();
+        if (["1", "true"].includes(inv) || ["1", "true"].includes(cinv)) return true;
+        if (this.state.viewType === "list" && a.optional === "hide") return true;
+        return false;
+    }
+
+    getCellData(rec, col) {
+        const fname = col.attrs?.name;
+        if (!fname || !rec?.values?.[fname]) {
+            return { display: "", raw: null, tags: [] };
+        }
+        return rec.values[fname];
+    }
+
+    getFormFieldValue(node) {
+        const fname = node.attrs?.name;
+        if (!fname || !this.state.sampleRecord?.values?.[fname]) {
+            return { display: "", raw: null, tags: [] };
+        }
+        return this.state.sampleRecord.values[fname];
+    }
+
+    getSubView(node) {
+        const fname = node.attrs?.name;
+        return (fname && this.state.subViews?.[fname]) || null;
+    }
+
+    getGroupChildPairs(groupNode) {
+        const chs = groupNode?.children || [];
+        return chs.filter((c) => {
+            if (!this.state.showInvisible && this.isNodeHiddenInPreview(c)) {
+                return false;
+            }
+            return true;
+        });
+    }
+
+    getSheetDirectGroups(sheetNode) {
+        if (!sheetNode) return [];
+        return sheetNode.children || [];
+    }
+
+    isNumericField(col) {
+        const t = col.field_info?.type;
+        return ["integer", "float", "monetary"].includes(t);
+    }
+
+    hasChildGroup(node) {
+        return (node?.children || []).some((c) => c.tag === "group");
+    }
+
+    getVisibleSubColumns(subView) {
+        if (!subView?.columns) return [];
+        const cols = this.state.showInvisible
+            ? subView.columns
+            : subView.columns.filter((c) => {
+                  const a = c?.attrs || {};
+                  if (a.widget === "handle") return false;
+                  if (a.optional === "hide") return false;
+                  return !this.isNodeHiddenInPreview(c);
+              });
+        return cols.slice(0, 12);
+    }
+
+    isPrimaryButton(btn) {
+        const cls = btn?.attrs?.class || "";
+        return cls.includes("btn-primary") || cls.includes("oe_highlight");
+    }
+
+    isDarkSelected(node) {
+        return this.state.selectedNode?.xpath === node?.xpath;
+    }
+
+    getActivePageIndex(notebookNode) {
+        const idx = this.state.activeNotebookPages[notebookNode.xpath] || 0;
+        const pages = (notebookNode.children || []).filter((c) => c.tag === "page");
+        return idx < pages.length ? idx : 0;
+    }
+
+    setActivePage(notebookNode, idx, ev) {
+        ev?.stopPropagation();
+        this.state.activeNotebookPages[notebookNode.xpath] = idx;
+    }
+
+    onClickNotebookPage(notebookNode, pageNode, idx, ev) {
+        this.setActivePage(notebookNode, idx, ev);
+        this.onNodeClick(pageNode, ev);
     }
 
     async switchStudioViewType(newType) {
@@ -235,6 +514,7 @@ export class NgminhatTaycatStudioEditor extends Component {
         this.state.viewId = false;
         this.state.selectedNode = null;
         this.state.moveModeSourceXpath = null;
+        this.state.activeTab = "view";
         await this.loadViewData();
     }
 
@@ -256,40 +536,6 @@ export class NgminhatTaycatStudioEditor extends Component {
             .slice(0, 80);
     }
 
-    get selectedFieldMeta() {
-        const node = this.state.selectedNode;
-        if (!node || node.tag !== "field") return null;
-        return this.state.allFields.find((f) => f.name === node.attrs?.name) || null;
-    }
-
-    get listColumns() {
-        if (!this.state.archTree || this.state.viewType !== "list") return [];
-        return (this.state.archTree.children || []).filter(
-            (n) => ["field", "button", "widget"].includes(n.tag)
-        );
-    }
-
-    get searchItems() {
-        if (!this.state.archTree || this.state.viewType !== "search") return [];
-        return this.state.archTree.children || [];
-    }
-
-    getActivePageIndex(notebookNode) {
-        const idx = this.state.activeNotebookPages[notebookNode.xpath] || 0;
-        const pages = (notebookNode.children || []).filter((c) => c.tag === "page");
-        return idx < pages.length ? idx : 0;
-    }
-
-    setActivePage(notebookNode, idx, ev) {
-        ev?.stopPropagation();
-        this.state.activeNotebookPages[notebookNode.xpath] = idx;
-    }
-
-    onClickNotebookPage(notebookNode, pageNode, idx, ev) {
-        this.setActivePage(notebookNode, idx, ev);
-        this.onNodeClick(pageNode, ev);
-    }
-
     selectNode(node, keepTab = false) {
         this.state.selectedNode = node;
         if (!keepTab) {
@@ -301,8 +547,30 @@ export class NgminhatTaycatStudioEditor extends Component {
         const inv = classifyModifier(attrs.invisible);
         const cinv = classifyModifier(attrs.column_invisible);
 
+        this.state.showCond = {
+            invisible: inv.mode === "expr",
+            required: rq.mode === "expr",
+            readonly: ro.mode === "expr",
+            colInvisible: cinv.mode === "expr",
+        };
+
+        const parsedOpts = safeParseJsonObj(attrs.options);
+        const knownKeys = new Set([
+            "min_precision", "max_precision", "warn_future", "show_date",
+            "show_seconds", "show_time", "rounding",
+            "no_open", "no_create", "no_quick_create", "no_create_edit",
+        ]);
+        const extraOpts = {};
+        for (const [k, v] of Object.entries(parsedOpts)) {
+            if (!knownKeys.has(k)) {
+                extraOpts[k] = v;
+            }
+        }
+
         this.state.propForm = {
             string: attrs.string || node.field_info?.string || "",
+            help: attrs.help || node.field_info?.help || "",
+            cssClass: attrs.class || "",
             readonlyMode: ro.mode,
             readonlyExpr: ro.expr,
             requiredMode: rq.mode,
@@ -316,6 +584,21 @@ export class NgminhatTaycatStudioEditor extends Component {
             sum: attrs.sum || "",
             forceSave: attrs.force_save === "1" || String(attrs.force_save).toLowerCase() === "true",
             groups: attrs.groups || "",
+            domain: attrs.domain || "",
+            context: attrs.context || "",
+            placeholder: attrs.placeholder || "",
+            optMinPrecision: parsedOpts.min_precision || "",
+            optMaxPrecision: parsedOpts.max_precision || "",
+            optWarnFuture: Boolean(parsedOpts.warn_future),
+            optShowDate: Boolean(parsedOpts.show_date),
+            optShowSeconds: Boolean(parsedOpts.show_seconds),
+            optShowTime: parsedOpts.show_time === undefined ? false : Boolean(parsedOpts.show_time),
+            optRounding: parsedOpts.rounding !== undefined && parsedOpts.rounding !== null ? String(parsedOpts.rounding) : "",
+            optNoOpen: Boolean(parsedOpts.no_open),
+            optNoCreate: Boolean(parsedOpts.no_create),
+            optNoQuickCreate: Boolean(parsedOpts.no_quick_create),
+            optNoCreateEdit: Boolean(parsedOpts.no_create_edit),
+            rawExtraOptions: extraOpts,
         };
     }
 
@@ -328,6 +611,23 @@ export class NgminhatTaycatStudioEditor extends Component {
         this.selectNode(node);
     }
 
+    onTogglePropFlag(key, ev) {
+        const checked = ev.target.checked;
+        const modeKey = `${key}Mode`;
+        this.state.propForm[modeKey] = checked ? "true" : "default";
+        if (!checked) {
+            this.state.propForm[`${key}Expr`] = "";
+        }
+    }
+
+    toggleConditionInput(key) {
+        this.state.showCond[key] = !this.state.showCond[key];
+        const modeKey = `${key}Mode`;
+        if (this.state.showCond[key] && this.state.propForm[modeKey] !== "expr") {
+            this.state.propForm[modeKey] = "expr";
+        }
+    }
+
     async runEdit(operation, payload = {}) {
         this.state.saving = true;
         try {
@@ -337,6 +637,7 @@ export class NgminhatTaycatStudioEditor extends Component {
                 view_type: this.state.viewType,
                 operation,
                 payload,
+                res_id: this.state.resId,
             });
             return this._applyPayload(data);
         } catch (e) {
@@ -354,6 +655,34 @@ export class NgminhatTaycatStudioEditor extends Component {
         return expr || "1";
     }
 
+    _buildSerializedOptions() {
+        const p = this.state.propForm;
+        const opts = { ...(p.rawExtraOptions || {}) };
+        if (this.isSelectedDatetime) {
+            if (p.optMinPrecision) opts.min_precision = p.optMinPrecision;
+            if (p.optMaxPrecision) opts.max_precision = p.optMaxPrecision;
+            if (p.optWarnFuture) opts.warn_future = true;
+            if (p.optShowDate) opts.show_date = true;
+            if (p.optShowSeconds) opts.show_seconds = true;
+            else if (this.state.selectedNode?.attrs?.options?.includes("show_seconds")) opts.show_seconds = false;
+            if (p.optShowTime) opts.show_time = true;
+            else if (this.state.selectedNode?.attrs?.options?.includes("show_time")) opts.show_time = false;
+            if (p.optRounding !== "" && !Number.isNaN(Number(p.optRounding))) {
+                opts.rounding = Number(p.optRounding);
+            }
+        }
+        if (this.isSelectedMany2one) {
+            if (p.optNoOpen) opts.no_open = true;
+            if (p.optNoCreate) opts.no_create = true;
+            if (p.optNoQuickCreate) opts.no_quick_create = true;
+            if (p.optNoCreateEdit) opts.no_create_edit = true;
+        }
+        if (Object.keys(opts).length === 0) {
+            return "__reset__";
+        }
+        return JSON.stringify(opts);
+    }
+
     async applySelectedProps() {
         const node = this.state.selectedNode;
         if (!node) return;
@@ -368,18 +697,37 @@ export class NgminhatTaycatStudioEditor extends Component {
         } else if (node.attrs?.string && p.string === (node.field_info?.string || "")) {
             attrs.string = "__reset__";
         }
-        if (this.state.viewType === "list") {
-            attrs.column_invisible = this._resolveModifierValue(p.colInvisibleMode, p.colInvisibleExpr);
-            attrs.optional = p.optional ? p.optional : "__reset__";
-            attrs.sum = p.sum ? p.sum : "__reset__";
+        if (node.tag === "field") {
+            if (p.help && p.help !== (node.field_info?.help || "")) {
+                attrs.help = p.help;
+            } else if (node.attrs?.help && (!p.help || p.help === (node.field_info?.help || ""))) {
+                attrs.help = "__reset__";
+            }
+            attrs.class = p.cssClass.trim() ? p.cssClass.trim() : "__reset__";
+            if (this.state.viewType === "list") {
+                attrs.column_invisible = this._resolveModifierValue(p.colInvisibleMode, p.colInvisibleExpr);
+                attrs.optional = p.optional ? p.optional : "__reset__";
+                attrs.sum = p.sum ? p.sum : "__reset__";
+            }
+            attrs.widget = p.widget ? p.widget : "__reset__";
+            attrs.force_save = p.forceSave ? "1" : "__reset__";
+            attrs.groups = p.groups.trim() ? p.groups.trim() : "__reset__";
+            if (this.isSelectedMany2one) {
+                attrs.domain = p.domain.trim() ? p.domain.trim() : "__reset__";
+                attrs.context = p.context.trim() ? p.context.trim() : "__reset__";
+                attrs.placeholder = p.placeholder.trim() ? p.placeholder.trim() : "__reset__";
+            }
+            if (this.isSelectedDatetime || this.isSelectedMany2one || node.attrs?.options) {
+                attrs.options = this._buildSerializedOptions();
+            }
+        } else {
+            attrs.class = p.cssClass.trim() ? p.cssClass.trim() : "__reset__";
+            attrs.groups = p.groups.trim() ? p.groups.trim() : "__reset__";
         }
-        attrs.widget = p.widget ? p.widget : "__reset__";
-        attrs.force_save = p.forceSave ? "1" : "__reset__";
-        attrs.groups = p.groups ? p.groups : "__reset__";
 
         const ok = await this.runEdit("set_attributes", { xpath: node.xpath, attrs });
         if (ok) {
-            this.notification.add("Đã lưu thuộc tính.", { type: "success" });
+            this.notification.add("Đã lưu thuộc tính thành công.", { type: "success" });
         }
     }
 
@@ -395,10 +743,43 @@ export class NgminhatTaycatStudioEditor extends Component {
             attrs.open_form_view = vf.open_form_view === "default" ? "__reset__" : vf.open_form_view;
             attrs.editable = vf.editable === "default" ? "__remove__" : vf.editable;
             attrs.default_order = vf.default_order.trim() ? vf.default_order.trim() : "__reset__";
+            attrs.default_group_by = vf.default_group_by.trim() ? vf.default_group_by.trim() : "__reset__";
         }
         const ok = await this.runEdit("set_attributes", { xpath: rootXpath, attrs });
         if (ok) {
-            this.notification.add("Đã lưu cài đặt View.", { type: "success" });
+            this.notification.add("Đã lưu cài đặt chế độ xem.", { type: "success" });
+        }
+    }
+
+    onToggleViewCheckbox(key, ev) {
+        this.state.viewForm[key] = ev.target.checked ? "1" : "0";
+    }
+
+    openAddButtonModal() {
+        this.state.newButtonForm = {
+            string: "",
+            name: "",
+            btn_type: "object",
+            class: "btn-secondary",
+        };
+        this.state.showAddButtonModal = true;
+    }
+
+    async submitNewButton() {
+        const f = this.state.newButtonForm;
+        if (!f.string.trim() || !f.name.trim()) {
+            this.notification.add("Vui lòng nhập nhãn nút và tên hàm/action.", { type: "warning" });
+            return;
+        }
+        const ok = await this.runEdit("add_button", {
+            string: f.string.trim(),
+            name: f.name.trim(),
+            btn_type: f.btn_type,
+            class: f.class,
+        });
+        if (ok) {
+            this.state.showAddButtonModal = false;
+            this.notification.add("Đã thêm nút mới.", { type: "success" });
         }
     }
 
@@ -423,7 +804,6 @@ export class NgminhatTaycatStudioEditor extends Component {
         if (this.state.viewType === "search") {
             return { target_xpath: "//search[1]", position: "inside", target_label: "Tìm kiếm" };
         }
-        // Form fallback: first group inside sheet, or sheet
         const findFirstGroup = (node) => {
             if (!node) return null;
             if (node.tag === "group") return node;
@@ -509,7 +889,6 @@ export class NgminhatTaycatStudioEditor extends Component {
     async addGroupBlock() {
         const title = window.prompt("Nhập tiêu đề Nhóm mới (hoặc để trống):", "Thông tin thêm");
         if (title === null) return;
-        const placement = this.getDefaultPlacement();
         await this.runEdit("add_group", {
             target_xpath: "//sheet[1]",
             position: "inside",
@@ -537,7 +916,6 @@ export class NgminhatTaycatStudioEditor extends Component {
         }
     }
 
-    // Drag & drop support from Sidebar or Canvas nodes
     onDragStartNewField(ttype, ev) {
         this.state.dragPayload = { kind: "new_field", ttype };
         ev.dataTransfer?.setData("text/plain", ttype);

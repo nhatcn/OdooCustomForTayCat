@@ -6,12 +6,13 @@ import unicodedata
 
 from lxml import etree
 
-from odoo import http, _
+from odoo import fields, http, _
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
 
 SUPPORTED_VIEW_TYPES = {"form", "list", "search"}
 STUDIO_KEY_PREFIX = "ngminhat_taycat_studio.view_"
+AVATAR_COLORS = ["#714b67", "#00a09d", "#d946ef", "#e11d48", "#2563eb", "#059669", "#d97706", "#0c7c3f"]
 
 
 def _slugify(text):
@@ -68,6 +69,7 @@ class NgminhatTaycatStudioController(http.Controller):
                     node["field_info"] = {
                         "name": fname,
                         "string": fmeta.get("string") or fname,
+                        "help": fmeta.get("help") or "",
                         "type": fmeta.get("type"),
                         "relation": fmeta.get("relation") or "",
                         "readonly": bool(fmeta.get("readonly")),
@@ -81,6 +83,155 @@ class NgminhatTaycatStudioController(http.Controller):
             return node
 
         return walk(tree)
+
+    def _collect_field_names(self, node, acc=None):
+        if acc is None:
+            acc = []
+        if node.get("tag") == "field":
+            fname = (node.get("attrs") or {}).get("name")
+            if fname and fname not in acc:
+                acc.append(fname)
+        for ch in node.get("children") or []:
+            self._collect_field_names(ch, acc)
+        return acc
+
+    def _format_cell_value(self, rec, fname, field_obj, is_form=False):
+        try:
+            val = rec[fname]
+        except Exception:
+            return {"display": "", "raw": None, "tags": []}
+
+        ttype = field_obj.type
+        if ttype == "boolean":
+            return {"display": "Có" if val else "Không", "raw": bool(val), "tags": []}
+        if ttype == "integer":
+            return {"display": f"{val or 0:,}".replace(",", "."), "raw": val or 0, "tags": []}
+        if ttype == "float":
+            num = val or 0.0
+            formatted = f"{num:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+            return {"display": formatted, "raw": num, "tags": []}
+        if ttype == "monetary":
+            num = val or 0.0
+            curr = rec[field_obj.currency_field] if getattr(field_obj, "currency_field", None) and field_obj.currency_field in rec._fields else None
+            symbol = curr.symbol if curr else "₫"
+            formatted = f"{num:,.0f}".replace(",", ".")
+            return {"display": f"{formatted} {symbol}".strip(), "raw": num, "tags": []}
+        if ttype == "date":
+            return {"display": val.strftime("%d/%m/%Y") if val else "", "raw": str(val) if val else "", "tags": []}
+        if ttype == "datetime":
+            if not val:
+                return {"display": "", "raw": "", "tags": []}
+            try:
+                local_dt = fields.Datetime.context_timestamp(rec, val)
+                return {"display": local_dt.strftime("%d/%m/%Y %H:%M:%S"), "raw": str(val), "tags": []}
+            except Exception:
+                return {"display": val.strftime("%d/%m/%Y %H:%M:%S"), "raw": str(val), "tags": []}
+        if ttype == "selection":
+            sel = field_obj.selection(rec) if callable(field_obj.selection) else (field_obj.selection or [])
+            sel_map = dict(sel)
+            label = sel_map.get(val, val or "")
+            return {"display": str(label) if label else "", "raw": val or "", "tags": []}
+        if ttype == "many2one":
+            if not val:
+                return {"display": "", "raw": False, "tags": []}
+            dname = val.display_name or ""
+            res = {
+                "display": dname,
+                "raw": val.id,
+                "tags": [],
+                "avatar_letter": dname[:1].upper() if dname else "?",
+                "avatar_color": AVATAR_COLORS[val.id % len(AVATAR_COLORS)],
+            }
+            if is_form and getattr(val, "_name", "") == "res.partner":
+                addr_parts = [p for p in (val.street, val.city, val.country_id.name if val.country_id else "") if p]
+                if addr_parts:
+                    res["subtext"] = ", ".join(addr_parts)
+            return res
+        if ttype in ("many2many", "one2many"):
+            tags = [r.display_name for r in val[:4] if r.display_name]
+            extra = len(val) - len(tags)
+            if extra > 0:
+                tags.append(f"+{extra}")
+            return {"display": ", ".join(tags), "raw": len(val), "tags": tags}
+        if ttype in ("html", "text", "char"):
+            txt = str(val or "")
+            if ttype == "html":
+                txt = re.sub(r"<[^>]+>", " ", txt).strip()
+            return {"display": txt[:140], "raw": txt[:140], "tags": []}
+        return {"display": str(val or ""), "raw": None, "tags": []}
+
+    def _serialize_records(self, records, field_names, is_form=False):
+        out = []
+        if not records:
+            return out
+        rec_fields = records._fields
+        for rec in records:
+            vals = {}
+            for fname in field_names:
+                fld = rec_fields.get(fname)
+                if fld:
+                    vals[fname] = self._format_cell_value(rec, fname, fld, is_form=is_form)
+            out.append({"id": rec.id, "display_name": rec.display_name or f"#{rec.id}", "values": vals})
+        return out
+
+    def _build_sub_views(self, arch_tree, model_fields, sample_record, env=None):
+        cur_env = env or request.env
+        sub_views = {}
+
+        def _enrich_col(col, sub_fields_meta):
+            col_copy = dict(col)
+            if col_copy.get("tag") == "field":
+                cfname = (col_copy.get("attrs") or {}).get("name")
+                cfmeta = sub_fields_meta.get(cfname)
+                if cfmeta:
+                    col_copy["field_info"] = {
+                        "name": cfname,
+                        "string": cfmeta.get("string") or cfname,
+                        "help": cfmeta.get("help") or "",
+                        "type": cfmeta.get("type"),
+                        "relation": cfmeta.get("relation") or "",
+                        "manual": cfname.startswith("x_"),
+                    }
+            return col_copy
+
+        def visit(node):
+            if node.get("tag") == "field":
+                fname = (node.get("attrs") or {}).get("name")
+                fmeta = model_fields.get(fname) or {}
+                if fmeta.get("type") == "one2many" and fmeta.get("relation") in cur_env:
+                    comodel = fmeta["relation"]
+                    try:
+                        sub_fields_meta = cur_env[comodel].fields_get()
+                        inline_list = next((ch for ch in (node.get("children") or []) if ch.get("tag") in ("list", "tree")), None)
+                        if inline_list:
+                            list_node = inline_list
+                            sub_view_id = False
+                        else:
+                            sub_res = cur_env[comodel].get_view(False, "list")
+                            sub_view_id = sub_res["id"]
+                            list_node = self._serialize_arch(sub_res["arch"], sub_fields_meta)
+                        cols = [
+                            _enrich_col(c, sub_fields_meta) for c in (list_node.get("children") or [])
+                            if c.get("tag") in ("field", "button")
+                        ]
+                        col_names = [c["attrs"]["name"] for c in cols if c.get("tag") == "field" and c.get("attrs", {}).get("name")]
+                        rows = []
+                        if sample_record and fname in sample_record._fields:
+                            sub_recs = sample_record[fname][:10]
+                            rows = self._serialize_records(sub_recs, col_names, is_form=False)
+                        sub_views[fname] = {
+                            "model": comodel,
+                            "view_id": sub_view_id,
+                            "columns": cols,
+                            "rows": rows,
+                        }
+                    except Exception:
+                        pass
+            for ch in node.get("children") or []:
+                visit(ch)
+
+        visit(arch_tree)
+        return sub_views
 
     def _get_studio_view(self, base_view_id):
         key = f"{STUDIO_KEY_PREFIX}{base_view_id}"
@@ -139,7 +290,7 @@ class NgminhatTaycatStudioController(http.Controller):
         request.env.registry.clear_cache()
         request.env[model].get_view(base_view_id, view_type)
 
-    def _build_view_payload(self, model, view_id, view_type):
+    def _build_view_payload(self, model, view_id, view_type, res_id=False):
         if model not in request.env:
             raise UserError(_("Model '%s' does not exist.", model))
         if view_type not in SUPPORTED_VIEW_TYPES:
@@ -162,12 +313,16 @@ class NgminhatTaycatStudioController(http.Controller):
                 {
                     "name": fname,
                     "string": fmeta.get("string") or fname,
+                    "help": fmeta.get("help") or "",
                     "type": fmeta.get("type"),
                     "relation": fmeta.get("relation") or "",
                     "manual": fname in manual_fields or fname.startswith("x_"),
                     "ir_field_id": ir_field_map.get(fname, False),
                     "readonly": bool(fmeta.get("readonly")),
                     "required": bool(fmeta.get("required")),
+                    "sortable": bool(fmeta.get("sortable", True)),
+                    "groupable": bool(fmeta.get("groupable", True)),
+                    "selection": fmeta.get("selection") or [],
                 }
             )
 
@@ -186,6 +341,31 @@ class NgminhatTaycatStudioController(http.Controller):
             order="full_name asc",
         )
 
+        # Fetch real sample records to render an authentic EE-style preview
+        sample_records = []
+        sample_record = None
+        sub_views = {}
+        try:
+            ModelObj = request.env[model]
+            visible_fnames = self._collect_field_names(arch_tree)
+            if view_type == "list":
+                order = (arch_tree.get("attrs") or {}).get("default_order") or None
+                try:
+                    recs = ModelObj.search([], limit=18, order=order)
+                except Exception:
+                    recs = ModelObj.search([], limit=18)
+                sample_records = self._serialize_records(recs, visible_fnames, is_form=False)
+            elif view_type == "form":
+                rec = ModelObj.browse(int(res_id)) if res_id else ModelObj.browse()
+                if not rec.exists():
+                    rec = ModelObj.search([], limit=1, order="id desc")
+                if rec.exists():
+                    serialized = self._serialize_records(rec, visible_fnames, is_form=True)
+                    sample_record = serialized[0] if serialized else None
+                sub_views = self._build_sub_views(arch_tree, model_fields, rec if rec.exists() else None)
+        except Exception:
+            pass
+
         return {
             "model": model,
             "model_label": ir_model.name if ir_model else model,
@@ -197,12 +377,15 @@ class NgminhatTaycatStudioController(http.Controller):
             "history_count": history_count,
             "target_models": target_models,
             "groups": groups,
+            "sample_records": sample_records,
+            "sample_record": sample_record,
+            "sub_views": sub_views,
         }
 
     @http.route("/ngminhat_taycat_studio/get_view_data", type="json", auth="user")
-    def get_view_data(self, model, view_id=False, view_type="form"):
+    def get_view_data(self, model, view_id=False, view_type="form", res_id=False):
         self._check_system()
-        return self._build_view_payload(model, view_id, view_type)
+        return self._build_view_payload(model, view_id, view_type, res_id=res_id)
 
     @http.route("/ngminhat_taycat_studio/get_model_fields", type="json", auth="user")
     def get_model_fields(self, model):
@@ -377,7 +560,7 @@ class NgminhatTaycatStudioController(http.Controller):
         return el
 
     @http.route("/ngminhat_taycat_studio/apply_edit", type="json", auth="user")
-    def apply_edit(self, model, view_id, view_type, operation, payload=None):
+    def apply_edit(self, model, view_id, view_type, operation, payload=None, res_id=False):
         self._check_system()
         payload = payload or {}
         if model not in request.env:
@@ -399,7 +582,7 @@ class NgminhatTaycatStudioController(http.Controller):
                     hist.unlink()
                     request.env.registry.clear_cache()
                     request.env[model].get_view(base_view_id, view_type)
-                    return self._build_view_payload(model, base_view_id, view_type)
+                    return self._build_view_payload(model, base_view_id, view_type, res_id=res_id)
 
                 if operation == "reset_view":
                     studio_view = self._get_studio_view(base_view_id)
@@ -407,7 +590,7 @@ class NgminhatTaycatStudioController(http.Controller):
                         request.env["ngminhat.taycat.studio.history"].search([("view_id", "=", base_view_id)]).unlink()
                         studio_view.unlink()
                     request.env.registry.clear_cache()
-                    return self._build_view_payload(model, base_view_id, view_type)
+                    return self._build_view_payload(model, base_view_id, view_type, res_id=res_id)
 
                 studio_view = self._get_or_create_studio_view(model, base_view_id, view_type)
                 self._snapshot_history(base_view_id, studio_view)
@@ -464,6 +647,36 @@ class NgminhatTaycatStudioController(http.Controller):
                     if title:
                         attrs["string"] = title
                     etree.SubElement(xp, "group", **attrs)
+
+                elif operation == "add_button":
+                    label = (payload.get("string") or "New Button").strip()
+                    btn_name = (payload.get("name") or "").strip()
+                    btn_type = payload.get("btn_type") or "object"
+                    btn_class = (payload.get("class") or "btn-secondary").strip()
+                    if not btn_name:
+                        raise UserError(_("Button method or action ID is required."))
+                    target_xpath = payload.get("target_xpath")
+                    position = payload.get("position", "inside")
+                    full_tree = etree.fromstring(res["arch"].encode("utf-8"))
+                    if target_xpath and full_tree.xpath(target_xpath):
+                        xp = etree.SubElement(studio_root, "xpath", expr=target_xpath, position=position)
+                        etree.SubElement(xp, "button", name=btn_name, string=label, type=btn_type, **{"class": btn_class})
+                    elif view_type == "list":
+                        if full_tree.xpath("//list[1]/header"):
+                            xp = etree.SubElement(studio_root, "xpath", expr="//list[1]/header[1]", position="inside")
+                            etree.SubElement(xp, "button", name=btn_name, string=label, type=btn_type, **{"class": btn_class})
+                        else:
+                            xp = etree.SubElement(studio_root, "xpath", expr="//list[1]", position="inside")
+                            hdr = etree.SubElement(xp, "header")
+                            etree.SubElement(hdr, "button", name=btn_name, string=label, type=btn_type, **{"class": btn_class})
+                    else:
+                        if full_tree.xpath("//form[1]/header"):
+                            xp = etree.SubElement(studio_root, "xpath", expr="//form[1]/header[1]", position="inside")
+                            etree.SubElement(xp, "button", name=btn_name, string=label, type=btn_type, **{"class": btn_class})
+                        else:
+                            xp = etree.SubElement(studio_root, "xpath", expr="//form[1]/sheet[1]", position="before")
+                            hdr = etree.SubElement(xp, "header")
+                            etree.SubElement(hdr, "button", name=btn_name, string=label, type=btn_type, **{"class": btn_class})
 
                 elif operation == "move_node":
                     source_xpath = payload["source_xpath"]
@@ -525,13 +738,13 @@ class NgminhatTaycatStudioController(http.Controller):
                     fld.unlink()
                     request.env.registry.clear_cache()
                     request.env[model].get_view(base_view_id, view_type)
-                    return self._build_view_payload(model, base_view_id, view_type)
+                    return self._build_view_payload(model, base_view_id, view_type, res_id=res_id)
 
                 else:
                     raise UserError(_("Unknown Studio operation: %s", operation))
 
                 self._save_and_validate(model, base_view_id, view_type, studio_view, studio_root)
-                return self._build_view_payload(model, base_view_id, view_type)
+                return self._build_view_payload(model, base_view_id, view_type, res_id=res_id)
         except (UserError, ValidationError, AccessError) as e:
             return {"error": str(e)}
         except Exception as e:
