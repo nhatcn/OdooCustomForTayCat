@@ -55,6 +55,7 @@ package.json
 # custom project local files (not pushed to git)
 odoo-venv/
 taycat/
+taycat07.12/
 docker/seed/
 *.dump
 *.log

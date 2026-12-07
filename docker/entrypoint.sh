@@ -22,7 +22,7 @@ if [ "${DB_EXISTS}" != "1" ]; then
 
     if [ -f "/seed/taycat_ce.sql.gz" ]; then
         echo "[entrypoint] Restoring /seed/taycat_ce.sql.gz into '${DB_NAME}'..."
-        gunzip -c "/seed/taycat_ce.sql.gz" | psql -v ON_ERROR_STOP=1 -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" >/dev/null
+        gunzip -c "/seed/taycat_ce.sql.gz" | sed '/^SET transaction_timeout/d' | psql -v ON_ERROR_STOP=1 -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" >/dev/null
     elif [ -f "/seed/taycat_ce.dump" ]; then
         echo "[entrypoint] Restoring /seed/taycat_ce.dump into '${DB_NAME}'..."
         pg_restore --no-owner --no-privileges --role="${DB_USER}" \

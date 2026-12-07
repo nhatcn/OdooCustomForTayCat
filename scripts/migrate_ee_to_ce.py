@@ -172,6 +172,14 @@ def sanitize_studio_views(cur):
             arch_dict[lang] = arch_dict[lang].replace("//field[@name='product_type']", "//field[@name='type']")
         cur.execute("UPDATE ir_ui_view SET arch_db = %s WHERE id = 3219", (json.dumps(arch_dict),))
 
+    cur.execute("SELECT arch_db FROM ir_ui_view WHERE id = 3747")
+    row = cur.fetchone()
+    if row and row[0]:
+        arch_dict = row[0]
+        for lang in arch_dict:
+            arch_dict[lang] = arch_dict[lang].replace("//field[@name='payment_due_date']", "//field[@name='payment_term_id']")
+        cur.execute("UPDATE ir_ui_view SET arch_db = %s WHERE id = 3747", (json.dumps(arch_dict),))
+
 
 def clean_ee_to_ce(db_name, avail):
     print(f"[3/5] Cleaning Enterprise & missing-module metadata on '{db_name}'...")
