@@ -411,7 +411,23 @@ def clean_ee_to_ce(db_name, avail):
     cur.execute("DELETE FROM ir_attachment WHERE url LIKE '/web/assets/%'")
     att_ids = exclusive_ids("ir.attachment")
     if att_ids:
-        cur.execute("DELETE FROM ir_attachment WHERE id = ANY(%s)", (att_ids,))
+        cur.execute(
+            "DELETE FROM ir_attachment WHERE id = ANY(%s) AND (res_model IS DISTINCT FROM 'knowledge.cover')",
+            (att_ids,),
+        )
+    # Normalize internal Knowledge image URLs so legacy embedded screenshots load locally
+    cur.execute("SELECT to_regclass('public.knowledge_article')")
+    if cur.fetchone()[0]:
+        cur.execute(
+            """
+            UPDATE knowledge_article
+               SET body = replace(
+                   replace(body, 'https://taycat.bizapps.vn/web/image/', '/web/image/'),
+                   'http://taycat.bizapps.vn/web/image/', '/web/image/'
+               )
+             WHERE body LIKE '%taycat.bizapps.vn/web/image/%'
+            """
+        )
 
     param_ids = exclusive_ids("ir.config_parameter")
     if param_ids:

@@ -12,7 +12,8 @@ Tài liệu này tổng hợp toàn bộ quy tắc kỹ thuật, quy ước đ�
   - `ngminhat_taycat_studio`: Studio trực quan (Form / List / Search / Trang Home, bỏ PDF QWeb editor), Trang Home dạng lưới App, và giao diện Login kính mờ (glassmorphism) theo màu thương hiệu Tây Cát (`#0c7c3f`).
   - `ngminhat_taycat_tiktok`: Module quản lý đơn hàng, sản phẩm, vận hành, log API/Webhook/Queue và cấu hình TikTok Shop (giữ nguyên toàn bộ dữ liệu lịch sử từ DB cũ).
   - `ngminhat_taycat_shopee`: Module quản lý đơn hàng, sản phẩm Shopee, vận hành đồng bộ, log Queue/Webhook/Mismatch và cấu hình Shopee tách riêng khỏi Bán hàng (giữ nguyên toàn bộ dữ liệu lịch sử từ DB cũ).
-- **Script migration tự động**: [`scripts/migrate_ee_to_ce.py`](file:///home/ngminhat/odoo/scripts/migrate_ee_to_ce.py)
+  - `ngminhat_knowledge`: Module **Kiến thức** thay thế `knowledge` (EE) trên Community — tái sử dụng 100% dữ liệu bài viết, mẫu, phân quyền, yêu thích, ảnh bìa cũ từ DB và bổ sung Spotlight `Ctrl+K`, `/clipboard`, Thư viện mẫu, Mục lục tự động, Export Markdown/HTML.
+- **Script migration tự động**: [`scripts/migrate_ee_to_ce.py`](file:///home/ngminhat/odoo/scripts/migrate_ee_to_ce.py) (và [`scripts/restore_knowledge_from_dump.py`](file:///home/ngminhat/odoo/scripts/restore_knowledge_from_dump.py) để trích/nạp riêng dữ liệu Knowledge khi cần).
 - **Filestore chuẩn của Odoo**: `~/.local/share/Odoo/filestore/<ten_db>`
 
 ### Lệnh khởi động chuẩn
@@ -31,8 +32,9 @@ Khi chuyển từ file backup `.dump` (bản EE + các module `biz_*`, `saas_*`,
 2. **Dữ liệu TikTok & Shopee cũ (trong `PRESERVED_EXTRA_TABLES`)**:
    - **TikTok**: `tiktok_service` (1), `tiktok_shop` (1), `tiktok_delivery_carrier` (11), `tiktok_delivery_service` (3), `tiktok_payment_method` (1), `tiktok_stock_warehouse` (1), `stock_warehouse_tiktok_stock_warehouse_rel` (1), `tiktok_product_category` (2,124), `tiktok_product_brand` (2), `tiktok_product_template` (32), `tiktok_product_product` (81), `tiktok_api_request` (3,338), `tiktok_queue_order` (22,324), `tiktok_webhook` (10,004), `tiktok_import_export_operation`.
    - **Shopee / Ecommerce**: `ecommerce_shop` (2), `shopee_shop` (1), `shopee_product_category` (2,115), `ecommerce_product` (12), `shopee_queue_order` (68), `log_history_shopee` (637), `ecommerce_webhook`, `ecommerce_transaction_log`, `wizard_sync_ecommerce_shopee` (2), `shopee_shop_wizard_sync_ecommerce_shopee_rel` (2).
+   - **Kiến thức / Knowledge**: `knowledge_article` (172: 171 active gồm 31 bản mẫu, 1 thùng rác), `knowledge_article_favorite` (26), `knowledge_article_member` (80), `knowledge_article_stage` (6), `knowledge_article_template_category` (5), `knowledge_article_thread`, `knowledge_cover` (7), `knowledge_invite`, `knowledge_invite_res_partner_rel` — đồng thời bảo toàn các `ir_attachment` của `knowledge.cover` (`res_model = 'knowledge.cover'`) và chuẩn hóa URL `/web/image/` trong `knowledge_article.body`.
    - **Cột trên `sale_order` (`PRESERVED_EXTRA_COLUMNS`)**: `order_type`, `order_number`, `ecommerce_shipping_carrier`, `check_message_tiktok`, `error_message_tiktok`, `error_has_product_not_link_msg`, `check_has_product_not_link`, toàn bộ cột `tiktok_*` và `shopee_*`.
-   - Gỡ bỏ metadata view/model/cron cũ của `biz_tiktok` / `biz_ecommerce_shopee` / `biz_sales_channel` để `ngminhat_taycat_tiktok` và `ngminhat_taycat_shopee` đăng ký lại model/view sạch trên chính dữ liệu cũ đó.
+   - Gỡ bỏ metadata view/model/cron cũ của `biz_tiktok` / `biz_ecommerce_shopee` / `biz_sales_channel` / `knowledge` để các module CE (`ngminhat_taycat_tiktok`, `ngminhat_taycat_shopee`, `ngminhat_knowledge`) đăng ký lại model/view sạch trên chính dữ liệu cũ đó.
    - Hạ ràng buộc `NOT NULL` cũ trên `shopee_shop.sync_inventory`.
 3. **Tùy biến Studio hợp lệ (`studio_customization`)**:
    - Bảo toàn các trường `x_studio_*` (`state = 'manual'`), `ir.default`, các view/menu/action hợp lệ bằng cách chuyển `ir_model_data.module` sang `'__custom__'`.
@@ -42,7 +44,7 @@ Khi chuyển từ file backup `.dump` (bản EE + các module `biz_*`, `saas_*`,
    - Xóa các view/action Studio phụ thuộc module đã gỡ (`3609`, `3743`, `1159..1161`).
 
 ### 2.2. Những gì bị gỡ/làm sạch
-1. **Metadata của các module không có trên đĩa**: `ir_cron`, `ir_ui_view` (cùng `gantt`, `map`, `cohort`, `grid`), `ir_act_window` / `ir_act_window_view` / `ir_act_server` / `ir_act_client` / `ir_act_report_xml`, `ir_ui_menu` (và xóa `action` trỏ tới action đã mất), `ir_rule`, `ir_model_access` (khôi phục `access_hr_work_entry_system` về `base.group_system`), `res_groups`, `ir_filters` của model không tồn tại, `ir_model_fields_selection`, `ir_model_fields`, `ir_model_constraint`, `ir_model_inherit`, `ir_model_relation`, `ir_model`, `ir_model_data` của module thiếu.
+1. **Metadata của các module không có trên đĩa**: `ir_cron`, `ir_ui_view` (cùng `gantt`, `map`, `cohort`, `grid`), `ir_act_window` / `ir_act_window_view` / `ir_act_server` / `ir_act_client` / `ir_act_report_xml`, `ir_ui_menu` (và xóa `action` trỏ tới action đã mất), `ir_rule`, `ir_model_access` (khôi phục `access_hr_work_entry_system` về `base.group_system`), `res_groups`, `ir_filters` của model không tồn tại, `ir_attachment` của module thiếu (trừ các file đính kèm `knowledge.cover`), `ir_model_fields_selection`, `ir_model_fields`, `ir_model_constraint`, `ir_model_inherit`, `ir_model_relation`, `ir_model`, `ir_model_data` của module thiếu.
 2. **Bảng & cột mở rộng không nằm trong danh sách giữ lại**: Drop bảng/view dư (kèm `CASCADE` để gỡ các FK `RESTRICT` chặn xóa bản ghi CE), drop cột thừa trên bảng CE (luôn kiểm tra `pg_class.relkind IN ('r', 'p')` để không `ALTER TABLE` lên SQL view như `hr_employee_public`).
 3. **Cấu hình & Cache**:
    - Xóa các key `saas_client.*`, `biz_*`, `account_online_synchronization.*`, `stock_barcode.*`, `iap_extract*`, `mail_mobile.*` trong `ir_config_parameter` và OAuth provider `saas_client`.
@@ -140,5 +142,5 @@ Hoặc chỉ định rõ file dump và thư mục filestore:
 Script sẽ tự động:
 1. Tạo mới (hoặc ghi đè khi có `--force`) database PostgreSQL và khôi phục `.dump`.
 2. Copy thư mục filestore vào `~/.local/share/Odoo/filestore/<ten_db_moi>`.
-3. Clean toàn bộ metadata EE/module thừa nhưng giữ nguyên dữ liệu nghiệp vụ, Studio tùy biến hợp lệ, và toàn bộ dữ liệu TikTok/Shopee.
-4. Cài đặt `ngminhat_taycat_studio`, `ngminhat_taycat_tiktok`, `ngminhat_taycat_shopee`, tái tạo các SQL view còn thiếu, cập nhật danh sách module, và build sẵn asset bundles.
+3. Clean toàn bộ metadata EE/module thừa nhưng giữ nguyên dữ liệu nghiệp vụ, Studio tùy biến hợp lệ, và toàn bộ dữ liệu TikTok/Shopee/Knowledge.
+4. Cài đặt `ngminhat_taycat_studio`, `ngminhat_taycat_tiktok`, `ngminhat_taycat_shopee`, `ngminhat_knowledge`, tái tạo các SQL view còn thiếu, cập nhật danh sách module, và build sẵn asset bundles.
