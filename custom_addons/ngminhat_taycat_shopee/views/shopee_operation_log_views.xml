@@ -23,47 +23,40 @@
         <field name="name">ngminhat.taycat.shopee.operations.form</field>
         <field name="model">wizard.sync.ecommerce.shopee</field>
         <field name="arch" type="xml">
-            <form string="Shopee Operations">
-                <header>
-                    <button name="action_run_operation" type="object" string="Save / Execute" class="btn-primary"/>
-                </header>
-                <sheet>
-                    <group>
-                        <group>
-                            <field name="name"/>
-                            <field name="shop_id"/>
-                            <field name="shopee_shop_ids" widget="many2many_tags"/>
-                            <field name="order_code"/>
-                            <field name="order_status"/>
-                        </group>
-                        <group>
-                            <field name="check_shop"/>
-                            <field name="check_categorys"/>
-                            <field name="check_product"/>
-                            <field name="check_order"/>
-                            <field name="check_logistics"/>
-                            <field name="check_discount"/>
-                        </group>
-                    </group>
-                    <group>
-                        <group>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
-                        </group>
-                        <group>
-                            <field name="order_time_from"/>
-                            <field name="order_time_to"/>
-                        </group>
-                    </group>
-                </sheet>
+            <form string="Sync Shopee">
+                <group>
+                    <field name="shopee_shop_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="check_sync_category"/>
+                </group>
+                <group string="PRODUCTS">
+                    <field name="check_product"/>
+                    <field name="product_update_time_from" invisible="not check_product"/>
+                    <field name="product_update_time_to" invisible="not check_product"/>
+                    <field name="categories_language" invisible="not check_product and not check_sync_category"/>
+                </group>
+                <group string="ORDERS">
+                    <field name="check_order"/>
+                    <field name="check_get_order_code" invisible="not check_order"/>
+                    <field name="order_code" invisible="not check_order or not check_get_order_code" placeholder="VD: 261121UDAAJYSV, ..."/>
+                    <field name="order_time_range_field" invisible="not check_order or check_get_order_code"/>
+                    <field name="order_time_from" invisible="not check_order or check_get_order_code"/>
+                    <field name="order_time_to" invisible="not check_order or check_get_order_code"/>
+                    <field name="order_status" invisible="not check_order or check_get_order_code"/>
+                </group>
+                <footer>
+                    <button name="action_run_operation" type="object" string="Sync" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
             </form>
         </field>
     </record>
 
     <record id="action_shopee_operations" model="ir.actions.act_window">
-        <field name="name">Shopee operations</field>
+        <field name="name">Sync Shopee</field>
         <field name="res_model">wizard.sync.ecommerce.shopee</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_wizard_sync_ecommerce_shopee_form"/>
+        <field name="target">new</field>
     </record>
 
     <!-- Queue Order -->

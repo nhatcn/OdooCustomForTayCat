@@ -51,7 +51,7 @@ if [ "${CURRENT_HASH}" != "${PREVIOUS_HASH}" ]; then
     echo "[entrypoint] Detected custom_addons update (${CURRENT_HASH:0:12}), upgrading modules..."
     python3 /opt/odoo/odoo-bin -c /etc/odoo/odoo.conf -d "${DB_NAME}" \
         -u "${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee}" \
-        --stop-after-init --no-http --log-level=warn
+        --i18n-overwrite --stop-after-init --no-http --log-level=warn
     psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -c \
         "DELETE FROM ir_attachment WHERE url LIKE '/web/assets/%';" >/dev/null 2>&1 || true
     echo "${CURRENT_HASH}" > "${ADDONS_HASH_FILE}"

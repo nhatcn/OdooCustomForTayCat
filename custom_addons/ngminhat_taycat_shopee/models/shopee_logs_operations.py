@@ -1,6 +1,9 @@
+from datetime import datetime, timedelta, timezone
+import json
 import logging
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -19,11 +22,160 @@ class ShopeeQueueOrder(models.Model):
     error = fields.Char("Error")
     order_data = fields.Text("Order Payload")
 
+    def _parse_payload(self):
+        self.ensure_one()
+        raw = self.order_data or "{}"
+        try:
+            data = json.loads(raw)
+        except Exception:
+            import ast
+            data = ast.literal_eval(raw)
+        if isinstance(data, dict) and "order_list" in data and data["order_list"]:
+            return data["order_list"][0]
+        return data if isinstance(data, dict) else {}
+
+    def _find_or_create_partner(self, order_info):
+        addr = order_info.get("recipient_address") or {}
+        buyer_name = (addr.get("name") or order_info.get("buyer_username") or "Shopee Customer").strip()
+        phone = (addr.get("phone") or "").strip()
+        Partner = self.env["res.partner"].sudo()
+        partner = False
+        if phone:
+            partner = Partner.search([("phone", "=", phone), ("customer_rank", ">", 0)], limit=1)
+        if not partner:
+            partner = Partner.search([("name", "=", buyer_name), ("customer_rank", ">", 0)], limit=1)
+        if partner:
+            return partner
+        country = self.env["res.country"].sudo().search([("code", "=", order_info.get("region") or "VN")], limit=1)
+        return Partner.create(
+            {
+                "name": buyer_name,
+                "phone": phone,
+                "street": addr.get("full_address") or "",
+                "city": addr.get("city") or addr.get("district") or "",
+                "country_id": country.id if country else False,
+                "customer_rank": 1,
+            }
+        )
+
+    def _create_or_update_sale_order(self):
+        """Convert queued Shopee order JSON into a Shopee sale.order."""
+        SaleOrder = self.env["sale.order"].sudo()
+        EcomProd = self.env["ecommerce.product"].sudo()
+        Product = self.env["product.product"].sudo()
+
+        processed = 0
+        for q in self:
+            if not q.order_data:
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    info = q._parse_payload()
+                    order_sn = str(info.get("order_sn") or q.order_id or "").strip()
+                    if not order_sn:
+                        q.write({"state_create": "error", "error": "Missing order_sn"})
+                        continue
+
+                    existing = q.sale_id or SaleOrder.search([("order_number", "=", order_sn), ("order_type", "=", "shopee")], limit=1)
+                    order_status = info.get("order_status") or ""
+                    create_ts = info.get("create_time")
+                    update_ts = info.get("update_time")
+                    pay_ts = info.get("pay_time")
+                    ship_by_ts = info.get("ship_by_date")
+
+                    def _to_dt(ts):
+                        return datetime.fromtimestamp(int(ts), tz=timezone.utc).replace(tzinfo=None) if ts else False
+
+                    if existing:
+                        existing.write(
+                            {
+                                "shopee_order_status": order_status,
+                                "shopee_order_status_str": order_status,
+                                "shopee_update_time": _to_dt(update_ts),
+                                "shopee_tracking_no": info.get("tracking_no") or existing.shopee_tracking_no,
+                            }
+                        )
+                        q.write({"sale_id": existing.id, "state_create": "done", "message": "OK", "error": False})
+                        processed += 1
+                        continue
+
+                    partner = q._find_or_create_partner(info)
+                    line_vals = []
+                    for item in info.get("item_list") or []:
+                        item_id = str(item.get("item_id") or "")
+                        model_id = str(item.get("model_id") or "")
+                        sku = (item.get("model_sku") or item.get("item_sku") or "").strip()
+
+                        ep = False
+                        if model_id and model_id != "0":
+                            ep = EcomProd.search([("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", model_id)], limit=1)
+                        if not ep and item_id:
+                            ep = EcomProd.search([("shopee_item_id", "=", item_id)], limit=1)
+
+                        variant = ep.odoo_variant_id if ep and ep.odoo_variant_id else False
+                        if not variant and ep and ep.odoo_tmpl_id:
+                            variant = ep.odoo_tmpl_id.product_variant_id
+                        if not variant and sku:
+                            variant = Product.search([("default_code", "=", sku)], limit=1)
+
+                        qty = float(item.get("model_quantity_purchased") or 1)
+                        price = float(item.get("model_discounted_price") or item.get("model_original_price") or 0.0)
+                        if variant:
+                            line_vals.append(
+                                (
+                                    0,
+                                    0,
+                                    {
+                                        "product_id": variant.id,
+                                        "name": item.get("item_name") or variant.display_name,
+                                        "product_uom_qty": qty,
+                                        "price_unit": price,
+                                    },
+                                )
+                            )
+
+                    if not line_vals:
+                        q.write({"state_create": "error", "error": "No matching Odoo product SKU mapped"})
+                        continue
+
+                    pkg_list = info.get("package_list") or []
+                    carrier = pkg_list[0].get("shipping_carrier") if pkg_list else info.get("shipping_carrier")
+                    so_vals = {
+                        "partner_id": partner.id,
+                        "order_type": "shopee",
+                        "order_number": order_sn,
+                        "client_order_ref": order_sn,
+                        "shopee_id": q.shopee_shop_id.id if q.shopee_shop_id else False,
+                        "shopee_region": info.get("region") or "",
+                        "shopee_currency": info.get("currency") or "VND",
+                        "shopee_order_status": order_status,
+                        "shopee_order_status_str": order_status,
+                        "shopee_payment_method": info.get("payment_method") or "",
+                        "shopee_cod": bool(info.get("cod")),
+                        "shopee_total_amount": float(info.get("total_amount") or 0.0),
+                        "shopee_message_to_seller": info.get("message_to_seller") or "",
+                        "shopee_note": info.get("note") or "",
+                        "ecommerce_shipping_carrier": carrier or "",
+                        "shopee_create_time": _to_dt(create_ts),
+                        "shopee_update_time": _to_dt(update_ts),
+                        "shopee_pay_time": _to_dt(pay_ts),
+                        "shopee_ship_by_date": _to_dt(ship_by_ts),
+                        "date_order": _to_dt(create_ts) or fields.Datetime.now(),
+                        "order_line": line_vals,
+                    }
+                    so = SaleOrder.create(so_vals)
+                    q.write({"sale_id": so.id, "state_create": "done", "message": "OK", "error": False})
+                    processed += 1
+            except Exception as exc:
+                q.write({"state_create": "error", "error": str(exc)[:250]})
+        return processed
+
     @api.model
     def _cron_shopee_run_create_orders(self):
         """Scheduled hook for processing queued Shopee orders."""
-        pending = self.search_count([("state_create", "in", ("draft", "pending", "queue"))])
-        _logger.info("Shopee _cron_shopee_run_create_orders executed (%s pending queue rows).", pending)
+        pending = self.search([("state_create", "in", ("draft", "pending", "queue")), ("order_data", "!=", False)], limit=50)
+        count = pending._create_or_update_sale_order()
+        _logger.info("Shopee _cron_shopee_run_create_orders processed %s/%s queue rows.", count, len(pending))
         return True
 
 
@@ -73,10 +225,10 @@ class EcommerceTransactionLog(models.Model):
 
 class WizardSyncEcommerceShopee(models.Model):
     _name = "wizard.sync.ecommerce.shopee"
-    _description = "Shopee Operations"
+    _description = "Sync Shopee"
     _order = "id desc"
 
-    name = fields.Char("Operation")
+    name = fields.Char("Operation", default="Sync Shopee")
     shop_id = fields.Many2one("ecommerce.shop", string="App", ondelete="set null")
     shopee_shop_ids = fields.Many2many(
         "shopee.shop",
@@ -84,11 +236,32 @@ class WizardSyncEcommerceShopee(models.Model):
         "wizard_sync_ecommerce_shopee_id",
         "shopee_shop_id",
         string="Shopee Shops",
+        required=True,
+        help="Select the Shopee shop(s) you want to synchronize.",
     )
     order_code = fields.Char("Order SN")
-    order_status = fields.Char("Order Status")
-    order_time_range_field = fields.Char("Time Range Field")
-    categories_language = fields.Char("Categories Language")
+    order_status = fields.Selection(
+        [
+            ("UNPAID", "UNPAID"),
+            ("READY_TO_SHIP", "READY_TO_SHIP"),
+            ("PROCESSED", "PROCESSED"),
+            ("SHIPPED", "SHIPPED"),
+            ("COMPLETED", "COMPLETED"),
+            ("IN_CANCEL", "IN_CANCEL"),
+            ("CANCELLED", "CANCELLED"),
+            ("INVOICE_PENDING", "INVOICE_PENDING"),
+        ],
+        string="Order Status",
+    )
+    order_time_range_field = fields.Selection(
+        [
+            ("create_time", "Create Time"),
+            ("update_time", "Update Time"),
+        ],
+        string="Time Range Field",
+        default="create_time",
+    )
+    categories_language = fields.Char("Categories Language", default="vi")
     discount_status = fields.Char("Discount Status")
     quantity_pro = fields.Integer("Product Quantity")
     check_company_id = fields.Integer("Company ID")
@@ -104,24 +277,229 @@ class WizardSyncEcommerceShopee(models.Model):
 
     synced_shop = fields.Boolean("Synced Shop")
     check_shop = fields.Boolean("Sync Shop")
-    check_categorys = fields.Boolean("Sync Categories")
+    check_categorys = fields.Boolean("Sync Categories Legacy")
     check_categorys_item = fields.Boolean("Sync Category Items")
     check_categories = fields.Boolean("Categories")
     check_discount = fields.Boolean("Sync Discounts")
     check_logistics = fields.Boolean("Sync Logistics")
-    check_product = fields.Boolean("Sync Products")
-    check_sync_category = fields.Boolean("Sync Category Tree")
+    check_product = fields.Boolean("Products")
+    check_sync_category = fields.Boolean("Sync Categories")
     check_get_order_code = fields.Boolean("Get By Order SN")
-    check_order = fields.Boolean("Sync Orders")
+    check_order = fields.Boolean("Orders")
+
+    def _sync_categories_for_shop(self, shop):
+        app = self.shop_id or shop._ensure_app()
+        res = app._call_shopee_api(
+            "GET",
+            "/api/v2/product/get_category",
+            shop=shop,
+            params={"language": self.categories_language or "vi"},
+            activity="get_category",
+            model_name="shopee.product.category",
+        )
+        cat_list = (res.get("response") or {}).get("category_list") or []
+        Cat = self.env["shopee.product.category"].sudo()
+        count = 0
+        id_map = {}
+        for item in cat_list:
+            cid = int(item.get("category_id") or 0)
+            if not cid:
+                continue
+            vals = {
+                "name": item.get("display_category_name") or item.get("original_category_name") or str(cid),
+                "complete_name": item.get("display_category_name") or item.get("original_category_name") or str(cid),
+                "shopee_category_id": cid,
+                "shopee_parent_id": int(item.get("parent_category_id") or 0),
+                "shopee_has_children": bool(item.get("has_children")),
+                "shopee_id": shop.id,
+                "shop_id": app.id,
+            }
+            existing = Cat.search([("shopee_category_id", "=", cid)], limit=1)
+            if existing:
+                existing.write(vals)
+                id_map[cid] = existing.id
+            else:
+                id_map[cid] = Cat.create(vals).id
+            count += 1
+        return count
+
+    def _sync_products_for_shop(self, shop):
+        app = self.shop_id or shop._ensure_app()
+        offset = 0
+        page_size = 50
+        item_ids = []
+        base_params = {"offset": offset, "page_size": page_size, "item_status": "NORMAL"}
+        if self.product_update_time_from:
+            base_params["update_time_from"] = int(self.product_update_time_from.replace(tzinfo=timezone.utc).timestamp())
+        if self.product_update_time_to:
+            base_params["update_time_to"] = int(self.product_update_time_to.replace(tzinfo=timezone.utc).timestamp())
+
+        while True:
+            base_params["offset"] = offset
+            res = app._call_shopee_api(
+                "GET",
+                "/api/v2/product/get_item_list",
+                shop=shop,
+                params=base_params,
+                activity="get_item_list",
+                model_name="ecommerce.product",
+            )
+            resp = res.get("response") or {}
+            items = resp.get("item") or []
+            item_ids.extend(int(i["item_id"]) for i in items if i.get("item_id"))
+            if not resp.get("has_next_page") or not items:
+                break
+            offset = int(resp.get("next_offset") or (offset + page_size))
+
+        EcomProd = self.env["ecommerce.product"].sudo()
+        Product = self.env["product.product"].sudo()
+        synced = 0
+        for idx in range(0, len(item_ids), 50):
+            batch = item_ids[idx : idx + 50]
+            info_res = app._call_shopee_api(
+                "GET",
+                "/api/v2/product/get_item_base_info",
+                shop=shop,
+                params={"item_id_list": ",".join(str(x) for x in batch)},
+                activity="get_item_base_info",
+                model_name="ecommerce.product",
+            )
+            for item in (info_res.get("response") or {}).get("item_list") or []:
+                item_id = str(item.get("item_id") or "")
+                sku = (item.get("item_sku") or "").strip()
+                price_info = (item.get("price_info") or [{}])[0]
+                stock_info = (item.get("stock_info_v2") or {}).get("summary_info") or {}
+                variant = Product.search([("default_code", "=", sku)], limit=1) if sku else False
+                vals = {
+                    "name": item.get("item_name") or sku or item_id,
+                    "default_code": sku,
+                    "shopee_item_id": item_id,
+                    "shopee_item_sku": sku,
+                    "shopee_status": item.get("item_status") or "NORMAL",
+                    "shopee_currency": price_info.get("currency") or "VND",
+                    "shopee_current_price": float(price_info.get("current_price") or 0.0),
+                    "shopee_original_price": float(price_info.get("original_price") or 0.0),
+                    "shopee_normal_stock": int(stock_info.get("total_available_stock") or 0),
+                    "shopee_reserved_stock": int(stock_info.get("total_reserved_stock") or 0),
+                    "shopee_stock": int(stock_info.get("total_available_stock") or 0),
+                    "shopee_has_model": bool(item.get("has_model")),
+                    "shopee_id": shop.id,
+                    "shop_id": app.id,
+                    "is_shopee": True,
+                }
+                if variant:
+                    vals["odoo_variant_id"] = variant.id
+                    vals["odoo_tmpl_id"] = variant.product_tmpl_id.id
+                existing = EcomProd.search([("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", False)], limit=1)
+                if existing:
+                    existing.write(vals)
+                else:
+                    EcomProd.create(vals)
+                synced += 1
+        return synced
+
+    def _sync_orders_for_shop(self, shop):
+        app = self.shop_id or shop._ensure_app()
+        order_sns = []
+        if self.check_get_order_code and self.order_code:
+            order_sns = [s.strip() for s in self.order_code.split(",") if s.strip()]
+        else:
+            now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+            dt_from = self.order_time_from or (now_dt - timedelta(days=7))
+            dt_to = self.order_time_to or now_dt
+            cursor = ""
+            while True:
+                params = {
+                    "time_range_field": self.order_time_range_field or "create_time",
+                    "time_from": int(dt_from.replace(tzinfo=timezone.utc).timestamp()),
+                    "time_to": int(dt_to.replace(tzinfo=timezone.utc).timestamp()),
+                    "page_size": 50,
+                }
+                if self.order_status:
+                    params["order_status"] = self.order_status
+                if cursor:
+                    params["cursor"] = cursor
+                res = app._call_shopee_api(
+                    "GET",
+                    "/api/v2/order/get_order_list",
+                    shop=shop,
+                    params=params,
+                    activity="get_order_list",
+                    model_name="shopee.queue.order",
+                )
+                resp = res.get("response") or {}
+                items = resp.get("order_list") or []
+                order_sns.extend(str(o["order_sn"]) for o in items if o.get("order_sn"))
+                if not resp.get("more") or not resp.get("next_cursor"):
+                    break
+                cursor = resp["next_cursor"]
+
+        Queue = self.env["shopee.queue.order"].sudo()
+        queued = Queue
+        opt_fields = "buyer_user_id,buyer_username,item_list,recipient_address,package_list,payment_method,total_amount,shipping_carrier,note,message_to_seller,pay_time"
+        for idx in range(0, len(order_sns), 50):
+            batch = order_sns[idx : idx + 50]
+            detail_res = app._call_shopee_api(
+                "GET",
+                "/api/v2/order/get_order_detail",
+                shop=shop,
+                params={
+                    "order_sn_list": ",".join(batch),
+                    "response_optional_fields": opt_fields,
+                },
+                activity="get_order_detail",
+                model_name="shopee.queue.order",
+            )
+            for info in (detail_res.get("response") or {}).get("order_list") or []:
+                sn = str(info.get("order_sn") or "")
+                if not sn:
+                    continue
+                payload_str = json.dumps({"order_list": [info]}, ensure_ascii=False)
+                existing_q = Queue.search([("order_id", "=", sn), ("shopee_shop_id", "=", shop.id)], limit=1)
+                if existing_q:
+                    existing_q.write({"order_data": payload_str, "state_create": "queue"})
+                    queued |= existing_q
+                else:
+                    queued |= Queue.create(
+                        {
+                            "name": f"Order data shopee",
+                            "order_id": sn,
+                            "shopee_shop_id": shop.id,
+                            "state_create": "queue",
+                            "order_data": payload_str,
+                        }
+                    )
+        if queued:
+            queued._create_or_update_sale_order()
+        return len(queued)
 
     def action_run_operation(self):
+        """Execute selected Shopee synchronization operations."""
+        self.ensure_one()
+        if not self.shopee_shop_ids:
+            raise UserError(_("Please select at least one Shopee shop."))
+        if not (self.check_sync_category or self.check_categorys or self.check_product or self.check_order):
+            raise UserError(_("Please select at least one synchronization option (Sync Categories, Products, or Orders)."))
+
+        summary = []
+        for shop in self.shopee_shop_ids:
+            if self.check_sync_category or self.check_categorys:
+                n_cat = self._sync_categories_for_shop(shop)
+                summary.append(_("%s: %s category(ies)") % (shop.shop_name, n_cat))
+            if self.check_product:
+                n_prod = self._sync_products_for_shop(shop)
+                summary.append(_("%s: %s product(s)") % (shop.shop_name, n_prod))
+            if self.check_order:
+                n_ord = self._sync_orders_for_shop(shop)
+                summary.append(_("%s: %s order(s)") % (shop.shop_name, n_ord))
+
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": "Shopee Operations",
-                "message": "Operation record saved.",
-                "type": "info",
+                "title": _("Sync Shopee"),
+                "message": " | ".join(summary) if summary else _("Sync completed."),
+                "type": "success",
                 "sticky": False,
             },
         }

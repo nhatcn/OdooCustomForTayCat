@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Shopee Shop -->
+    <!-- Shopee Shop (Image 2) -->
     <record id="view_shopee_shop_list" model="ir.ui.view">
         <field name="name">ngminhat.taycat.shopee.shop.list</field>
         <field name="model">shopee.shop</field>
         <field name="arch" type="xml">
-            <list string="Shop">
+            <list string="Shopee Shop">
                 <field name="shop_name"/>
                 <field name="shop_id"/>
-                <field name="ecommerce_id"/>
-                <field name="country"/>
-                <field name="status" widget="badge"/>
-                <field name="sync_inventory"/>
-                <field name="company_id"/>
+                <field name="ecommerce_id" optional="show"/>
+                <field name="sync_inventory" optional="show"/>
+                <field name="is_sip" optional="show"/>
+                <field name="status" widget="badge" decoration-success="status == 'NORMAL'" decoration-danger="status != 'NORMAL'"/>
+                <field name="expire_date" optional="show"/>
+                <field name="company_id" optional="show"/>
             </list>
         </field>
     </record>
@@ -22,57 +23,67 @@
         <field name="model">shopee.shop</field>
         <field name="arch" type="xml">
             <form string="Shopee Shop">
+                <header>
+                    <button name="action_open_sync_wizard" string="Sync Shopee" type="object" class="btn-secondary" icon="fa-inbox"/>
+                </header>
                 <sheet>
                     <group>
-                        <group string="Shop Information">
+                        <group>
                             <field name="shop_name"/>
-                            <field name="origin_shop_name"/>
                             <field name="shop_id"/>
-                            <field name="ecommerce_id"/>
-                            <field name="country"/>
-                            <field name="status"/>
+                            <field name="is_cb"/>
                             <field name="sync_inventory"/>
                             <field name="company_id"/>
+                            <field name="status"/>
                         </group>
-                        <group string="Authorization &amp; Limits">
-                            <field name="auth_time"/>
-                            <field name="expire_time"/>
-                            <field name="last_call"/>
-                            <field name="expire_date"/>
-                            <field name="item_limit"/>
-                            <field name="non_pre_order_dts"/>
-                            <field name="is_cb"/>
-                            <field name="is_cnsc"/>
+                        <group>
                             <field name="is_sip"/>
+                            <field name="is_cnsc"/>
+                            <field name="expire_time"/>
+                            <field name="expire_date"/>
+                            <field name="auth_time"/>
+                            <field name="date_from_old"/>
+                            <field name="date_to_old"/>
                         </group>
                     </group>
-                    <group string="Description &amp; Status">
-                        <field name="shop_description"/>
-                        <field name="message"/>
-                    </group>
+                    <notebook groups="base.group_no_one">
+                        <page string="Technical Tokens" name="technical_tokens">
+                            <group>
+                                <field name="ecommerce_id"/>
+                                <field name="origin_shop_name"/>
+                                <field name="country"/>
+                                <field name="last_call"/>
+                                <field name="code"/>
+                                <field name="access_token"/>
+                                <field name="refresh_token"/>
+                                <field name="request_id"/>
+                                <field name="message"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
     </record>
 
     <record id="action_shopee_shop" model="ir.actions.act_window">
-        <field name="name">Shop</field>
+        <field name="name">Shopee Shop</field>
         <field name="res_model">shopee.shop</field>
         <field name="view_mode">list,form</field>
     </record>
 
-    <!-- App Management (ecommerce.shop) -->
+    <!-- App Management (ecommerce.shop - Image 1) -->
     <record id="view_ecommerce_shop_list" model="ir.ui.view">
         <field name="name">ngminhat.taycat.shopee.ecommerce.shop.list</field>
         <field name="model">ecommerce.shop</field>
         <field name="arch" type="xml">
             <list string="App Management">
                 <field name="name"/>
-                <field name="shop_type"/>
+                <field name="use_bizapp_account"/>
                 <field name="client_key"/>
                 <field name="url_api"/>
-                <field name="authorization"/>
-                <field name="use_bizapp_account"/>
+                <field name="shop_sandbox"/>
+                <field name="redirect_url" optional="hide"/>
             </list>
         </field>
     </record>
@@ -82,29 +93,34 @@
         <field name="model">ecommerce.shop</field>
         <field name="arch" type="xml">
             <form string="App Management">
+                <header>
+                    <button name="action_authorize" string="Authorize Shop" type="object" class="btn-secondary" icon="fa-inbox"/>
+                </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Shopee"/>
+                        </h1>
+                    </div>
                     <group>
                         <group>
-                            <field name="name"/>
-                            <field name="shop_type"/>
-                            <field name="url_api"/>
-                            <field name="redirect_url"/>
-                            <field name="shop_sandbox"/>
-                        </group>
-                        <group>
+                            <field name="use_bizapp_account"/>
                             <field name="client_key"/>
                             <field name="secret_key" password="True"/>
-                            <field name="authorization"/>
-                            <field name="use_bizapp_account"/>
-                            <field name="expires_in"/>
-                            <field name="message"/>
+                            <field name="url_api"/>
+                        </group>
+                        <group>
+                            <field name="shop_sandbox"/>
+                            <field name="redirect_url"/>
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Shopee Shops" name="shops">
-                            <field name="shopee_shop_ids"/>
-                        </page>
-                    </notebook>
+                    <field name="shopee_shop_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="shop_name"/>
+                            <field name="shop_id"/>
+                            <field name="status"/>
+                        </list>
+                    </field>
                 </sheet>
             </form>
         </field>
