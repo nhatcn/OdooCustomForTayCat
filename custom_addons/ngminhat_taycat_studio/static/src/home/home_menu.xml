@@ -250,7 +250,12 @@
                     title="Trang Home (Apps)"
                     t-on-click="openHomeMenu"
                 >
-                    <i class="oi oi-apps"/>
+                    <img
+                        src="/web/binary/company_logo"
+                        alt="Trang Home"
+                        class="o_navbar_apps_logo"
+                        draggable="false"
+                    />
                 </button>
             </div>
         </xpath>
