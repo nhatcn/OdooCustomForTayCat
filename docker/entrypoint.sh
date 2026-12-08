@@ -36,7 +36,8 @@ fi
 if [ -d "/seed/filestore" ] && [ ! -d "${FILESTORE_TARGET}" ]; then
     echo "[entrypoint] Copying /seed/filestore to ${FILESTORE_TARGET}..."
     mkdir -p "/var/lib/odoo/filestore"
-    cp -a "/seed/filestore" "${FILESTORE_TARGET}"
+    cp -r --no-preserve=ownership "/seed/filestore" "${FILESTORE_TARGET}"
+    chmod -R u+rwX "${FILESTORE_TARGET}"
 fi
 
 # Auto-upgrade custom modules only when packaged custom_addons code changes
