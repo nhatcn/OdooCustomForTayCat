@@ -13,7 +13,7 @@
 
 .o_ai_bubble_launcher {
     position: fixed;
-    left: 18px;
+    right: 18px;
     bottom: 18px;
     height: 48px;
     min-width: 48px;
@@ -52,22 +52,23 @@
 
 .o_ai_floating_drawer {
     position: fixed;
-    left: 18px;
+    right: 18px;
     bottom: 76px;
     width: 420px;
-    height: min(580px, calc(100vh - 138px));
+    height: 580px;
+    max-height: calc(100vh - 138px);
     max-width: calc(100vw - 32px);
     z-index: 1054;
     border-radius: 16px;
     background: #ffffff;
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22) !important;
-    transform-origin: bottom left;
+    transform-origin: bottom right;
     animation: oAiPopupIn 0.16s ease-out;
     transition: width 0.18s ease;
 
     &.is-wide {
         width: 660px;
-        height: min(660px, calc(100vh - 138px));
+        height: 660px;
     }
 
     .o_ai_drawer_header {
