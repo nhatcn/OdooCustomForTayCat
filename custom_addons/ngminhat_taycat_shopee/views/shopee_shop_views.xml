@@ -79,7 +79,6 @@
         <field name="arch" type="xml">
             <list string="App Management">
                 <field name="name"/>
-                <field name="use_bizapp_account"/>
                 <field name="client_key"/>
                 <field name="url_api"/>
                 <field name="shop_sandbox"/>
@@ -104,7 +103,6 @@
                     </div>
                     <group>
                         <group>
-                            <field name="use_bizapp_account"/>
                             <field name="client_key"/>
                             <field name="secret_key" password="True"/>
                             <field name="url_api"/>

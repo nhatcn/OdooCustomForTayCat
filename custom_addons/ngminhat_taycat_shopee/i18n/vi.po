@@ -1513,11 +1513,6 @@ msgid "Update Time"
 msgstr "Thời gian cập nhật"
 
 #. module: ngminhat_taycat_shopee
-#: model:ir.model.fields,field_description:ngminhat_taycat_shopee.field_ecommerce_shop__use_bizapp_account
-msgid "Use BizApps Account"
-msgstr "Dùng tài khoản Bizapps"
-
-#. module: ngminhat_taycat_shopee
 #: model:res.groups,name:ngminhat_taycat_shopee.group_shopee_user
 msgid "User: Shopee Orders & Products"
 msgstr "Người dùng: Đơn hàng & Sản phẩm Shopee"

@@ -37,7 +37,6 @@ class EcommerceShop(models.Model):
         default="live",
     )
     authorization = fields.Boolean("Authorized")
-    use_bizapp_account = fields.Boolean("Use BizApps Account")
     shopee_id = fields.Integer("Shopee External ID")
     temporary_company_id = fields.Integer("Company Ref ID")
     message = fields.Char("Status Message")
@@ -170,7 +169,11 @@ class EcommerceShop(models.Model):
         ts = int(time.time())
         sign = self._compute_sign(path, ts)
         web_base = self.env["ir.config_parameter"].sudo().get_param("web.base.url", "").rstrip("/")
-        redirect_uri = self.redirect_url or (f"{web_base}/ngminhat_taycat_shopee/oauth/callback" if web_base else "")
+        raw_redirect = (self.redirect_url or "").strip()
+        if raw_redirect and "bizapps.vn" not in raw_redirect:
+            redirect_uri = raw_redirect
+        else:
+            redirect_uri = f"{web_base}/ngminhat_taycat_shopee/oauth/callback" if web_base else ""
         if not redirect_uri:
             raise UserError(_("Please configure Redirect URL before authorizing."))
 
