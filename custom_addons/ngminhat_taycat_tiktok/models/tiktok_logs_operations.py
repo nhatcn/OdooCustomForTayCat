@@ -6,17 +6,12 @@ import logging
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
-_logger = logging.getLogger(__name__)
+from .sale_order import (
+    TIKTOK_ORDER_STATUS_SELECTION,
+    normalize_tiktok_order_status,
+)
 
-TIKTOK_ORDER_STATUS_CODE = {
-    "UNPAID": "100",
-    "AWAITING_SHIPMENT": "111",
-    "AWAITING_COLLECTION": "112",
-    "IN_TRANSIT": "121",
-    "DELIVERED": "122",
-    "COMPLETED": "130",
-    "CANCELLED": "140",
-}
+_logger = logging.getLogger(__name__)
 
 
 def _safe_parse_payload(raw_text):
@@ -159,8 +154,8 @@ class TiktokQueueOrder(models.Model):
                 queue.write({"state_create": "error", "error": "Missing TikTok order ID"})
                 continue
 
-            ext_status = data.get("status") or ""
-            status_code = TIKTOK_ORDER_STATUS_CODE.get(ext_status, "")
+            ext_status = str(data.get("status") or "").strip()
+            norm_status = normalize_tiktok_order_status(ext_status)
             payment = data.get("payment") or {}
             addr = data.get("recipient_address") or {}
             line_items = data.get("line_items") or []
@@ -176,8 +171,8 @@ class TiktokQueueOrder(models.Model):
                 "client_order_ref": ext_order_id,
                 "tiktok_shop_id": shop.id if shop else False,
                 "tiktok_id": ext_order_id,
-                "tiktok_order_status": status_code or (existing.tiktok_order_status if existing else "100"),
-                "tiktok_ext_status": ext_status,
+                "tiktok_order_status": norm_status or (normalize_tiktok_order_status(existing.tiktok_order_status) if existing else False),
+                "tiktok_ext_status": ext_status or False,
                 "tiktok_warehouse_id": str(data.get("warehouse_id") or ""),
                 "tiktok_tracking_number": str(data.get("tracking_number") or (line_items[0].get("tracking_number") if line_items else "") or ""),
                 "tiktok_buyer_message": data.get("buyer_message") or "",
@@ -199,7 +194,7 @@ class TiktokQueueOrder(models.Model):
 
             if existing:
                 existing.write(order_vals)
-                if ext_status == "CANCELLED" and existing.state in ("draft", "sent"):
+                if norm_status == "CANCELLED" and existing.state in ("draft", "sent"):
                     existing.action_cancel()
                 queue.write(
                     {
@@ -274,9 +269,9 @@ class TiktokQueueOrder(models.Model):
             )
             sale_order = SaleOrder.create(order_vals)
             auto_confirm = self.env["ir.config_parameter"].sudo().get_param("ngminhat_taycat_tiktok.auto_confirm")
-            if auto_confirm and not has_unlinked and ext_status in ("AWAITING_SHIPMENT", "AWAITING_COLLECTION", "IN_TRANSIT", "DELIVERED", "COMPLETED"):
+            if auto_confirm and not has_unlinked and norm_status in ("AWAITING_SHIPMENT", "PARTIALLY_SHIPPING", "AWAITING_COLLECTION", "IN_TRANSIT", "DELIVERED", "COMPLETED"):
                 sale_order.action_confirm()
-            elif ext_status == "CANCELLED":
+            elif norm_status == "CANCELLED":
                 sale_order.action_cancel()
 
             queue.write(
@@ -344,16 +339,17 @@ class TiktokWebhook(models.Model):
                 [("tiktok_id", "=", ext_order_id), ("order_type", "=", "tiktok")],
                 limit=1,
             )
-            ext_status = payload.get("order_status") or ""
+            ext_status = str(payload.get("order_status") or "").strip()
+            norm_status = normalize_tiktok_order_status(ext_status)
             if existing_order:
                 upd = {}
                 if ext_status:
                     upd["tiktok_ext_status"] = ext_status
-                    if ext_status in TIKTOK_ORDER_STATUS_CODE:
-                        upd["tiktok_order_status"] = TIKTOK_ORDER_STATUS_CODE[ext_status]
+                    if norm_status:
+                        upd["tiktok_order_status"] = norm_status
                 if upd:
                     existing_order.write(upd)
-                if ext_status == "CANCELLED" and existing_order.state in ("draft", "sent"):
+                if norm_status == "CANCELLED" and existing_order.state in ("draft", "sent"):
                     existing_order.action_cancel()
                 ev.write({"state": "done", "message": f"Updated order {existing_order.name}"})
                 continue
@@ -436,7 +432,7 @@ class TiktokImportExportOperation(models.Model):
     category_id = fields.Many2one("tiktok.product.category", string="Category")
     product_status = fields.Char("Product Status")
     import_specific_product = fields.Char("Specific Product IDs")
-    order_status = fields.Char("Order Status")
+    order_status = fields.Selection(TIKTOK_ORDER_STATUS_SELECTION, string="Order Status")
     order_sort_type = fields.Char("Sort Type")
     order_sort_by = fields.Char("Sort By")
     order_delivery_option_type = fields.Char("Delivery Option")

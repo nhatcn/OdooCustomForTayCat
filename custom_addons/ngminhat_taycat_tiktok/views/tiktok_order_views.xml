@@ -14,7 +14,12 @@
             <xpath expr="//field[@name='name']" position="after">
                 <field name="tiktok_id" string="TikTok Order ID" optional="show"/>
                 <field name="tiktok_shop_id" optional="show"/>
-                <field name="tiktok_order_status" string="TikTok Status" optional="show" widget="badge"/>
+                <field name="tiktok_order_status" string="TikTok Status" optional="show" widget="badge"
+                       decoration-warning="tiktok_order_status in ('UNPAID', 'ON_HOLD')"
+                       decoration-info="tiktok_order_status in ('AWAITING_SHIPMENT', 'PARTIALLY_SHIPPING', 'AWAITING_COLLECTION')"
+                       decoration-primary="tiktok_order_status == 'IN_TRANSIT'"
+                       decoration-success="tiktok_order_status in ('DELIVERED', 'COMPLETED')"
+                       decoration-danger="tiktok_order_status == 'CANCELLED'"/>
                 <field name="tiktok_tracking_number" string="Tracking No." optional="show"/>
             </xpath>
             <xpath expr="//field[@name='date_order']" position="after">

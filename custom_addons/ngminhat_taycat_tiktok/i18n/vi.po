@@ -1557,3 +1557,57 @@ msgstr "Xem và xử lý đơn hàng, mapping sản phẩm TikTok Shop."
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.view_tiktok_product_product_search
 msgid "Đã map Odoo"
 msgstr "Đã map Odoo"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__awaiting_collection
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__awaiting_collection
+msgid "Awaiting Collection"
+msgstr "Chờ lấy hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__awaiting_shipment
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__awaiting_shipment
+msgid "Awaiting Shipment"
+msgstr "Chờ vận chuyển"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__cancelled
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__cancelled
+msgid "Cancelled"
+msgstr "Đã hủy"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__completed
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__completed
+msgid "Completed"
+msgstr "Hoàn thành"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__delivered
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__delivered
+msgid "Delivered"
+msgstr "Đã giao hàng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__in_transit
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__in_transit
+msgid "In Transit"
+msgstr "Đang vận chuyển"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__on_hold
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__on_hold
+msgid "On Hold"
+msgstr "Đang tạm giữ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__partially_shipping
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__partially_shipping
+msgid "Partially Shipping"
+msgstr "Giao một phần"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__sale_order__tiktok_order_status__unpaid
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__unpaid
+msgid "Unpaid"
+msgstr "Chờ thanh toán"
