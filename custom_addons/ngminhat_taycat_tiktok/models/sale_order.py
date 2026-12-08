@@ -32,6 +32,25 @@ TIKTOK_LEGACY_ORDER_STATUS_MAP = {
 
 VALID_TIKTOK_ORDER_STATUSES = {code for code, _label in TIKTOK_ORDER_STATUS_SELECTION}
 
+TIKTOK_CRON_TIME_TYPES = [
+    ("minute", "Minutes"),
+    ("hour", "Hours"),
+    ("day", "Days"),
+    ("month", "Month"),
+]
+
+TIKTOK_PRODUCT_SYNC_STATUS_SELECTION = [
+    ("ALL", "All"),
+    ("DRAFT", "Draft"),
+    ("PENDING", "Pending"),
+    ("FAILED", "Failed"),
+    ("ACTIVATE", "Live"),
+    ("SELLER_DEACTIVATED", "Seller deactivated"),
+    ("PLATFORM_DEACTIVATED", "Platform Deactivated"),
+    ("FREEZE", "Freeze"),
+    ("DELETED", "DELETED"),
+]
+
 
 def normalize_tiktok_order_status(raw_status):
     """Normalize legacy TikTok numeric status codes or API v2 strings to Selection keys."""
@@ -141,18 +160,33 @@ class SaleOrder(models.Model):
 
     @api.model
     def cron_get_daily_order_list(self):
-        """Fetch updated TikTok orders over the last 48 hours for active connected shops."""
+        """Fetch updated TikTok orders within the configured company time range for active connected shops."""
         shops = self.env["tiktok.shop"].sudo().search(
             [("active", "=", True), ("is_active", "=", True), ("state", "=", "connect"), ("access_token", "!=", False)]
         )
-        since_dt = (datetime.now(timezone.utc) - timedelta(days=2)).replace(tzinfo=None)
+        now_utc = datetime.now(timezone.utc)
         for shop in shops:
             try:
+                company = shop.company_id or self.env.company
+                amount = company.tiktok_cron_orders_day if company.tiktok_cron_orders_day and company.tiktok_cron_orders_day > 0 else 6
+                unit = company.tiktok_cron_time_type or "day"
+                if unit == "minute":
+                    delta = timedelta(minutes=amount)
+                elif unit == "hour":
+                    delta = timedelta(hours=amount)
+                elif unit == "month":
+                    delta = timedelta(days=30 * amount)
+                else:
+                    delta = timedelta(days=amount)
+                since_dt = (now_utc - delta).replace(tzinfo=None)
+                retrieve_count = company.number_tikTok_orders_retrieve or 50
+                page_size = max(1, min(retrieve_count, 100))
+
                 op = self.env["tiktok.import.export.operation"].sudo().create(
                     {
                         "tiktok_shop_id": shop.id,
                         "operations": "import_order",
-                        "order_page_size": 50,
+                        "order_page_size": page_size,
                         "order_update_time_from": since_dt,
                     }
                 )
@@ -162,3 +196,18 @@ class SaleOrder(models.Model):
                 _logger.warning("TikTok cron_get_daily_order_list skipped/failed for %s: %s", shop.name, exc)
         _logger.info("TikTok cron_get_daily_order_list executed for %s active shop(s).", len(shops))
         return True
+
+
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    tiktok_cron_orders_day = fields.Integer("Days", default=6)
+    tiktok_cron_time_type = fields.Selection(TIKTOK_CRON_TIME_TYPES, string="Time type", default="day")
+    number_tikTok_orders_retrieve = fields.Integer("Number of TikTok orders to retrieve", default=50)
+    check_get_by_status_index = fields.Boolean("Get the status as specified", default=True)
+    status_tiktok = fields.Selection(TIKTOK_PRODUCT_SYNC_STATUS_SELECTION, string="Status Tiktok", default="ALL")
+    block_product_not_connect_to_tiktok_id = fields.Many2one(
+        "product.product",
+        string="Block product not connect to Tiktok",
+        ondelete="set null",
+    )

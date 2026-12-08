@@ -281,11 +281,6 @@ msgid "Customers"
 msgstr "Khách hàng"
 
 #. module: ngminhat_taycat_tiktok
-#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
-msgid "Cấu hình TikTok Shop"
-msgstr "Cấu hình TikTok Shop"
-
-#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_webhook__data
 msgid "Data"
 msgstr "Dữ liệu"
@@ -471,12 +466,6 @@ msgstr "Mặc định"
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_product_category__is_leaf
 msgid "Is Leaf"
 msgstr "Danh mục lá"
-
-#. module: ngminhat_taycat_tiktok
-#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__ngminhat_taycat_tiktok_default_warehouse_id
-#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
-msgid "Kho mặc định TikTok"
-msgstr "Kho mặc định TikTok"
 
 #. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__write_uid
@@ -1421,12 +1410,6 @@ msgid "Type"
 msgstr "Loại"
 
 #. module: ngminhat_taycat_tiktok
-#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__ngminhat_taycat_tiktok_auto_confirm
-#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
-msgid "Tự động xác nhận đơn TikTok"
-msgstr "Tự động xác nhận đơn TikTok"
-
-#. module: ngminhat_taycat_tiktok
 #: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_tiktok_api_request__url
 msgid "URL"
 msgstr "URL"
@@ -1611,3 +1594,155 @@ msgstr "Giao một phần"
 #: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__tiktok_import_export_operation__order_status__unpaid
 msgid "Unpaid"
 msgstr "Chờ thanh toán"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__all
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__all
+msgid "All"
+msgstr "Tất cả"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__block_new_product_creation_tiktok
+msgid "Block new product creation Tiktok"
+msgstr "Chặn tạo mới sản phẩm"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_company__block_product_not_connect_to_tiktok_id
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__block_product_not_connect_to_tiktok_id
+msgid "Block product not connect to Tiktok"
+msgstr "Sản phẩm chưa liên kết"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Cron: Order Retrieval with Customizable Time Range"
+msgstr "Cron: Lấy đơn với phạm vi thời gian tùy chỉnh"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__deleted
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__deleted
+msgid "DELETED"
+msgstr "DELETED"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_company__tiktok_cron_orders_day
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__tiktok_cron_orders_day
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__tiktok_cron_time_type__day
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__tiktok_cron_time_type__day
+msgid "Days"
+msgstr "Ngày"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__draft
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__draft
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__failed
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__failed
+msgid "Failed"
+msgstr "Thất bại"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__freeze
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__freeze
+msgid "Freeze"
+msgstr "Tạm khóa"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_company__check_get_by_status_index
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__check_get_by_status_index
+msgid "Get the status as specified"
+msgstr "Đồng bộ trạng thái được chỉ định"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__tiktok_cron_time_type__hour
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__tiktok_cron_time_type__hour
+msgid "Hours"
+msgstr "Giờ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__activate
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__activate
+msgid "Live"
+msgstr "Live"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__tiktok_cron_time_type__minute
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__tiktok_cron_time_type__minute
+msgid "Minutes"
+msgstr "Phút"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__tiktok_cron_time_type__month
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__tiktok_cron_time_type__month
+msgid "Month"
+msgstr "Tháng"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_company__number_tikTok_orders_retrieve
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__number_tikTok_orders_retrieve
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Number of TikTok orders to retrieve"
+msgstr "Số lượng đơn hàng TikTok muốn nhận từ 1 shop"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__pending
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__pending
+msgid "Pending"
+msgstr "Đang chờ"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__platform_deactivated
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__platform_deactivated
+msgid "Platform Deactivated"
+msgstr "Sàn ngừng kích hoạt"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_company__status_tiktok__seller_deactivated
+#: model:ir.model.fields.selection,name:ngminhat_taycat_tiktok.selection__res_config_settings__status_tiktok__seller_deactivated
+msgid "Seller deactivated"
+msgstr "Người bán ngừng kích hoạt"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Shipping fee of the TikTok order line."
+msgstr "Phí vận chuyển của đơn hàng TikTok."
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_company__status_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__status_tiktok
+msgid "Status Tiktok"
+msgstr "Trạng thái TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Tiktok"
+msgstr "Tiktok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__tiktok_shipfree_id
+msgid "Tiktok Shipfree"
+msgstr "Phí vận chuyển TikTok"
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "Tiktok's Configuration"
+msgstr "Cấu hình Tiktok"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_company__tiktok_cron_time_type
+#: model:ir.model.fields,field_description:ngminhat_taycat_tiktok.field_res_config_settings__tiktok_cron_time_type
+msgid "Time type"
+msgstr "Đơn vị thời gian"
+
+#. module: ngminhat_taycat_tiktok
+#: model:ir.model.fields,help:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "When selecting this number of days, the cron will retrieve orders from the date set to the current moment."
+msgstr "Khi chọn số ngày này, cron sẽ lấy các đơn từ số ngày được thiết lập đến thời điểm hiện tại."
+
+#. module: ngminhat_taycat_tiktok
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_tiktok.res_config_settings_view_form_tiktok
+msgid "When synchronizing TikTok orders, if there is a shipping fee, a Shipping Cost field will be generated on the order line with the shipping cost set here."
+msgstr "Khi đồng bộ hóa đơn hàng TikTok, nếu có phí vận chuyển, trường Chi phí vận chuyển sẽ được tạo trên dòng đơn hàng với chi phí vận chuyển được đặt tại đây."

@@ -156,16 +156,30 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app string="Shopee" name="ngminhat_taycat_shopee" groups="ngminhat_taycat_shopee.group_shopee_manager">
-                    <block title="Cấu hình Shopee" name="ngminhat_taycat_shopee_settings_block">
-                        <setting string="Tự động đồng bộ đơn Shopee">
-                            <field name="ngminhat_taycat_shopee_auto_sync"/>
+                <app data-string="Shopee" string="Shopee" name="ngminhat_taycat_shopee" groups="ngminhat_taycat_shopee.group_shopee_manager">
+                    <setting type="header" string="Shopee"/>
+                    <block id="biz_ecommerce_shopee_connection">
+                        <setting>
+                            <field name="shopee_order_auto_pull"/>
                         </setting>
-                        <setting string="Tự động đồng bộ tồn kho Shopee">
-                            <field name="ngminhat_taycat_shopee_sync_inventory"/>
+                        <setting invisible="not shopee_order_auto_pull">
+                            <field name="shopee_order_pull_interval_number"
+                                   title="Update Orders, Order Status, and Product Information (product inventory will be updated depending on the store's configuration whether to update only product inventory that is not available under Odoo or to update all products)"/>
                         </setting>
-                        <setting string="Kho mặc định Shopee">
-                            <field name="ngminhat_taycat_shopee_default_warehouse_id"/>
+                        <setting invisible="not shopee_order_auto_pull">
+                            <field name="shopee_order_pull_interval_type"/>
+                        </setting>
+                        <setting invisible="not shopee_order_auto_pull">
+                            <field name="shopee_order_pull_next_execution"/>
+                        </setting>
+                        <setting invisible="not shopee_order_auto_pull">
+                            <field name="time_get_order_from"/>
+                        </setting>
+                    </block>
+                    <block id="biz_ecommerce_shopee_stock">
+                        <setting>
+                            <field name="shopee_block_inventory_sync"
+                                   title="When updating product inventory, there will be no notification of update/not update inventory to Shopee"/>
                         </setting>
                     </block>
                 </app>

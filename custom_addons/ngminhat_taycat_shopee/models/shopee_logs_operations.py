@@ -400,39 +400,52 @@ class WizardSyncEcommerceShopee(models.Model):
 
     def _sync_orders_for_shop(self, shop):
         app = self.shop_id or shop._ensure_app()
+        now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+        dt_from = self.order_time_from or (now_dt - timedelta(days=7))
+        dt_to = self.order_time_to or now_dt
+        if dt_from >= dt_to:
+            dt_from = dt_to - timedelta(hours=1)
+
         order_sns = []
         if self.check_get_order_code and self.order_code:
             order_sns = [s.strip() for s in self.order_code.split(",") if s.strip()]
         else:
-            now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
-            dt_from = self.order_time_from or (now_dt - timedelta(days=7))
-            dt_to = self.order_time_to or now_dt
-            cursor = ""
-            while True:
-                params = {
-                    "time_range_field": self.order_time_range_field or "create_time",
-                    "time_from": int(dt_from.replace(tzinfo=timezone.utc).timestamp()),
-                    "time_to": int(dt_to.replace(tzinfo=timezone.utc).timestamp()),
-                    "page_size": 50,
-                }
-                if self.order_status:
-                    params["order_status"] = self.order_status
-                if cursor:
-                    params["cursor"] = cursor
-                res = app._call_shopee_api(
-                    "GET",
-                    "/api/v2/order/get_order_list",
-                    shop=shop,
-                    params=params,
-                    activity="get_order_list",
-                    model_name="shopee.queue.order",
-                )
-                resp = res.get("response") or {}
-                items = resp.get("order_list") or []
-                order_sns.extend(str(o["order_sn"]) for o in items if o.get("order_sn"))
-                if not resp.get("more") or not resp.get("next_cursor"):
-                    break
-                cursor = resp["next_cursor"]
+            seen_sns = set()
+            win_start = dt_from
+            max_window = timedelta(days=14)
+            while win_start < dt_to:
+                win_end = min(win_start + max_window, dt_to)
+                cursor = ""
+                while True:
+                    params = {
+                        "time_range_field": self.order_time_range_field or "create_time",
+                        "time_from": int(win_start.replace(tzinfo=timezone.utc).timestamp()),
+                        "time_to": int(win_end.replace(tzinfo=timezone.utc).timestamp()),
+                        "page_size": 50,
+                    }
+                    if self.order_status:
+                        params["order_status"] = self.order_status
+                    if cursor:
+                        params["cursor"] = cursor
+                    res = app._call_shopee_api(
+                        "GET",
+                        "/api/v2/order/get_order_list",
+                        shop=shop,
+                        params=params,
+                        activity="get_order_list",
+                        model_name="shopee.queue.order",
+                    )
+                    resp = res.get("response") or {}
+                    items = resp.get("order_list") or []
+                    for o in items:
+                        sn = str(o.get("order_sn") or "")
+                        if sn and sn not in seen_sns:
+                            seen_sns.add(sn)
+                            order_sns.append(sn)
+                    if not resp.get("more") or not resp.get("next_cursor"):
+                        break
+                    cursor = resp["next_cursor"]
+                win_start = win_end
 
         Queue = self.env["shopee.queue.order"].sudo()
         queued = Queue
@@ -508,16 +521,72 @@ class WizardSyncEcommerceShopee(models.Model):
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    ngminhat_taycat_shopee_auto_sync = fields.Boolean(
-        string="Auto Sync Shopee Orders",
-        config_parameter="ngminhat_taycat_shopee.auto_sync",
+    shopee_order_auto_pull = fields.Boolean(string="Auto Data Pull?")
+    shopee_order_pull_interval_number = fields.Integer(
+        string="Pull Data Interval Number",
+        default=2,
+        help="Repeat every x.",
     )
-    ngminhat_taycat_shopee_sync_inventory = fields.Boolean(
-        string="Auto Sync Shopee Inventory",
-        config_parameter="ngminhat_taycat_shopee.sync_inventory",
+    shopee_order_pull_interval_type = fields.Selection(
+        [
+            ("minutes", "Minutes"),
+            ("hours", "Hours"),
+            ("work_days", "Work Days"),
+            ("days", "Days"),
+            ("weeks", "Weeks"),
+            ("months", "Months"),
+        ],
+        string="Pull Data Interval Unit",
+        default="days",
     )
-    ngminhat_taycat_shopee_default_warehouse_id = fields.Many2one(
-        "stock.warehouse",
-        string="Default Shopee Warehouse",
-        config_parameter="ngminhat_taycat_shopee.default_warehouse_id",
+    shopee_order_pull_next_execution = fields.Datetime(
+        string="Next Execution Time",
+        help="Next execution time",
     )
+    time_get_order_from = fields.Datetime(
+        string="Only take orders after update time",
+        config_parameter="biz_ecommerce_shopee.time_get_order_from",
+    )
+    shopee_block_inventory_sync = fields.Boolean(
+        string="Block Inventory Sync To Shopee",
+        config_parameter="biz_ecommerce_shopee.shopee_block_inventory_sync",
+    )
+
+    def get_values(self):
+        res = super().get_values()
+        cron = self.env.ref("ngminhat_taycat_shopee.ir_cron_ngminhat_taycat_shopee_pull_all_data", raise_if_not_found=False)
+        if cron:
+            cron_sudo = cron.sudo()
+            res.update(
+                {
+                    "shopee_order_auto_pull": bool(cron_sudo.active),
+                    "shopee_order_pull_interval_number": cron_sudo.interval_number or 2,
+                    "shopee_order_pull_interval_type": cron_sudo.interval_type or "days",
+                    "shopee_order_pull_next_execution": cron_sudo.nextcall,
+                }
+            )
+        return res
+
+    def set_values(self):
+        super().set_values()
+        cron = self.env.ref("ngminhat_taycat_shopee.ir_cron_ngminhat_taycat_shopee_pull_all_data", raise_if_not_found=False)
+        if cron:
+            cron_sudo = cron.sudo()
+            interval_type = (
+                "days"
+                if self.shopee_order_pull_interval_type == "work_days"
+                else (self.shopee_order_pull_interval_type or "days")
+            )
+            interval_number = max(1, self.shopee_order_pull_interval_number or 1)
+            vals = {}
+            if bool(cron_sudo.active) != bool(self.shopee_order_auto_pull):
+                vals["active"] = bool(self.shopee_order_auto_pull)
+            if self.shopee_order_auto_pull:
+                if cron_sudo.interval_number != interval_number:
+                    vals["interval_number"] = interval_number
+                if cron_sudo.interval_type != interval_type:
+                    vals["interval_type"] = interval_type
+                if self.shopee_order_pull_next_execution and cron_sudo.nextcall != self.shopee_order_pull_next_execution:
+                    vals["nextcall"] = self.shopee_order_pull_next_execution
+            if vals:
+                cron_sudo.write(vals)

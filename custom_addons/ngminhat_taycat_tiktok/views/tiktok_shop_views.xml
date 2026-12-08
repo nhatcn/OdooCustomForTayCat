@@ -217,13 +217,37 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app string="TikTok" name="ngminhat_taycat_tiktok" groups="ngminhat_taycat_tiktok.group_tiktok_manager">
-                    <block title="Cấu hình TikTok Shop" name="ngminhat_taycat_tiktok_settings_block">
-                        <setting string="Tự động xác nhận đơn TikTok">
-                            <field name="ngminhat_taycat_tiktok_auto_confirm"/>
+                <app data-string="Tiktok" string="Tiktok" name="ngminhat_taycat_tiktok" groups="ngminhat_taycat_tiktok.group_tiktok_manager">
+                    <block title="Tiktok's Configuration" name="operations_setting_container">
+                        <setting id="tiktok_shipfree_id"
+                                 title="When synchronizing TikTok orders, if there is a shipping fee, a Shipping Cost field will be generated on the order line with the shipping cost set here."
+                                 help="When synchronizing TikTok orders, if there is a shipping fee, a Shipping Cost field will be generated on the order line with the shipping cost set here.">
+                            <field name="tiktok_shipfree_id" string="Shipping fee of the TikTok order line."/>
                         </setting>
-                        <setting string="Kho mặc định TikTok">
-                            <field name="ngminhat_taycat_tiktok_default_warehouse_id"/>
+                        <setting id="product_packs_tracking"
+                                 title="When selecting this number of days, the cron will retrieve orders from the date set to the current moment."
+                                 help="When selecting this number of days, the cron will retrieve orders from the date set to the current moment.">
+                            <label for="tiktok_cron_orders_day" string="Cron: Order Retrieval with Customizable Time Range"/>
+                            <div class="text-muted">
+                                When selecting this number of days, the cron will retrieve orders from the date set to the current moment.
+                            </div>
+                            <div class="o_row">
+                                <field name="tiktok_cron_orders_day"/>
+                                <field name="tiktok_cron_time_type"/>
+                            </div>
+                        </setting>
+                        <setting id="number_tikTok_orders_retrieve">
+                            <field name="number_tikTok_orders_retrieve" string="Number of TikTok orders to retrieve"/>
+                        </setting>
+                        <setting id="status_tiktok_ids">
+                            <field name="check_get_by_status_index"/>
+                            <field name="status_tiktok" invisible="not check_get_by_status_index" required="check_get_by_status_index"/>
+                        </setting>
+                        <setting id="block_new_product_creation_tiktok">
+                            <field name="block_new_product_creation_tiktok"/>
+                        </setting>
+                        <setting id="block_product_not_connect_to_tiktok">
+                            <field name="block_product_not_connect_to_tiktok_id"/>
                         </setting>
                     </block>
                 </app>

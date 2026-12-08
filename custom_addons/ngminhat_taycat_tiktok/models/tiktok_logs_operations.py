@@ -135,7 +135,25 @@ class TiktokQueueOrder(models.Model):
         if odoo_prod:
             return odoo_prod, False, ""
 
-        fallback = self.env["product.product"].sudo().search([("type", "=", "service")], limit=1)
+        company = (shop.company_id if shop else False) or self.env.company
+        fallback = company.block_product_not_connect_to_tiktok_id
+        if not fallback:
+            block_new = str(
+                self.env["ir.config_parameter"].sudo().get_param("ngminhat_taycat_tiktok.block_new_product_creation") or ""
+            ).strip().lower() in ("1", "true", "yes")
+            if not block_new and prod_name:
+                new_prod = self.env["product.product"].sudo().create(
+                    {
+                        "name": prod_name,
+                        "default_code": seller_sku or False,
+                        "list_price": _to_float(item.get("original_price")) or _to_float(item.get("sale_price")),
+                        "type": "consu",
+                    }
+                )
+                if mapped and not mapped.odoo_product_id:
+                    mapped.odoo_product_id = new_prod.id
+                return new_prod, False, ""
+            fallback = self.env["product.product"].sudo().search([("type", "=", "service")], limit=1)
         msg = f"SKU '{seller_sku or sku_id}' ({prod_name}) chưa liên kết sản phẩm Odoo."
         return fallback, True, msg
 
@@ -254,6 +272,26 @@ class TiktokQueueOrder(models.Model):
                 queue.write({"state_create": "error", "error": "No order lines could be mapped."})
                 continue
 
+            order_lines = [(0, 0, vals) for vals in grouped_lines.values()]
+            shipping_fee = _to_float(payment.get("shipping_fee"))
+            shipfree_id = int(self.env["ir.config_parameter"].sudo().get_param("tiktok_shipfree_id") or 0)
+            if shipping_fee > 0 and shipfree_id:
+                ship_product = self.env["product.product"].sudo().browse(shipfree_id)
+                if ship_product.exists():
+                    order_lines.append(
+                        (
+                            0,
+                            0,
+                            {
+                                "product_id": ship_product.id,
+                                "name": "Ship",
+                                "product_uom_qty": 1.0,
+                                "price_unit": shipping_fee,
+                                "tax_id": [(5, 0, 0)],
+                            },
+                        )
+                    )
+
             order_vals.update(
                 {
                     "partner_id": partner.id,
@@ -264,7 +302,7 @@ class TiktokQueueOrder(models.Model):
                     "tiktok_has_unlinked_product": has_unlinked,
                     "check_has_product_not_link": has_unlinked,
                     "error_has_product_not_link_msg": "\n".join(unlinked_msgs) if unlinked_msgs else False,
-                    "order_line": [(0, 0, vals) for vals in grouped_lines.values()],
+                    "order_line": order_lines,
                 }
             )
             sale_order = SaleOrder.create(order_vals)
@@ -582,6 +620,19 @@ class TiktokImportExportOperation(models.Model):
             odoo_var = existing_sku.odoo_product_id
             if not odoo_var and seller_sku:
                 odoo_var = OdooProd.search([("default_code", "=", seller_sku)], limit=1)
+            if not odoo_var:
+                block_new = str(
+                    self.env["ir.config_parameter"].sudo().get_param("ngminhat_taycat_tiktok.block_new_product_creation") or ""
+                ).strip().lower() in ("1", "true", "yes")
+                if not block_new and (pd.get("title") or seller_sku):
+                    odoo_var = OdooProd.create(
+                        {
+                            "name": pd.get("title") or seller_sku or sid,
+                            "default_code": seller_sku or False,
+                            "list_price": first_price,
+                            "type": "consu",
+                        }
+                    )
             sku_vals = {
                 "name": pd.get("title") or pid,
                 "tiktok_shop_id": shop.id,
@@ -607,8 +658,11 @@ class TiktokImportExportOperation(models.Model):
             page_token = ""
             page_size = max(1, min(self.product_page_size or 20, 100))
             payload = {}
+            company = shop.company_id or self.env.company
             if self.product_status:
                 payload["status"] = self.product_status
+            elif company.check_get_by_status_index and company.status_tiktok and company.status_tiktok != "ALL":
+                payload["status"] = company.status_tiktok
             if self.product_create_time_from:
                 payload["create_time_ge"] = int(self.product_create_time_from.replace(tzinfo=timezone.utc).timestamp())
             if self.product_create_time_to:
@@ -720,7 +774,8 @@ class TiktokImportExportOperation(models.Model):
                 if o.get("id"):
                     order_ids.append(str(o["id"]))
             page_token = odata.get("next_page_token") or ""
-            if not page_token or len(order_ids) >= 500:
+            max_orders = max(500, (shop.company_id or self.env.company).number_tikTok_orders_retrieve or 500)
+            if not page_token or len(order_ids) >= max_orders:
                 break
 
         return self._enqueue_and_process_orders(service, shop, order_ids) if order_ids else 0
@@ -813,12 +868,36 @@ class TiktokImportExportOperation(models.Model):
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    ngminhat_taycat_tiktok_auto_confirm = fields.Boolean(
-        string="Tự động xác nhận đơn TikTok",
-        config_parameter="ngminhat_taycat_tiktok.auto_confirm",
+    tiktok_shipfree_id = fields.Many2one(
+        "product.product",
+        string="Tiktok Shipfree",
+        config_parameter="tiktok_shipfree_id",
     )
-    ngminhat_taycat_tiktok_default_warehouse_id = fields.Many2one(
-        "stock.warehouse",
-        string="Kho mặc định TikTok",
-        config_parameter="ngminhat_taycat_tiktok.default_warehouse_id",
+    tiktok_cron_orders_day = fields.Integer(
+        related="company_id.tiktok_cron_orders_day",
+        readonly=False,
+    )
+    tiktok_cron_time_type = fields.Selection(
+        related="company_id.tiktok_cron_time_type",
+        readonly=False,
+    )
+    number_tikTok_orders_retrieve = fields.Integer(
+        related="company_id.number_tikTok_orders_retrieve",
+        readonly=False,
+    )
+    check_get_by_status_index = fields.Boolean(
+        related="company_id.check_get_by_status_index",
+        readonly=False,
+    )
+    status_tiktok = fields.Selection(
+        related="company_id.status_tiktok",
+        readonly=False,
+    )
+    block_new_product_creation_tiktok = fields.Boolean(
+        string="Block new product creation Tiktok",
+        config_parameter="ngminhat_taycat_tiktok.block_new_product_creation",
+    )
+    block_product_not_connect_to_tiktok_id = fields.Many2one(
+        related="company_id.block_product_not_connect_to_tiktok_id",
+        readonly=False,
     )

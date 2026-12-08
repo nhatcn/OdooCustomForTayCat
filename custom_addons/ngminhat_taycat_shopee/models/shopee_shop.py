@@ -415,24 +415,43 @@ class ShopeeShop(models.Model):
         }
 
     @api.model
+    def _is_inventory_sync_blocked(self):
+        """Return True when Shopee Settings blocks pushing/notifying inventory updates."""
+        val = self.env["ir.config_parameter"].sudo().get_param("biz_ecommerce_shopee.shopee_block_inventory_sync")
+        return str(val).strip().lower() in ("1", "true", "yes")
+
+    @api.model
     def cron_action_sync_all(self):
-        """Scheduled hook for refreshing shop info and syncing recent Shopee orders."""
+        """Scheduled hook for refreshing shop info, products, and Shopee orders since configured update time."""
         shops = self.search([("access_token", "!=", False)])
         now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+        time_from_str = self.env["ir.config_parameter"].sudo().get_param("biz_ecommerce_shopee.time_get_order_from")
+        dt_from = False
+        if time_from_str:
+            try:
+                dt_from = fields.Datetime.from_string(time_from_str)
+            except Exception:
+                dt_from = False
+        if not dt_from or dt_from >= now_dt:
+            dt_from = now_dt - timedelta(days=2)
+
         for shop in shops:
             try:
+                shop._sync_shop_info()
                 wiz = self.env["wizard.sync.ecommerce.shopee"].create(
                     {
-                        "name": f"Auto Sync Orders {shop.shop_name}",
+                        "name": f"Auto Sync All {shop.shop_name}",
                         "shop_id": shop.ecommerce_id.id if shop.ecommerce_id else False,
                         "shopee_shop_ids": [(6, 0, [shop.id])],
                         "check_order": True,
+                        "check_product": True,
                         "order_time_range_field": "update_time",
-                        "order_time_from": now_dt - timedelta(days=1),
+                        "order_time_from": dt_from,
                         "order_time_to": now_dt,
                     }
                 )
                 wiz._sync_orders_for_shop(shop)
+                wiz._sync_products_for_shop(shop)
             except Exception as exc:
                 _logger.warning("Shopee cron_action_sync_all skipped/failed for %s: %s", shop.shop_name, exc)
         _logger.info("Shopee cron_action_sync_all executed for %s shop(s).", len(shops))
