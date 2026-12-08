@@ -10,6 +10,7 @@ _logger = logging.getLogger(__name__)
 
 class ShopeeQueueOrder(models.Model):
     _name = "shopee.queue.order"
+    _inherit = ["mail.thread"]
     _description = "Shopee Queue Order"
     _order = "id desc"
 
@@ -17,7 +18,20 @@ class ShopeeQueueOrder(models.Model):
     order_id = fields.Char("Shopee Order SN", index=True)
     shopee_shop_id = fields.Many2one("shopee.shop", string="Shopee Shop", ondelete="set null")
     sale_id = fields.Many2one("sale.order", string="Sale Order", ondelete="set null")
-    state_create = fields.Char("State", index=True)
+    state_create = fields.Selection(
+        [
+            ("waiting", "Waiting"),
+            ("done", "Done"),
+            ("error", "Error"),
+            ("draft", "Draft"),
+            ("pending", "Pending"),
+            ("queue", "Queue"),
+        ],
+        string="State",
+        default="waiting",
+        tracking=True,
+        index=True,
+    )
     message = fields.Char("Message")
     error = fields.Char("Error")
     order_data = fields.Text("Order Payload")
@@ -29,7 +43,10 @@ class ShopeeQueueOrder(models.Model):
             data = json.loads(raw)
         except Exception:
             import ast
-            data = ast.literal_eval(raw)
+            try:
+                data = ast.literal_eval(raw)
+            except Exception:
+                return {}
         if isinstance(data, dict) and "order_list" in data and data["order_list"]:
             return data["order_list"][0]
         return data if isinstance(data, dict) else {}
@@ -173,9 +190,78 @@ class ShopeeQueueOrder(models.Model):
     @api.model
     def _cron_shopee_run_create_orders(self):
         """Scheduled hook for processing queued Shopee orders."""
-        pending = self.search([("state_create", "in", ("draft", "pending", "queue")), ("order_data", "!=", False)], limit=50)
+        pending = self.search([("state_create", "in", ("waiting", "draft", "pending", "queue")), ("order_data", "!=", False)], limit=50)
         count = pending._create_or_update_sale_order()
         _logger.info("Shopee _cron_shopee_run_create_orders processed %s/%s queue rows.", count, len(pending))
+        return True
+
+    def _fetch_missing_order_data(self):
+        """Fetch Shopee order detail JSON for queue rows whose order_data payload is empty."""
+        opt_fields = "buyer_user_id,buyer_username,item_list,recipient_address,package_list,payment_method,total_amount,shipping_carrier,note,message_to_seller,pay_time"
+        default_shop = self.env["shopee.shop"].sudo().search([], limit=1)
+        by_shop = {}
+        for q in self:
+            if q.order_data and q._parse_payload():
+                continue
+            if not q.order_id:
+                q.write({"state_create": "error", "error": "Missing Shopee Order SN"})
+                continue
+            shop = q.shopee_shop_id or default_shop
+            if not shop:
+                q.write({"state_create": "error", "error": "No active Shopee Shop configured"})
+                continue
+            by_shop.setdefault(shop, []).append(q)
+
+        for shop, queues in by_shop.items():
+            try:
+                app = shop._ensure_app()
+            except Exception as exc:
+                for q in queues:
+                    q.write({"state_create": "error", "error": str(exc)[:250]})
+                continue
+            for idx in range(0, len(queues), 50):
+                batch = queues[idx : idx + 50]
+                sns = [q.order_id.strip() for q in batch if q.order_id]
+                try:
+                    detail_res = app._call_shopee_api(
+                        "GET",
+                        "/api/v2/order/get_order_detail",
+                        shop=shop,
+                        params={
+                            "order_sn_list": ",".join(sns),
+                            "response_optional_fields": opt_fields,
+                        },
+                        activity="get_order_detail",
+                        model_name="shopee.queue.order",
+                    )
+                except Exception as exc:
+                    for q in batch:
+                        q.write({"state_create": "error", "error": str(exc)[:250]})
+                    continue
+                by_sn = {
+                    str(info.get("order_sn") or ""): info
+                    for info in ((detail_res.get("response") or {}).get("order_list") or [])
+                    if info.get("order_sn")
+                }
+                for q in batch:
+                    info = by_sn.get((q.order_id or "").strip())
+                    if info:
+                        q.write(
+                            {
+                                "order_data": json.dumps({"order_list": [info]}, ensure_ascii=False),
+                                "shopee_shop_id": shop.id,
+                                "error": False,
+                            }
+                        )
+                    else:
+                        q.write({"state_create": "error", "error": "Order detail not returned by Shopee API"})
+
+    def action_run(self):
+        """Manually run selected Shopee queue rows: fetch detail if missing, then create/update sale.order."""
+        self._fetch_missing_order_data()
+        ready = self.filtered(lambda q: q.order_data and q._parse_payload())
+        if ready:
+            ready._create_or_update_sale_order()
         return True
 
 
@@ -370,18 +456,29 @@ class WizardSyncEcommerceShopee(models.Model):
                 price_info = (item.get("price_info") or [{}])[0]
                 stock_info = (item.get("stock_info_v2") or {}).get("summary_info") or {}
                 variant = Product.search([("default_code", "=", sku)], limit=1) if sku else False
+                dim = item.get("dimension") or {}
+                pre_order = item.get("pre_order") or {}
+                img_data = item.get("image") or {}
                 vals = {
                     "name": item.get("item_name") or sku or item_id,
                     "default_code": sku,
                     "shopee_item_id": item_id,
                     "shopee_item_sku": sku,
                     "shopee_status": item.get("item_status") or "NORMAL",
+                    "shopee_condition": item.get("condition") or "",
                     "shopee_currency": price_info.get("currency") or "VND",
                     "shopee_current_price": float(price_info.get("current_price") or 0.0),
                     "shopee_original_price": float(price_info.get("original_price") or 0.0),
                     "shopee_normal_stock": int(stock_info.get("total_available_stock") or 0),
                     "shopee_reserved_stock": int(stock_info.get("total_reserved_stock") or 0),
                     "shopee_stock": int(stock_info.get("total_available_stock") or 0),
+                    "shopee_weight": float(item.get("weight") or 0.0),
+                    "shopee_package_length": int(dim.get("package_length") or 0),
+                    "shopee_package_width": int(dim.get("package_width") or 0),
+                    "shopee_package_height": int(dim.get("package_height") or 0),
+                    "shopee_is_pre_order": bool(pre_order.get("is_pre_order")),
+                    "shopee_days_to_ship": int(pre_order.get("days_to_ship") or 0),
+                    "shopee_images": json.dumps(img_data, ensure_ascii=False) if img_data else False,
                     "shopee_has_model": bool(item.get("has_model")),
                     "shopee_id": shop.id,
                     "shop_id": app.id,
@@ -393,8 +490,11 @@ class WizardSyncEcommerceShopee(models.Model):
                 existing = EcomProd.search([("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", False)], limit=1)
                 if existing:
                     existing.write(vals)
+                    rec = existing
                 else:
-                    EcomProd.create(vals)
+                    rec = EcomProd.create(vals)
+                if img_data:
+                    rec._sync_lines_from_payload(force_images=True)
                 synced += 1
         return synced
 
@@ -470,7 +570,7 @@ class WizardSyncEcommerceShopee(models.Model):
                 payload_str = json.dumps({"order_list": [info]}, ensure_ascii=False)
                 existing_q = Queue.search([("order_id", "=", sn), ("shopee_shop_id", "=", shop.id)], limit=1)
                 if existing_q:
-                    existing_q.write({"order_data": payload_str, "state_create": "queue"})
+                    existing_q.write({"order_data": payload_str, "state_create": "waiting"})
                     queued |= existing_q
                 else:
                     queued |= Queue.create(
@@ -478,7 +578,7 @@ class WizardSyncEcommerceShopee(models.Model):
                             "name": f"Order data shopee",
                             "order_id": sn,
                             "shopee_shop_id": shop.id,
-                            "state_create": "queue",
+                            "state_create": "waiting",
                             "order_data": payload_str,
                         }
                     )

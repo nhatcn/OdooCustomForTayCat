@@ -65,11 +65,14 @@
         <field name="model">shopee.queue.order</field>
         <field name="arch" type="xml">
             <list string="Queue Order" default_order="id desc">
+                <header>
+                    <button name="action_run" string="Run" type="object" class="btn-primary" groups="ngminhat_taycat_shopee.group_shopee_manager"/>
+                </header>
                 <field name="name"/>
                 <field name="order_id"/>
                 <field name="shopee_shop_id"/>
                 <field name="sale_id"/>
-                <field name="state_create" widget="badge"/>
+                <field name="state_create" widget="badge" decoration-success="state_create == 'done'" decoration-danger="state_create == 'error'" decoration-warning="state_create in ('waiting', 'queue', 'pending', 'draft')"/>
                 <field name="message"/>
                 <field name="create_date"/>
             </list>
@@ -81,27 +84,30 @@
         <field name="model">shopee.queue.order</field>
         <field name="arch" type="xml">
             <form string="Shopee Queue Order">
+                <header>
+                    <button name="action_run" string="Run" type="object" class="btn-primary" invisible="state_create == 'done'" groups="ngminhat_taycat_shopee.group_shopee_manager"/>
+                    <button name="action_run" string="Run" type="object" class="btn-secondary" invisible="state_create != 'done'" groups="ngminhat_taycat_shopee.group_shopee_manager"/>
+                    <field name="state_create" widget="statusbar" statusbar_visible="waiting,done,error"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
                             <field name="name"/>
-                            <field name="order_id"/>
                             <field name="shopee_shop_id"/>
                             <field name="sale_id"/>
+                            <field name="order_id"/>
                         </group>
                         <group>
-                            <field name="state_create"/>
-                            <field name="message"/>
                             <field name="error"/>
+                            <field name="message"/>
                             <field name="create_date"/>
                         </group>
                     </group>
-                    <notebook>
-                        <page string="Order Data" name="order_data">
-                            <field name="order_data"/>
-                        </page>
-                    </notebook>
+                    <group>
+                        <field name="order_data"/>
+                    </group>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

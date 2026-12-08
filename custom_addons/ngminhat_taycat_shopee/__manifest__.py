@@ -9,6 +9,7 @@
         "ngminhat_taycat_tiktok",
         "stock",
         "delivery",
+        "mail",
     ],
     "data": [
         "security/shopee_security.xml",

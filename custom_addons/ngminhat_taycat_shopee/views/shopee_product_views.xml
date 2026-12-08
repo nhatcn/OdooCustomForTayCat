@@ -25,53 +25,114 @@
         <field name="name">ngminhat.taycat.shopee.ecommerce.product.form</field>
         <field name="model">ecommerce.product</field>
         <field name="arch" type="xml">
-            <form string="Products Shopee">
+            <form string="Sản phẩm Shopee">
                 <sheet>
-                    <group>
-                        <group string="Shopee Product">
-                            <field name="name"/>
-                            <field name="variant_name"/>
-                            <field name="default_code"/>
-                            <field name="shopee_item_id"/>
-                            <field name="shopee_item_sku"/>
-                            <field name="shopee_variation_id"/>
-                            <field name="shopee_status"/>
-                            <field name="is_shopee"/>
-                        </group>
-                        <group string="Odoo Mapping &amp; Shop">
-                            <field name="odoo_tmpl_id"/>
-                            <field name="odoo_variant_id"/>
-                            <field name="odoo_location_id"/>
-                            <field name="shopee_id"/>
-                            <field name="shop_id"/>
-                            <field name="shopee_category_id"/>
-                            <field name="company_id"/>
-                        </group>
-                    </group>
-                    <group>
-                        <group string="Pricing &amp; Inventory">
-                            <field name="list_price"/>
-                            <field name="shopee_original_price"/>
-                            <field name="shopee_current_price"/>
-                            <field name="shopee_stock"/>
-                            <field name="shopee_normal_stock"/>
-                            <field name="shopee_reserved_stock"/>
-                            <field name="shopee_sales"/>
-                            <field name="shopee_days_to_ship"/>
-                        </group>
-                        <group string="Dimensions &amp; Timestamps">
-                            <field name="shopee_weight"/>
-                            <field name="shopee_package_length"/>
-                            <field name="shopee_package_width"/>
-                            <field name="shopee_package_height"/>
-                            <field name="shopee_create_time"/>
-                            <field name="shopee_update_time"/>
-                            <field name="last_date_update_stock"/>
-                        </group>
-                    </group>
+                    <div class="oe_title">
+                        <label for="name" string="Tên sản phẩm"/>
+                        <h1>
+                            <field name="name" placeholder="Tên sản phẩm Shopee"/>
+                        </h1>
+                    </div>
                     <notebook>
-                        <page string="Description" name="description">
-                            <field name="description_sale"/>
+                        <page string="Thông tin chung" name="general_info">
+                            <group>
+                                <group string="Liên kết sản phẩm Odoo">
+                                    <field name="odoo_tmpl_id" string="Sản phẩm Odoo"/>
+                                    <field name="default_code" string="Mã SKU nội bộ"/>
+                                    <field name="variant_name" string="Tên biến thể"/>
+                                    <field name="list_price" string="Giá bán Odoo"/>
+                                </group>
+                                <group string="Thông tin đồng bộ">
+                                    <field name="shop_id" string="App quản lý"/>
+                                    <field name="odoo_location_id" string="Vị trí kho Odoo"/>
+                                    <field name="company_id" string="Công ty"/>
+                                    <field name="is_shopee" string="Là sản phẩm Shopee"/>
+                                </group>
+                            </group>
+                            <group string="Mô tả">
+                                <field name="description_sale" nolabel="1" colspan="2"/>
+                            </group>
+                        </page>
+
+                        <page string="Shopee" name="shopee_info">
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <button name="action_update_on_shopee" string="Cập nhật trên Shopee" type="object" class="btn-primary"/>
+                                <button name="action_delete_on_shopee" string="Xóa trên Shopee" type="object" class="btn-primary" confirm="Bạn có chắc chắn muốn xóa sản phẩm này trên Shopee?"/>
+                            </div>
+                            <group>
+                                <group>
+                                    <field name="odoo_variant_id" string="Variant Product"/>
+                                    <field name="shopee_id" string="Cửa hàng Shopee"/>
+                                    <field name="shopee_variation_id" string="ID Biến thể"/>
+                                    <field name="shopee_item_id" string="ID Sản phẩm"/>
+                                    <field name="shopee_category_id" string="Danh mục sản phẩm Shopee"/>
+                                    <field name="shopee_item_sku" string="SKU Sản phẩm"/>
+                                    <field name="shopee_weight" string="Khối lượng"/>
+                                    <field name="shopee_days_to_ship" string="Ngày gửi"/>
+                                    <field name="logistic_ids" string="Kho vận" widget="many2many_tags"/>
+                                    <field name="shopee_status" string="Trạng thái"/>
+                                    <field name="shopee_currency" string="Tiền tệ"/>
+                                    <field name="shopee_has_model" string="Has Model"/>
+                                    <field name="shopee_original_price" string="Giá gốc"/>
+                                    <field name="shopee_cmt_count" string="Số lượng bình luận"/>
+                                    <field name="shopee_rating_star" string="Xếp hạng sao"/>
+                                    <field name="shopee_sales" string="Bán hàng"/>
+                                    <field name="shopee_views" string="Giao diện"/>
+                                    <field name="shopee_likes" string="Thích"/>
+                                    <field name="shopee_is_2tier_item" string="biến thể 2 tầng"/>
+                                </group>
+                                <group>
+                                    <field name="shopee_package_length" string="Chiều dài"/>
+                                    <field name="shopee_package_width" string="Chiều rộng"/>
+                                    <field name="shopee_package_height" string="Chiều cao"/>
+                                    <field name="shopee_condition" string="Điều kiện"/>
+                                    <field name="shopee_is_pre_order" string="hàng đặt trước"/>
+                                    <field name="last_date_update_stock" string="Cập nhật tồn kho lên shopee thành công gần nhất vào"/>
+                                    <field name="shopee_location" string="Shopee location"/>
+                                    <field name="location_line_ids" string="Kho hàng">
+                                        <list editable="bottom">
+                                            <field name="shopee_location" string="Shopee location"/>
+                                            <field name="shopee_location_name" string="Shopee location name"/>
+                                            <field name="odoo_location_id" string="Odoo location"/>
+                                            <field name="qty" string="Kho hàng"/>
+                                        </list>
+                                    </field>
+                                    <field name="shopee_stock" string="Tổng tồn Shopee"/>
+                                    <label for="shopee_current_price" string="Bảng giá"/>
+                                    <div class="d-flex flex-column align-items-start gap-1">
+                                        <field name="shopee_current_price" class="oe_inline"/>
+                                        <button name="action_update_price_stock_shopee" string="Cập nhật" type="object" class="btn-primary btn-sm"/>
+                                    </div>
+                                    <field name="shopee_create_time" string="Ngày tạo"/>
+                                    <field name="shopee_update_time" string="Ngày cập nhật"/>
+                                    <field name="shopee_modified_time" string="Ngày sửa đổi"/>
+                                    <field name="shopee_discount_id" string="Chiết khấu"/>
+                                    <field name="shopee_tenures" string="Tenures"/>
+                                    <field name="shopee_reserved_stock" string="reserved_stock"/>
+                                    <field name="shopee_inflated_price" string="Giá sau thuế"/>
+                                    <field name="shopee_inflated_original_price" string="Giá gốc sau thuế của biến thể"/>
+                                    <field name="shopee_sip_item_price" string="Giá sản phẩm SIP"/>
+                                    <field name="shopee_price_source" string="Nguồn giá"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="shopee_images" string="Images"/>
+                                <field name="image_line_ids" string="Image Product">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="url_image" string="Url Image"/>
+                                        <field name="image_html" string="Image" readonly="1"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <separator string="WHOLESALES"/>
+                            <field name="wholesale_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="min_qty" string="Tối thiểu"/>
+                                    <field name="max_qty" string="Tối đa"/>
+                                    <field name="unit_price" string="Đơn giá"/>
+                                </list>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>
