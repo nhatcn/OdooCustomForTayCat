@@ -1,0 +1,30 @@
+.o_ai_workspace {
+    .o_ai_sidebar {
+        width: 280px;
+        max-width: 82vw;
+    }
+
+    .o_ai_conv_row {
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+
+        .o_ai_conv_actions {
+            opacity: 0;
+            transition: opacity 0.12s ease;
+        }
+
+        &:hover {
+            background-color: #e9ecef;
+
+            .o_ai_conv_actions {
+                opacity: 1;
+            }
+        }
+
+        &.is-active {
+            background-color: #e6f4f1;
+            color: #0f766e;
+            font-weight: 600;
+        }
+    }
+}

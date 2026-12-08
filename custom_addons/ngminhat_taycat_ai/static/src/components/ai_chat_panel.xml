@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_ai.ChatPanel">
+        <div class="o_ai_chat_panel d-flex flex-column h-100 overflow-hidden bg-white">
+            <!-- API Key Warning Banner if unconfigured -->
+            <div t-if="!props.status.configured" class="alert alert-warning rounded-0 mb-0 py-2 px-3 d-flex align-items-center justify-content-between gap-2 small flex-shrink-0">
+                <span>
+                    <i class="fa fa-exclamation-triangle me-1"/>
+                    Chưa cấu hình API Key bên ngoài.
+                </span>
+                <button
+                    t-if="props.status.is_system"
+                    type="button"
+                    class="btn btn-sm btn-warning py-0 px-2 fw-semibold"
+                    t-on-click="() => props.onOpenSettings?.()"
+                >
+                    Cài đặt API
+                </button>
+            </div>
+
+            <!-- Messages Feed -->
+            <div t-ref="feed" class="o_ai_feed flex-grow-1 overflow-auto p-3">
+                <t t-if="!messages.length">
+                    <div class="o_ai_hero mx-auto text-center py-4 px-2">
+                        <div class="o_ai_hero_badge d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm">
+                            <i class="fa fa-magic fs-4 text-white"/>
+                        </div>
+                        <h5 class="fw-bold mb-1">Trợ lý AI Tây Cát</h5>
+                        <p class="text-muted small mb-3">
+                            Hỏi đáp mọi số liệu đơn hàng, TikTok, Shopee, kho, sản xuất, kế toán &amp; Kiến thức nội bộ
+                            (chỉ đọc theo đúng quyền của <strong><t t-esc="props.status.user_name"/></strong>).
+                        </p>
+
+                        <div t-attf-class="row g-2 text-start #{props.compact ? '' : 'mt-2'}">
+                            <t t-foreach="quickPrompts" t-as="qp" t-key="qp.label">
+                                <div t-attf-class="#{props.compact ? 'col-12' : 'col-12 col-md-6'}">
+                                    <button
+                                        type="button"
+                                        class="btn btn-light border w-100 text-start p-2 o_ai_prompt_card d-flex align-items-start gap-2"
+                                        t-on-click="() => this.submitQuickPrompt(qp.prompt)"
+                                    >
+                                        <i t-attf-class="fa #{qp.icon} text-primary mt-1"/>
+                                        <div>
+                                            <div class="fw-semibold small" t-esc="qp.label"/>
+                                            <div class="text-muted" style="font-size: 11px;" t-esc="qp.prompt"/>
+                                        </div>
+                                    </button>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <div class="o_ai_messages_wrap mx-auto d-flex flex-column gap-3">
+                        <t t-foreach="messages" t-as="msg" t-key="msg.id">
+                            <div
+                                class="o_ai_msg d-flex flex-column"
+                                t-att-class="msg.role === 'user' ? 'align-items-end' : 'align-items-start'"
+                            >
+                                <div
+                                    class="o_ai_bubble rounded-3 px-3 py-2 shadow-xs"
+                                    t-att-class="msg.role === 'user' ? 'o_ai_bubble_user' : 'o_ai_bubble_assistant border bg-white'"
+                                >
+                                    <t t-if="msg.role === 'user'">
+                                        <div style="white-space: pre-wrap;" t-esc="msg.content"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="o_ai_markdown_body" t-out="renderMarkdown(msg.content)"/>
+
+                                        <!-- Clickable Odoo Record References -->
+                                        <div t-if="msg.record_refs?.length" class="mt-2 pt-2 border-top d-flex flex-wrap gap-1 align-items-center">
+                                            <span class="small text-muted me-1"><i class="fa fa-link"/> Bản ghi:</span>
+                                            <t t-foreach="msg.record_refs" t-as="ref" t-key="ref.model + '_' + ref.res_id">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill o_ai_ref_pill"
+                                                    t-on-click="() => props.onOpenRecord(ref.model, ref.res_id)"
+                                                    t-att-title="ref.model + ' #' + ref.res_id"
+                                                >
+                                                    <t t-esc="ref.name"/>
+                                                </button>
+                                            </t>
+                                        </div>
+
+                                        <!-- Footer actions & Tool Trace -->
+                                        <div class="mt-2 d-flex flex-wrap align-items-center gap-2 text-muted small">
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-link text-muted p-0 text-decoration-none"
+                                                t-on-click="() => this.copyMessage(msg.content)"
+                                                title="Sao chép"
+                                            >
+                                                <i class="fa fa-copy me-1"/>Chép
+                                            </button>
+                                            <button
+                                                t-if="msg.tool_trace?.length"
+                                                type="button"
+                                                class="btn btn-sm btn-link text-primary p-0 text-decoration-none"
+                                                t-on-click="() => this.toggleTrace(msg.id)"
+                                            >
+                                                <i class="fa fa-database me-1"/>
+                                                Đã tra cứu <t t-esc="msg.tool_trace.length"/> bước
+                                            </button>
+                                            <span t-if="msg.model_name" class="ms-auto opacity-75" style="font-size: 11px;">
+                                                <t t-esc="msg.model_name"/> · <t t-esc="Math.round((msg.latency_ms || 0) / 100) / 10"/>s
+                                            </span>
+                                        </div>
+
+                                        <div t-if="state.expandedTraces.has(msg.id) and msg.tool_trace?.length" class="mt-2 p-2 rounded bg-100 border small">
+                                            <t t-foreach="msg.tool_trace" t-as="tr" t-key="tr_index">
+                                                <div class="text-truncate">
+                                                    <i class="fa fa-check-circle text-success me-1"/>
+                                                    <strong t-esc="tr.tool"/>: <span t-esc="tr.summary"/>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+
+                        <div t-if="props.sending" class="o_ai_msg d-flex align-items-start">
+                            <div class="o_ai_bubble o_ai_bubble_assistant border bg-white rounded-3 px-3 py-2 text-muted small">
+                                <i class="fa fa-spinner fa-spin text-primary me-2"/>
+                                Đang tra cứu dữ liệu Odoo &amp; tổng hợp câu trả lời...
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+
+            <!-- Composer Bar -->
+            <div class="o_ai_composer border-top p-2 bg-100 flex-shrink-0">
+                <div t-if="props.activeContext?.model" class="mb-2 d-flex align-items-center justify-content-between px-1">
+                    <button
+                        type="button"
+                        class="btn btn-sm py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1"
+                        t-att-class="props.activeContext.enabled ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-on-click="() => props.onToggleContext?.()"
+                        title="Bật/tắt đính kèm màn hình đang mở cho AI"
+                    >
+                        <i class="fa fa-paperclip"/>
+                        <span class="text-truncate" style="max-width: 280px;" t-esc="props.activeContext.label"/>
+                        <i t-att-class="props.activeContext.enabled ? 'fa fa-check ms-1' : 'fa fa-ban ms-1'"/>
+                    </button>
+                </div>
+
+                <div class="input-group bg-white rounded border shadow-xs p-1 align-items-end">
+                    <textarea
+                        t-ref="composerInput"
+                        rows="2"
+                        class="form-control border-0 shadow-none bg-transparent o_ai_textarea"
+                        placeholder="Hỏi bất cứ điều gì về Odoo, đơn hàng, tồn kho, Kiến thức... (Enter gửi, Shift+Enter xuống dòng)"
+                        t-model="state.draft"
+                        t-on-keydown="onKeydown"
+                        t-att-disabled="props.sending"
+                    />
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm rounded px-3 py-2 m-1"
+                        t-att-disabled="props.sending or !state.draft.trim()"
+                        t-on-click="submitDraft"
+                        title="Gửi câu hỏi"
+                    >
+                        <i t-att-class="props.sending ? 'fa fa-spinner fa-spin' : 'fa fa-paper-plane'"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

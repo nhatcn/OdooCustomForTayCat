@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_ai.Systray">
+        <div class="o_ai_systray d-flex align-items-center">
+            <button
+                type="button"
+                class="btn btn-link px-2 d-flex align-items-center gap-1 o_ai_systray_btn"
+                t-att-class="{ 'is-open': state.open }"
+                title="Trợ lý AI Tây Cát (Alt+A)"
+                t-on-click="toggleDrawer"
+            >
+                <i class="fa fa-magic"/>
+                <span class="d-none d-lg-inline small fw-semibold">Trợ lý AI</span>
+            </button>
+
+            <div
+                t-if="state.open"
+                class="o_ai_floating_drawer card shadow-lg border overflow-hidden d-flex flex-column"
+                t-att-class="{ 'is-wide': state.wide }"
+            >
+                <div class="o_ai_drawer_header d-flex align-items-center justify-content-between px-3 py-2 text-white flex-shrink-0">
+                    <div class="d-flex align-items-center gap-2 min-width-0">
+                        <i class="fa fa-magic"/>
+                        <div class="text-truncate">
+                            <div class="fw-bold small lh-sm text-truncate" t-esc="state.conversation?.name or 'Trợ lý AI Tây Cát'"/>
+                            <div class="opacity-75" style="font-size: 11px;">
+                                <t t-esc="state.status.provider"/> · <t t-esc="state.status.model"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <button type="button" class="btn btn-sm btn-link text-white p-1" title="Cuộc trò chuyện mới" t-on-click="startNewChat">
+                            <i class="fa fa-plus"/>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-link text-white p-1 d-none d-md-inline-flex" t-att-title="state.wide ? 'Thu nhỏ' : 'Mở rộng'" t-on-click="() => state.wide = !state.wide">
+                            <i t-att-class="state.wide ? 'fa fa-compress' : 'fa fa-expand'"/>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-link text-white p-1" title="Mở toàn màn hình" t-on-click="openFullWorkspace">
+                            <i class="fa fa-external-link"/>
+                        </button>
+                        <button t-if="state.status.is_system" type="button" class="btn btn-sm btn-link text-white p-1" title="Cấu hình API" t-on-click="openSettings">
+                            <i class="fa fa-cog"/>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-link text-white p-1" title="Đóng" t-on-click="() => state.open = false">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-grow-1 overflow-hidden">
+                    <AiChatPanel
+                        conversation="state.conversation"
+                        status="state.status"
+                        sending="state.sending"
+                        compact="true"
+                        activeContext="state.activeContext"
+                        onSend.bind="onSend"
+                        onToggleContext.bind="toggleContext"
+                        onOpenSettings.bind="openSettings"
+                        onOpenRecord.bind="openRecord"
+                    />
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

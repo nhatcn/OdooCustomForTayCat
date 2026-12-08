@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_ai.Workspace">
+        <div class="o_ai_workspace d-flex h-100 w-100 overflow-hidden bg-white">
+            <!-- Left Conversations Sidebar -->
+            <aside t-if="state.sidebarOpen" class="o_ai_sidebar border-end bg-100 d-flex flex-column flex-shrink-0">
+                <div class="p-2 border-bottom d-flex flex-column gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+                        t-on-click="createNewConversation"
+                    >
+                        <i class="fa fa-plus"/>
+                        <span>Cuộc trò chuyện mới</span>
+                    </button>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        placeholder="Tìm lịch sử trò chuyện..."
+                        t-model="state.searchQuery"
+                    />
+                </div>
+
+                <div class="flex-grow-1 overflow-auto p-2">
+                    <t t-if="!filteredConversations.length">
+                        <div class="text-muted small text-center py-4">Chưa có cuộc trò chuyện nào.</div>
+                    </t>
+                    <t t-else="">
+                        <t t-foreach="filteredConversations" t-as="conv" t-key="conv.id">
+                            <div
+                                class="o_ai_conv_row rounded px-2 py-2 mb-1 d-flex align-items-center justify-content-between gap-1 cursor-pointer"
+                                t-att-class="{ 'is-active': state.activeConversation?.id === conv.id }"
+                                t-on-click="() => this.selectConversation(conv.id)"
+                            >
+                                <t t-if="state.renamingId === conv.id">
+                                    <input
+                                        type="text"
+                                        class="form-control form-control-sm"
+                                        t-model="state.renameText"
+                                        t-on-blur="() => this.commitRename(conv)"
+                                        t-on-keydown="(ev) => ev.key === 'Enter' and this.commitRename(conv)"
+                                        t-on-click.stop=""
+                                    />
+                                </t>
+                                <t t-else="">
+                                    <div class="d-flex align-items-center gap-2 min-width-0 flex-grow-1">
+                                        <i t-att-class="conv.is_pinned ? 'fa fa-thumb-tack text-warning flex-shrink-0' : 'fa fa-comment-o text-muted flex-shrink-0'"/>
+                                        <span class="text-truncate small" t-esc="conv.name"/>
+                                    </div>
+                                    <div class="o_ai_conv_actions d-flex align-items-center gap-1 flex-shrink-0">
+                                        <button type="button" class="btn btn-sm p-0 px-1 text-muted" title="Ghim" t-on-click="(ev) => this.togglePin(conv, ev)">
+                                            <i class="fa fa-thumb-tack"/>
+                                        </button>
+                                        <button type="button" class="btn btn-sm p-0 px-1 text-muted" title="Đổi tên" t-on-click="(ev) => this.startRename(conv, ev)">
+                                            <i class="fa fa-pencil"/>
+                                        </button>
+                                        <button type="button" class="btn btn-sm p-0 px-1 text-danger" title="Xóa" t-on-click="(ev) => this.deleteConversation(conv, ev)">
+                                            <i class="fa fa-trash-o"/>
+                                        </button>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+
+                <div class="border-top p-2 bg-100 small d-flex align-items-center justify-content-between">
+                    <div class="min-width-0 text-truncate">
+                        <div class="fw-semibold text-truncate" t-esc="state.status.model or state.status.provider"/>
+                        <div class="text-muted text-truncate" style="font-size: 11px;">
+                            <t t-if="state.status.configured"><span class="text-success">●</span> Sẵn sàng (<t t-esc="state.status.provider"/>)</t>
+                            <t t-else=""><span class="text-warning">●</span> Chưa nhập API Key</t>
+                        </div>
+                    </div>
+                    <button
+                        t-if="state.status.is_system"
+                        type="button"
+                        class="btn btn-sm btn-light border"
+                        title="Cài đặt API"
+                        t-on-click="openSettings"
+                    >
+                        <i class="fa fa-cog"/>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Chat Area -->
+            <main class="flex-grow-1 d-flex flex-column overflow-hidden">
+                <header class="border-bottom px-3 py-2 d-flex align-items-center justify-content-between bg-white flex-shrink-0">
+                    <div class="d-flex align-items-center gap-2 min-width-0">
+                        <button type="button" class="btn btn-sm btn-light border-0" t-on-click="() => state.sidebarOpen = !state.sidebarOpen">
+                            <i class="fa fa-bars"/>
+                        </button>
+                        <span class="fw-bold text-truncate" t-esc="state.activeConversation?.name or 'Trợ lý AI Tây Cát'"/>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button
+                            t-if="state.activeConversation?.messages?.length"
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            t-on-click="exportConversationMarkdown"
+                        >
+                            <i class="fa fa-download me-1"/>Xuất .md
+                        </button>
+                    </div>
+                </header>
+
+                <div class="flex-grow-1 overflow-hidden">
+                    <AiChatPanel
+                        conversation="state.activeConversation"
+                        status="state.status"
+                        sending="state.sending"
+                        compact="false"
+                        onSend.bind="onSend"
+                        onOpenSettings.bind="openSettings"
+                        onOpenRecord.bind="openRecord"
+                    />
+                </div>
+            </main>
+        </div>
+    </t>
+</templates>

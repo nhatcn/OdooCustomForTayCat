@@ -13,6 +13,7 @@ Tài liệu này tổng hợp toàn bộ quy tắc kỹ thuật, quy ước đ�
   - `ngminhat_taycat_tiktok`: Module quản lý đơn hàng, sản phẩm, vận hành, log API/Webhook/Queue và cấu hình TikTok Shop (giữ nguyên toàn bộ dữ liệu lịch sử từ DB cũ).
   - `ngminhat_taycat_shopee`: Module quản lý đơn hàng, sản phẩm Shopee, vận hành đồng bộ, log Queue/Webhook/Mismatch và cấu hình Shopee tách riêng khỏi Bán hàng (giữ nguyên toàn bộ dữ liệu lịch sử từ DB cũ).
   - `ngminhat_knowledge`: Module **Kiến thức** thay thế `knowledge` (EE) trên Community — tái sử dụng 100% dữ liệu bài viết, mẫu, phân quyền, yêu thích, ảnh bìa cũ từ DB và bổ sung Spotlight `Ctrl+K`, `/clipboard`, Thư viện mẫu, Mục lục tự động, Export Markdown/HTML.
+  - `ngminhat_taycat_ai`: Module **Trợ lý AI** đa nhà cung cấp (Google Gemini, OpenAI, Claude, Custom API) với nút chat nổi Systray mọi màn hình + App toàn màn hình riêng, tra cứu dữ liệu Odoo & Kiến thức **chỉ đọc (read-only)** theo đúng phân quyền của từng user.
 - **Script migration tự động**: [`scripts/migrate_ee_to_ce.py`](file:///home/ngminhat/odoo/scripts/migrate_ee_to_ce.py) (và [`scripts/restore_knowledge_from_dump.py`](file:///home/ngminhat/odoo/scripts/restore_knowledge_from_dump.py) để trích/nạp riêng dữ liệu Knowledge khi cần).
 - **Filestore chuẩn của Odoo**: `~/.local/share/Odoo/filestore/<ten_db>`
 
@@ -143,4 +144,4 @@ Script sẽ tự động:
 1. Tạo mới (hoặc ghi đè khi có `--force`) database PostgreSQL và khôi phục `.dump`.
 2. Copy thư mục filestore vào `~/.local/share/Odoo/filestore/<ten_db_moi>`.
 3. Clean toàn bộ metadata EE/module thừa nhưng giữ nguyên dữ liệu nghiệp vụ, Studio tùy biến hợp lệ, và toàn bộ dữ liệu TikTok/Shopee/Knowledge.
-4. Cài đặt `ngminhat_taycat_studio`, `ngminhat_taycat_tiktok`, `ngminhat_taycat_shopee`, `ngminhat_knowledge`, tái tạo các SQL view còn thiếu, cập nhật danh sách module, và build sẵn asset bundles.
+4. Cài đặt `ngminhat_taycat_studio`, `ngminhat_taycat_tiktok`, `ngminhat_taycat_shopee`, `ngminhat_knowledge`, `ngminhat_taycat_ai`, tái tạo các SQL view còn thiếu, cập nhật danh sách module, và build sẵn asset bundles.

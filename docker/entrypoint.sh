@@ -47,7 +47,7 @@ if [ -f "${ADDONS_HASH_FILE}" ]; then
     PREVIOUS_HASH="$(cat "${ADDONS_HASH_FILE}")"
 fi
 
-MODULES="${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge}"
+MODULES="${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai}"
 
 if [ -f "/seed/knowledge_restore.sql.gz" ]; then
     HAS_KNOWLEDGE=$(psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -tAc "SELECT to_regclass('public.knowledge_article') IS NOT NULL;" 2>/dev/null || echo "t")

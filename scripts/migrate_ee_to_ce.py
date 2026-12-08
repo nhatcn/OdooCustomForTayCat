@@ -704,7 +704,7 @@ def main():
     parser.add_argument("--force", action="store_true", help="Drop existing target DB and filestore before restoring")
     parser.add_argument(
         "--modules",
-        default="ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge",
+        default="ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai",
         help="Comma-separated custom modules to install",
     )
     args = parser.parse_args()

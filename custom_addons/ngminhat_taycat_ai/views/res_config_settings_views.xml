@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ai" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.ai.res.config.settings.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Trợ lý AI" string="Trợ lý AI" name="ngminhat_taycat_ai" groups="base.group_system">
+                    <block title="Cấu hình API Trí tuệ nhân tạo (Bên ngoài)" name="ai_provider_settings">
+                        <setting id="ai_provider_setting"
+                                 title="Nhà cung cấp AI"
+                                 help="Chọn Google Gemini, OpenAI (ChatGPT), Anthropic (Claude) hoặc API chuẩn OpenAI (OpenRouter, DeepSeek, Groq, Ollama).">
+                            <field name="ai_provider"/>
+                        </setting>
+
+                        <setting id="ai_model_setting"
+                                 title="Tên Model"
+                                 help="VD: gemini-2.5-flash, gemini-2.5-pro, gpt-4o-mini, gpt-4o, claude-sonnet-4-5, deepseek/deepseek-chat">
+                            <field name="ai_model" placeholder="gemini-2.5-flash"/>
+                        </setting>
+
+                        <setting id="ai_api_key_setting"
+                                 title="API Key"
+                                 help="Khóa API lấy từ Google AI Studio / OpenAI / Anthropic / OpenRouter. Lưu bảo mật trong cấu hình hệ thống.">
+                            <field name="ai_api_key" password="True" placeholder="AIza... hoặc sk-..."/>
+                            <div class="mt-2">
+                                <button
+                                    name="action_test_ai_connection"
+                                    type="object"
+                                    string="Kiểm tra kết nối API"
+                                    class="btn-primary"
+                                    icon="fa-plug"
+                                />
+                            </div>
+                        </setting>
+
+                        <setting id="ai_base_url_setting"
+                                 title="Base URL tùy chỉnh"
+                                 help="Để trống để dùng endpoint mặc định của Gemini/OpenAI/Claude. Chỉ nhập khi dùng OpenRouter, DeepSeek, Groq hoặc Ollama (VD: http://host.docker.internal:11434/v1).">
+                            <field name="ai_base_url" placeholder="Để trống nếu dùng mặc định"/>
+                        </setting>
+                    </block>
+
+                    <block title="Hành vi &amp; Phạm vi trả lời" name="ai_behavior_settings">
+                        <setting id="ai_temperature_setting"
+                                 title="Độ sáng tạo (Temperature)"
+                                 help="0.0 - 0.3 khuyến nghị cho hỏi đáp số liệu chính xác.">
+                            <field name="ai_temperature"/>
+                        </setting>
+
+                        <setting id="ai_max_steps_setting"
+                                 title="Số bước tra cứu tối đa"
+                                 help="Số lượt gọi tool đọc dữ liệu Odoo tối đa cho mỗi câu hỏi (mặc định 8).">
+                            <field name="ai_max_tool_steps"/>
+                        </setting>
+
+                        <setting id="ai_system_prompt_extra_setting"
+                                 title="Ghi chú riêng cho công ty"
+                                 help="Thêm quy tắc xưng hô, tên viết tắt sản phẩm hoặc hướng dẫn nội bộ để AI hiểu rõ hơn về Tây Cát.">
+                            <field name="ai_system_prompt_extra" placeholder="VD: Sản phẩm chủ lực là bánh gạo, kẹo xoài..."/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_ai_config_settings" model="ir.actions.act_window">
+        <field name="name">Cài đặt Trợ lý AI</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ngminhat_taycat_ai'}</field>
+    </record>
+</odoo>
