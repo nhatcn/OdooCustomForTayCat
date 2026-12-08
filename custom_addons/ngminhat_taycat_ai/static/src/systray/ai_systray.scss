@@ -20,20 +20,31 @@
     padding: 0 16px;
     border-radius: 999px;
     z-index: 1055;
-    background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
-    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.38) !important;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, width 0.16s ease;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.92) 0%, rgba(17, 94, 89, 0.96) 100%);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.46),
+        0 10px 26px rgba(15, 118, 110, 0.40) !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, width 0.18s ease;
 
     &:hover {
-        transform: translateY(-2px) scale(1.03);
-        box-shadow: 0 12px 28px rgba(15, 118, 110, 0.48) !important;
+        transform: translateY(-2px) scale(1.04);
+        box-shadow:
+            inset 0 1.5px 0 rgba(255, 255, 255, 0.58),
+            0 14px 32px rgba(15, 118, 110, 0.52) !important;
         color: #ffffff;
+    }
+
+    &:active {
+        transform: scale(0.95);
     }
 
     &.is-open {
         width: 48px;
         padding: 0;
-        background: #0f172a;
+        background: rgba(15, 23, 42, 0.88);
     }
 
     &.is-sending {
@@ -59,12 +70,17 @@
     max-height: calc(100vh - 138px);
     max-width: calc(100vw - 32px);
     z-index: 1054;
-    border-radius: 16px;
-    background: #ffffff;
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22) !important;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+        0 20px 48px rgba(15, 23, 42, 0.24) !important;
     transform-origin: bottom right;
-    animation: oAiPopupIn 0.16s ease-out;
-    transition: width 0.18s ease;
+    animation: oAiPopupIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 
     &.is-wide {
         width: 660px;
@@ -72,14 +88,15 @@
     }
 
     .o_ai_drawer_header {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+        background: linear-gradient(135deg, rgba(15, 118, 110, 0.96) 0%, rgba(17, 94, 89, 0.98) 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
 }
 
 @keyframes oAiPopupIn {
     from {
         opacity: 0;
-        transform: translateY(10px) scale(0.97);
+        transform: translateY(12px) scale(0.95);
     }
     to {
         opacity: 1;

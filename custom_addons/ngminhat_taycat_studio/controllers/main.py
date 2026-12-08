@@ -7,6 +7,7 @@ import unicodedata
 from lxml import etree
 
 from odoo import fields, http, _
+from odoo.addons.auth_signup.controllers.main import AuthSignupHome
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
 
@@ -842,6 +843,27 @@ class NgminhatTaycatStudioController(http.Controller):
         request.env.registry.clear_cache()
         return self.get_home_data()
 
+    @http.route("/ngminhat_taycat_studio/reorder_app_menus", type="json", auth="user")
+    def reorder_app_menus(self, menu_ids=None):
+        self._check_system()
+        if not menu_ids:
+            return {"error": _("No menu order provided.")}
+        Menu = request.env["ir.ui.menu"].with_context(active_test=False).sudo()
+        ordered_ids = [int(mid) for mid in menu_ids]
+        menus_by_id = {
+            m.id: m
+            for m in Menu.search([("id", "in", ordered_ids), ("parent_id", "=", False)])
+        }
+        seq = 10
+        for mid in ordered_ids:
+            menu = menus_by_id.get(mid)
+            if menu:
+                if menu.sequence != seq:
+                    menu.write({"sequence": seq})
+                seq += 10
+        request.env.registry.clear_cache()
+        return self.get_home_data()
+
     @http.route("/ngminhat_taycat_studio/create_app", type="json", auth="user")
     def create_app(self, app_name, model_name="", icon_class="fa fa-cubes", icon_color="#FFFFFF", bg_color="#714B67", enable_multi_edit=True):
         self._check_system()
@@ -974,3 +996,48 @@ class NgminhatTaycatStudioController(http.Controller):
                 ("Cache-Control", "no-cache, must-revalidate"),
             ],
         )
+
+
+class NgminhatTaycatStudioAuthController(AuthSignupHome):
+    def _apply_system_auth_lang(self):
+        explicit_lang = request.httprequest.args.get("lang")
+        if explicit_lang and request.env["res.lang"].sudo()._get_data(code=explicit_lang).code:
+            target_lang = explicit_lang
+        else:
+            target_lang = request.env["ir.http"]._get_taycat_system_lang()
+        if target_lang:
+            request.update_context(lang=target_lang)
+            lang_data = request.env["res.lang"].sudo()._get_data(code=target_lang)
+            if lang_data and lang_data.code:
+                request.lang = lang_data
+        return target_lang
+
+    def _finalize_auth_response(self, response, target_lang, canonical_path):
+        if target_lang and not request.session.uid and not request.httprequest.args.get("lang"):
+            if request.httprequest.method == "GET" and request.httprequest.path != canonical_path:
+                qs = request.httprequest.query_string.decode("utf-8", "ignore")
+                target_url = f"{canonical_path}?{qs}" if qs else canonical_path
+                redir = request.redirect(target_url)
+                redir.set_cookie("frontend_lang", target_lang)
+                return redir
+            if hasattr(response, "set_cookie") and request.cookies.get("frontend_lang") != target_lang:
+                response.set_cookie("frontend_lang", target_lang)
+        return response
+
+    @http.route()
+    def web_login(self, *args, **kw):
+        target_lang = self._apply_system_auth_lang()
+        response = super().web_login(*args, **kw)
+        return self._finalize_auth_response(response, target_lang, "/web/login")
+
+    @http.route()
+    def web_auth_signup(self, *args, **kw):
+        target_lang = self._apply_system_auth_lang()
+        response = super().web_auth_signup(*args, **kw)
+        return self._finalize_auth_response(response, target_lang, "/web/signup")
+
+    @http.route()
+    def web_auth_reset_password(self, *args, **kw):
+        target_lang = self._apply_system_auth_lang()
+        response = super().web_auth_reset_password(*args, **kw)
+        return self._finalize_auth_response(response, target_lang, "/web/reset_password")

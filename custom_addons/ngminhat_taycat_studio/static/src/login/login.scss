@@ -2,7 +2,7 @@ body.o_ce_login_body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
-    background: #0b2618;
+    background: #071e12;
 
     main {
         min-height: 100vh;
@@ -16,51 +16,192 @@ body.o_ce_login_body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px 16px;
+    padding: 28px 16px;
+    overflow-x: hidden;
+}
+
+.o_ce_login_backdrop {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.o_ce_login_bg {
+    position: absolute;
+    inset: -4%;
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
+    transform: scale(1.03);
+    animation: oCeBgDrift 26s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.o_ce_liquid_orb {
+    position: absolute;
+    border-radius: 999px;
+    pointer-events: none;
+    filter: blur(56px);
+    opacity: 0.42;
+    will-change: transform;
+
+    &.o_ce_orb_1 {
+        width: 420px;
+        height: 420px;
+        top: -90px;
+        left: -70px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.58) 0%, rgba(12, 124, 63, 0.14) 65%, transparent 100%);
+        animation: oCeOrbFloatA 16s ease-in-out infinite alternate;
+    }
+
+    &.o_ce_orb_2 {
+        width: 380px;
+        height: 380px;
+        right: -80px;
+        bottom: -90px;
+        background: radial-gradient(circle, rgba(167, 243, 208, 0.36) 0%, rgba(15, 118, 110, 0.16) 62%, transparent 100%);
+        animation: oCeOrbFloatB 20s ease-in-out infinite alternate;
+    }
 }
 
 .o_ce_login_overlay {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(8, 24, 15, 0.14) 0%, rgba(8, 24, 15, 0.30) 100%);
-    pointer-events: none;
+    background:
+        radial-gradient(circle at 50% 35%, rgba(12, 124, 63, 0.08) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(6, 20, 12, 0.16) 0%, rgba(6, 20, 12, 0.38) 100%);
 }
 
 .o_ce_login_card {
+    --gx: 50%;
+    --gy: 18%;
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 400px;
-    padding: 34px 30px 28px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.10);
-    backdrop-filter: blur(28px) saturate(140%);
-    -webkit-backdrop-filter: blur(28px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
+    max-width: 410px;
+    padding: 36px 32px 30px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.09) 48%,
+        rgba(255, 255, 255, 0.15) 100%
+    );
+    backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+    -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.06);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    box-shadow:
+        inset 0 1.5px 0 0 rgba(255, 255, 255, 0.62),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.18),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.24),
+        0 28px 64px rgba(3, 18, 10, 0.44),
+        0 4px 16px rgba(0, 0, 0, 0.18);
     color: #ffffff;
+    animation: oCeGlassIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: box-shadow 0.28s ease, border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
-    .o_ce_login_logo img {
-        max-height: 76px;
-        max-width: 180px;
-        width: auto;
-        object-fit: contain;
-        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.28));
+    /* Specular cursor refraction sheen */
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.55;
+        background: radial-gradient(
+            340px circle at var(--gx) var(--gy),
+            rgba(255, 255, 255, 0.26) 0%,
+            rgba(110, 231, 183, 0.10) 36%,
+            transparent 72%
+        );
+        transition: opacity 0.25s ease;
+    }
+
+    /* Glass top caustic shimmer on mount */
+    &::after {
+        content: "";
+        position: absolute;
+        top: -40%;
+        left: -65%;
+        width: 55%;
+        height: 180%;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+            105deg,
+            transparent 20%,
+            rgba(255, 255, 255, 0.22) 50%,
+            transparent 80%
+        );
+        transform: rotate(12deg);
+        animation: oCeGlassSheen 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+
+    > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    &.is-hovered {
+        border-color: rgba(255, 255, 255, 0.46);
+        box-shadow:
+            inset 0 1.5px 0 0 rgba(255, 255, 255, 0.72),
+            inset 0 -1px 0 0 rgba(255, 255, 255, 0.22),
+            inset 1px 0 0 0 rgba(255, 255, 255, 0.30),
+            0 34px 72px rgba(3, 18, 10, 0.50),
+            0 6px 20px rgba(12, 124, 63, 0.20);
+
+        &::before {
+            opacity: 0.95;
+        }
+    }
+
+    &:has(.alert-danger) {
+        animation: oCeGlassIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, oCeAlertShake 0.42s ease 0.25s both;
+    }
+
+    .o_ce_login_logo {
+        animation: oCeRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+
+        img {
+            max-height: 76px;
+            max-width: 180px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.30));
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+            &:hover {
+                transform: scale(1.04);
+            }
+        }
+    }
+
+    > .text-center.mb-4 {
+        animation: oCeRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+
+    form.oe_login_form,
+    form.oe_signup_form,
+    form.oe_reset_password_form {
+        animation: oCeRiseIn 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.20s both;
     }
 
     .o_ce_login_title {
-        font-size: 1.45rem;
+        font-size: 1.48rem;
         font-weight: 700;
         color: #ffffff;
-        letter-spacing: -0.01em;
+        letter-spacing: -0.015em;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
     }
 
     .o_ce_login_subtitle {
         font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.82);
+        color: rgba(255, 255, 255, 0.84);
     }
 
     .o_ce_login_label,
@@ -68,17 +209,18 @@ body.o_ce_login_body {
     label.col-form-label {
         font-size: 0.82rem;
         font-weight: 500;
-        color: rgba(255, 255, 255, 0.92);
+        color: rgba(255, 255, 255, 0.94);
         margin-bottom: 6px;
     }
 
     label[for="password"] a.btn-link {
-        color: #6ee7b7 !important;
+        color: #86efac !important;
         padding: 0;
         font-size: 0.78rem;
         text-decoration: none;
+        transition: color 0.18s ease;
         &:hover {
-            color: #a7f3d0 !important;
+            color: #bbf7d0 !important;
             text-decoration: underline;
         }
     }
@@ -87,35 +229,52 @@ body.o_ce_login_body {
         position: relative;
         display: flex;
         align-items: center;
+
+        &:focus-within .o_ce_input_icon {
+            color: #86efac;
+            transform: scale(1.08);
+        }
     }
 
     .o_ce_input_icon {
         position: absolute;
-        left: 13px;
-        color: rgba(255, 255, 255, 0.78);
+        left: 14px;
+        color: rgba(255, 255, 255, 0.80);
         font-size: 0.88rem;
         pointer-events: none;
         z-index: 3;
+        transition: color 0.18s ease, transform 0.2s ease;
     }
 
-    .o_ce_login_input {
+    .o_ce_login_input,
+    input.form-control:not(.o_ce_login_input) {
         background: rgba(255, 255, 255, 0.14) !important;
-        border: 1px solid rgba(255, 255, 255, 0.26) !important;
-        border-radius: 8px !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        border-radius: 14px !important;
         color: #ffffff !important;
-        padding: 10px 38px 10px 36px !important;
-        font-size: 0.9rem;
-        box-shadow: none !important;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
+        padding: 11px 14px !important;
+        font-size: 0.91rem;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.26),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.06) !important;
+        transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
 
         &::placeholder {
             color: rgba(255, 255, 255, 0.68);
         }
 
+        &:hover {
+            background: rgba(255, 255, 255, 0.18) !important;
+            border-color: rgba(255, 255, 255, 0.38) !important;
+        }
+
         &:focus {
-            background: rgba(255, 255, 255, 0.20) !important;
-            border-color: rgba(12, 124, 63, 0.95) !important;
-            box-shadow: 0 0 0 3px rgba(12, 124, 63, 0.28) !important;
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: rgba(134, 239, 172, 0.85) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.42),
+                0 0 0 3.5px rgba(12, 124, 63, 0.34),
+                0 8px 20px rgba(0, 0, 0, 0.16) !important;
         }
 
         &:-webkit-autofill,
@@ -130,88 +289,242 @@ body.o_ce_login_body {
         }
     }
 
+    .o_ce_login_input {
+        padding: 11px 40px 11px 38px !important;
+    }
+
     .o_ce_toggle_pw {
         position: absolute;
-        right: 10px;
+        right: 8px;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         background: transparent;
         border: none;
-        color: rgba(255, 255, 255, 0.78);
-        padding: 4px 6px;
+        border-radius: 999px;
+        color: rgba(255, 255, 255, 0.80);
+        padding: 0;
         cursor: pointer;
         z-index: 3;
+        transition: color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
 
         &:hover {
             color: #ffffff;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        &:active {
+            transform: scale(0.90);
         }
     }
 
-    .o_ce_login_submit {
-        background: #0c7c3f !important;
-        border-color: #0c7c3f !important;
-        border-radius: 8px !important;
-        padding: 10px 16px !important;
+    .o_ce_login_submit,
+    .oe_login_buttons .btn-primary:not(.o_ce_login_submit) {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(16, 152, 79, 0.94) 0%, rgba(12, 124, 63, 0.96) 55%, rgba(9, 99, 50, 0.98) 100%) !important;
+        border: 1px solid rgba(167, 243, 208, 0.42) !important;
+        border-radius: 14px !important;
+        padding: 11px 16px !important;
         font-weight: 600;
         font-size: 0.95rem;
+        letter-spacing: 0.01em;
         color: #ffffff !important;
-        box-shadow: 0 6px 18px rgba(12, 124, 63, 0.42);
+        box-shadow:
+            inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+            0 10px 24px rgba(12, 124, 63, 0.44);
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent 15%, rgba(255, 255, 255, 0.28) 50%, transparent 85%);
+            transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
 
         &:hover,
         &:focus {
-            background: #096332 !important;
-            border-color: #096332 !important;
+            transform: translateY(-1.5px);
+            filter: brightness(1.06);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.20),
+                0 14px 30px rgba(12, 124, 63, 0.54);
+
+            &::after {
+                left: 135%;
+            }
+        }
+
+        &:active {
+            transform: translateY(0) scale(0.985);
         }
     }
 
     .o_ce_oauth_wrap {
         em.d-block {
-            color: rgba(255, 255, 255, 0.72) !important;
+            color: rgba(255, 255, 255, 0.74) !important;
         }
         a.list-group-item {
-            background: rgba(255, 255, 255, 0.94) !important;
+            background: rgba(255, 255, 255, 0.90) !important;
+            backdrop-filter: blur(12px);
             color: #1f2937 !important;
-            border: none !important;
-            border-radius: 8px !important;
+            border: 1px solid rgba(255, 255, 255, 0.65) !important;
+            border-radius: 12px !important;
             font-weight: 500;
             font-size: 0.88rem;
             padding: 9px 14px;
             margin-bottom: 6px;
             text-align: center;
+            transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 
             &:hover {
                 background: #ffffff !important;
+                transform: translateY(-1px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
             }
         }
     }
 
     .btn-link,
-    .o_ce_login_link {
-        color: #6ee7b7;
+    .o_ce_login_link,
+    .oe_login_buttons a:not(.btn-primary):not(.list-group-item) {
+        color: #86efac;
         text-decoration: none;
+        transition: color 0.16s ease;
         &:hover {
-            color: #a7f3d0;
+            color: #bbf7d0;
             text-decoration: underline;
         }
     }
 
     p.text-center {
-        color: rgba(255, 255, 255, 0.82);
+        color: rgba(255, 255, 255, 0.84);
     }
 
     .alert-danger {
-        background: rgba(220, 38, 38, 0.82);
-        border: 1px solid rgba(254, 202, 202, 0.4);
+        background: rgba(220, 38, 38, 0.78);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(254, 202, 202, 0.45);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
         color: #ffffff;
-        border-radius: 8px;
+        border-radius: 12px;
         font-size: 0.85rem;
-        padding: 8px 12px;
+        padding: 9px 12px;
     }
 
     .alert-success {
-        background: rgba(12, 124, 63, 0.88);
-        border: 1px solid rgba(167, 243, 208, 0.45);
+        background: rgba(12, 124, 63, 0.84);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(167, 243, 208, 0.48);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
         color: #ffffff;
-        border-radius: 8px;
+        border-radius: 12px;
         font-size: 0.85rem;
-        padding: 8px 12px;
+        padding: 9px 12px;
+    }
+}
+
+@keyframes oCeBgDrift {
+    0% {
+        transform: scale(1.03) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
+    }
+}
+
+@keyframes oCeOrbFloatA {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+        transform: translate3d(42px, 32px, 0) scale(1.12);
+    }
+}
+
+@keyframes oCeOrbFloatB {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+        transform: translate3d(-44px, -28px, 0) scale(1.1);
+    }
+}
+
+@keyframes oCeGlassIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.965);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes oCeRiseIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes oCeGlassSheen {
+    0% {
+        left: -65%;
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        left: 145%;
+        opacity: 0;
+    }
+}
+
+@keyframes oCeAlertShake {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    20% {
+        transform: translate3d(-6px, 0, 0);
+    }
+    40% {
+        transform: translate3d(6px, 0, 0);
+    }
+    65% {
+        transform: translate3d(-4px, 0, 0);
+    }
+    85% {
+        transform: translate3d(3px, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_ce_login_bg,
+    .o_ce_liquid_orb,
+    .o_ce_login_card,
+    .o_ce_login_card::after,
+    .o_ce_login_card .o_ce_login_logo,
+    .o_ce_login_card > .text-center.mb-4,
+    .o_ce_login_card form.oe_login_form,
+    .o_ce_login_card form.oe_signup_form,
+    .o_ce_login_card form.oe_reset_password_form {
+        animation: none !important;
+        transition: none !important;
     }
 }

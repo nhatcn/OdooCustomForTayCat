@@ -6,6 +6,10 @@
             t-att-class="{ 'o_ce_home_light': isLightBg, 'o_ce_home_studio_mode': state.studioActive }"
             t-att-style="containerStyle"
         >
+            <div class="o_ce_home_ambient" aria-hidden="true">
+                <div class="o_ce_home_orb o_ce_home_orb_1"/>
+                <div class="o_ce_home_orb o_ce_home_orb_2"/>
+            </div>
             <!-- Home Studio Top Bar -->
             <div t-if="state.studioActive" class="o_ce_home_studio_bar d-flex flex-wrap align-items-center justify-content-between px-4 py-2 gap-2">
                 <div class="d-flex align-items-center gap-2">
@@ -18,6 +22,9 @@
                     <button type="button" class="btn btn-sm btn-light" t-on-click="() => state.showBgModal = !state.showBgModal">
                         <i class="fa fa-image me-1"/>Đổi nền Home
                     </button>
+                    <span class="small text-white-50 d-none d-md-inline ms-2">
+                        <i class="fa fa-arrows me-1"/>Kéo thả icon để đổi vị trí · Bấm để sửa
+                    </span>
                 </div>
                 <button type="button" class="btn btn-sm btn-danger" t-on-click="closeHomeStudio">
                     <i class="fa fa-times me-1"/>Đóng Studio
@@ -187,8 +194,19 @@
                     <t t-foreach="filteredApps" t-as="app" t-key="app.id">
                         <div
                             class="o_ce_app_card position-relative"
-                            t-att-class="{ 'opacity-50': !app.active, 'o_ce_app_selected': state.editingApp?.id === app.id }"
+                            t-att-draggable="state.studioActive ? 'true' : 'false'"
+                            t-att-class="{
+                                'opacity-50': !app.active,
+                                'o_ce_app_selected': state.editingApp?.id === app.id,
+                                'o_ce_app_dragging': state.draggingAppId === app.id,
+                                'o_ce_app_drop_target': state.dropTargetAppId === app.id
+                            }"
                             t-on-click="() => this.openApp(app)"
+                            t-on-dragstart="(ev) => this.onAppDragStart(app, ev)"
+                            t-on-dragover="(ev) => this.onAppDragOver(app, ev)"
+                            t-on-dragleave="(ev) => this.onAppDragLeave(app, ev)"
+                            t-on-drop="(ev) => this.onAppDrop(app, ev)"
+                            t-on-dragend="() => this.onAppDragEnd()"
                         >
                             <button
                                 t-if="state.studioActive"
@@ -209,7 +227,7 @@
                                 >
                                     <i t-att-class="iconInfo.iconClass"/>
                                 </div>
-                                <img t-else="" t-att-src="iconInfo.src" t-att-alt="app.name" class="o_ce_app_img"/>
+                                <img t-else="" t-att-src="iconInfo.src" t-att-alt="app.name" class="o_ce_app_img" draggable="false"/>
                             </div>
                             <div class="o_ce_app_label text-center mt-2 w-100">
                                 <t t-esc="app.name"/>

@@ -5,7 +5,7 @@
     "category": "Technical",
     "license": "LGPL-3",
     "author": "Custom",
-    "depends": ["web", "base_setup"],
+    "depends": ["web", "base_setup", "auth_signup"],
     "data": [
         "security/ir.model.access.csv",
         "views/studio_actions.xml",

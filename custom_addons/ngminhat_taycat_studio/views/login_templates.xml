@@ -5,15 +5,26 @@
             <attribute name="t-value">'o_ce_login_body'</attribute>
         </xpath>
         <xpath expr="//div[hasclass('container')]" position="replace">
-            <div class="o_ce_login_page" style="background-image: url('/ngminhat_taycat_studio/login_bg');">
-                <div class="o_ce_login_overlay"/>
+            <div class="o_ce_login_page">
+                <div class="o_ce_login_backdrop" aria-hidden="true">
+                    <div class="o_ce_login_bg" style="background-image: url('/ngminhat_taycat_studio/login_bg');"/>
+                    <div class="o_ce_liquid_orb o_ce_orb_1"/>
+                    <div class="o_ce_liquid_orb o_ce_orb_2"/>
+                    <div class="o_ce_login_overlay"/>
+                </div>
                 <div t-attf-class="o_ce_login_card {{login_card_classes}} o_database_list">
                     <div class="o_ce_login_logo text-center mb-3">
                         <img t-attf-src="/web/binary/company_logo{{ '?dbname='+db if db else '' }}" alt="Logo"/>
                     </div>
                     <div class="text-center mb-4">
-                        <h3 class="o_ce_login_title mb-1">Welcome Back</h3>
-                        <p class="o_ce_login_subtitle mb-0">Sign in to your account to continue</p>
+                        <h3 class="o_ce_login_title mb-1">
+                            <t t-if="ce_auth_title" t-out="ce_auth_title"/>
+                            <t t-else="">Welcome Back</t>
+                        </h3>
+                        <p class="o_ce_login_subtitle mb-0">
+                            <t t-if="ce_auth_subtitle" t-out="ce_auth_subtitle"/>
+                            <t t-else="">Sign in to your account to continue</t>
+                        </p>
                     </div>
                     <t t-out="0"/>
                 </div>
@@ -45,6 +56,92 @@
         </xpath>
         <xpath expr="//div[hasclass('o_login_auth')]" position="attributes">
             <attribute name="class">o_login_auth o_ce_oauth_wrap mt-2</attribute>
+        </xpath>
+    </template>
+
+    <template id="ngminhat_taycat_studio.auth_signup_fields" inherit_id="auth_signup.fields" name="Tay Cat Studio Liquid Glass Signup Fields" priority="20">
+        <xpath expr="//div[hasclass('field-login')]" position="replace">
+            <div class="mb-3 field-login">
+                <label for="login" class="form-label o_ce_login_label">Your Email</label>
+                <div class="o_ce_input_wrap">
+                    <i class="fa fa-envelope o_ce_input_icon"/>
+                    <input type="text" placeholder="Enter your email" name="login" t-att-value="login" id="login" class="form-control o_ce_login_input" autofocus="autofocus" autocapitalize="off" required="required" autocomplete="username" t-att-readonly="'readonly' if only_passwords else None"/>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('field-name')]" position="replace">
+            <div class="mb-3 field-name">
+                <label for="name" class="form-label o_ce_login_label">Your Name</label>
+                <div class="o_ce_input_wrap">
+                    <i class="fa fa-user o_ce_input_icon"/>
+                    <input type="text" name="name" t-att-value="name" id="name" class="form-control o_ce_login_input" placeholder="e.g. John Doe" required="required" autocomplete="name" t-att-readonly="'readonly' if only_passwords else None" t-att-autofocus="'autofocus' if login and not only_passwords else None"/>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('field-password')]" position="replace">
+            <div class="mb-3 field-password">
+                <label for="password" class="form-label o_ce_login_label">Password</label>
+                <div class="o_ce_input_wrap">
+                    <i class="fa fa-lock o_ce_input_icon"/>
+                    <input type="password" placeholder="Enter your password" name="password" id="password" class="form-control o_ce_login_input o_ce_password_input" required="required" autocomplete="new-password" t-att-autofocus="'autofocus' if only_passwords else None" maxlength="4096"/>
+                    <button type="button" class="o_ce_toggle_pw" title="Show/Hide Password" tabindex="-1">
+                        <i class="fa fa-eye"/>
+                    </button>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('field-confirm_password')]" position="replace">
+            <div class="mb-3 field-confirm_password">
+                <label for="confirm_password" class="form-label o_ce_login_label">Confirm Password</label>
+                <div class="o_ce_input_wrap">
+                    <i class="fa fa-lock o_ce_input_icon"/>
+                    <input type="password" placeholder="Confirm your password" name="confirm_password" id="confirm_password" class="form-control o_ce_login_input o_ce_password_input" required="required" autocomplete="new-password" maxlength="4096"/>
+                    <button type="button" class="o_ce_toggle_pw" title="Show/Hide Password" tabindex="-1">
+                        <i class="fa fa-eye"/>
+                    </button>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="ngminhat_taycat_studio.auth_signup" inherit_id="auth_signup.signup" name="Tay Cat Studio Liquid Glass Sign Up" priority="20">
+        <xpath expr="//form[hasclass('oe_signup_form')]" position="before">
+            <t t-set="ce_auth_title">Create Account</t>
+            <t t-set="ce_auth_subtitle">Create a new account to continue</t>
+        </xpath>
+        <xpath expr="//button[@type='submit'][hasclass('btn-primary')]" position="attributes">
+            <attribute name="class">btn btn-primary o_ce_login_submit</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('oe_login_buttons')]//a[hasclass('btn-link')]" position="attributes">
+            <attribute name="class">btn btn-link btn-sm o_ce_login_link mt-2</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_login_auth')]" position="attributes">
+            <attribute name="class">o_login_auth o_ce_oauth_wrap mt-2</attribute>
+        </xpath>
+    </template>
+
+    <template id="ngminhat_taycat_studio.auth_reset_password" inherit_id="auth_signup.reset_password" name="Tay Cat Studio Liquid Glass Reset Password" priority="20">
+        <xpath expr="//div[@t-if='message']" position="before">
+            <t t-set="ce_auth_title">Reset Password</t>
+            <t t-set="ce_auth_subtitle">Enter your email to reset your password</t>
+        </xpath>
+        <xpath expr="//div[hasclass('field-login')]" position="replace">
+            <div class="mb-3 field-login">
+                <label for="login" class="form-label o_ce_login_label">Your Email</label>
+                <div class="o_ce_input_wrap">
+                    <i class="fa fa-envelope o_ce_input_icon"/>
+                    <input type="text" placeholder="Enter your email" name="login" t-att-value="login" id="login" class="form-control o_ce_login_input" autofocus="autofocus" required="required" autocapitalize="off" autocomplete="username"/>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//button[@type='submit'][hasclass('btn-primary')]" position="attributes">
+            <attribute name="class">btn btn-primary o_ce_login_submit</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_login_auth')]" position="attributes">
+            <attribute name="class">o_login_auth o_ce_oauth_wrap mt-2</attribute>
+        </xpath>
+        <xpath expr="//div[@t-if='message']//a[@href='/web/login']" position="attributes">
+            <attribute name="class">btn btn-link btn-sm o_ce_login_link float-start</attribute>
         </xpath>
     </template>
 </odoo>

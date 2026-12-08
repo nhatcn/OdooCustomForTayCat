@@ -57,6 +57,8 @@ export class NgminhatTaycatStudioHomeMenu extends Component {
             bgStyle: PRESET_BG_STYLES[0].value,
             bgImage: "",
             editingApp: null,
+            draggingAppId: null,
+            dropTargetAppId: null,
             creatingApp: false,
             showBgModal: false,
             newApp: {
@@ -86,6 +88,8 @@ export class NgminhatTaycatStudioHomeMenu extends Component {
             this.state.studioActive = Boolean(detail.active);
             if (!detail.active) {
                 this.state.editingApp = null;
+                this.state.draggingAppId = null;
+                this.state.dropTargetAppId = null;
                 this.state.creatingApp = false;
                 this.state.showBgModal = false;
             }
@@ -200,6 +204,76 @@ export class NgminhatTaycatStudioHomeMenu extends Component {
         this.state.editingApp = null;
         await this.menuService.reload();
         this.notification.add("Đã cập nhật App trên Trang Home.", { type: "success" });
+    }
+
+    onAppDragStart(app, ev) {
+        if (!this.state.studioActive) {
+            ev.preventDefault();
+            return;
+        }
+        this.state.draggingAppId = app.id;
+        if (ev.dataTransfer) {
+            ev.dataTransfer.effectAllowed = "move";
+            ev.dataTransfer.setData("text/plain", String(app.id));
+        }
+    }
+
+    onAppDragOver(app, ev) {
+        if (!this.state.studioActive || !this.state.draggingAppId || this.state.draggingAppId === app.id) {
+            return;
+        }
+        ev.preventDefault();
+        if (ev.dataTransfer) {
+            ev.dataTransfer.dropEffect = "move";
+        }
+        if (this.state.dropTargetAppId !== app.id) {
+            this.state.dropTargetAppId = app.id;
+        }
+    }
+
+    onAppDragLeave(app, ev) {
+        if (this.state.dropTargetAppId === app.id && !ev.currentTarget.contains(ev.relatedTarget)) {
+            this.state.dropTargetAppId = null;
+        }
+    }
+
+    async onAppDrop(targetApp, ev) {
+        ev.preventDefault();
+        const sourceId = this.state.draggingAppId;
+        this.state.draggingAppId = null;
+        this.state.dropTargetAppId = null;
+        if (!this.state.studioActive || !sourceId || sourceId === targetApp.id) {
+            return;
+        }
+        const apps = [...this.state.apps];
+        const fromIdx = apps.findIndex((a) => a.id === sourceId);
+        const toIdx = apps.findIndex((a) => a.id === targetApp.id);
+        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) {
+            return;
+        }
+        const [moved] = apps.splice(fromIdx, 1);
+        apps.splice(toIdx, 0, moved);
+        apps.forEach((a, idx) => {
+            a.sequence = (idx + 1) * 10;
+        });
+        this.state.apps = apps;
+
+        const res = await rpc("/ngminhat_taycat_studio/reorder_app_menus", {
+            menu_ids: apps.map((a) => a.id),
+        });
+        if (res.error) {
+            this.notification.add(res.error, { type: "danger" });
+            await this.loadHomeData();
+            return;
+        }
+        this.state.apps = res.apps || apps;
+        await this.menuService.reload();
+        this.notification.add("Đã lưu thứ tự App mới.", { type: "success" });
+    }
+
+    onAppDragEnd() {
+        this.state.draggingAppId = null;
+        this.state.dropTargetAppId = null;
     }
 
     async toggleAppActive(app, ev) {

@@ -249,11 +249,14 @@ msgstr "Sửa trực tiếp:"
 
 #. module: ngminhat_taycat_studio
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
 msgid "Enter your password"
 msgstr "Nhập mật khẩu"
 
 #. module: ngminhat_taycat_studio
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_reset_password
 msgid "Enter your email"
 msgstr "Nhập email"
 
@@ -617,6 +620,7 @@ msgstr "Tìm kiếm (Search)"
 
 #. module: ngminhat_taycat_studio
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
 msgid "Show/Hide Password"
 msgstr "Hiện / Ẩn mật khẩu"
 
@@ -1015,3 +1019,55 @@ msgstr "Ẩn cả cột (column_invisible)"
 #: code:addons/ngminhat_taycat_studio/static/src/studio/studio_editor.xml:0
 msgid "Ẩn cột"
 msgstr "Ẩn cột"
+
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup
+msgid "Create Account"
+msgstr "Tạo tài khoản"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup
+msgid "Create a new account to continue"
+msgstr "Đăng ký tài khoản mới để tiếp tục"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_reset_password
+msgid "Reset Password"
+msgstr "Đặt lại mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_reset_password
+msgid "Enter your email to reset your password"
+msgstr "Nhập email của bạn để đặt lại mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_reset_password
+msgid "Your Email"
+msgstr "Email của bạn"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+msgid "Your Name"
+msgstr "Họ và tên"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+msgid "Password"
+msgstr "Mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+msgid "Confirm Password"
+msgstr "Xác nhận mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+msgid "Confirm your password"
+msgstr "Nhập lại mật khẩu"
+
+#. module: ngminhat_taycat_studio
+#: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.auth_signup_fields
+msgid "e.g. John Doe"
+msgstr "VD: Nguyễn Văn A"
