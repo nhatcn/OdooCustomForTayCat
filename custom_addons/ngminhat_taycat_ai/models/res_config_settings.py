@@ -1,7 +1,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
-from ..utils.llm_client import DEFAULT_ENDPOINTS, DEFAULT_MODELS, LLMClientError, run_agent_loop
+from ..utils.llm_client import DEFAULT_ENDPOINTS, DEFAULT_MODELS, LLMClientError, list_provider_models, run_agent_loop
 
 
 class ResConfigSettings(models.TransientModel):
@@ -24,7 +24,7 @@ class ResConfigSettings(models.TransientModel):
     )
     ai_model = fields.Char(
         string="Tên Model",
-        default="gemini-2.5-flash",
+        default="gemini-3.5-flash-lite",
         config_parameter="ngminhat_taycat_ai.model",
     )
     ai_base_url = fields.Char(
@@ -49,10 +49,30 @@ class ResConfigSettings(models.TransientModel):
     @api.onchange("ai_provider")
     def _onchange_ai_provider(self):
         if self.ai_provider:
-            if not self.ai_model or self.ai_model in DEFAULT_MODELS.values():
-                self.ai_model = DEFAULT_MODELS.get(self.ai_provider, "gemini-2.5-flash")
+            if not self.ai_model or self.ai_model in DEFAULT_MODELS.values() or self.ai_model == "gemini-2.5-flash":
+                self.ai_model = DEFAULT_MODELS.get(self.ai_provider, "gemini-3.5-flash-lite")
             if self.ai_provider != "openai_compatible" and self.ai_base_url in DEFAULT_ENDPOINTS.values():
                 self.ai_base_url = ""
+
+    def action_list_ai_models(self):
+        self.ensure_one()
+        self.execute()
+        provider = self.ai_provider or "gemini"
+        try:
+            names = list_provider_models(provider, self.ai_api_key, self.ai_base_url)
+        except LLMClientError as exc:
+            raise UserError(_("Không lấy được danh sách Model:\n%s") % exc) from exc
+        preview = ", ".join(names[:18]) if names else "Không có model nào."
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": _("Các Model khả dụng (%s)") % len(names),
+                "message": preview,
+                "type": "info",
+                "sticky": True,
+            },
+        }
 
     def action_test_ai_connection(self):
         self.ensure_one()

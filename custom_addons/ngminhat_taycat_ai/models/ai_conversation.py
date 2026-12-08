@@ -90,7 +90,7 @@ class NgminhatTaycatAiConversation(models.Model):
         icp = self.env["ir.config_parameter"].sudo()
         provider = icp.get_param("ngminhat_taycat_ai.provider", "gemini")
         api_key = (icp.get_param("ngminhat_taycat_ai.api_key", "") or "").strip()
-        model = icp.get_param("ngminhat_taycat_ai.model") or DEFAULT_MODELS.get(provider, "gemini-2.5-flash")
+        model = icp.get_param("ngminhat_taycat_ai.model") or DEFAULT_MODELS.get(provider, "gemini-3.5-flash-lite")
         return {
             "configured": bool(api_key or provider == "openai_compatible"),
             "provider": provider,
@@ -179,7 +179,7 @@ class NgminhatTaycatAiConversation(models.Model):
         icp = self.env["ir.config_parameter"].sudo()
         provider = icp.get_param("ngminhat_taycat_ai.provider", "gemini")
         api_key = icp.get_param("ngminhat_taycat_ai.api_key", "")
-        model_name = icp.get_param("ngminhat_taycat_ai.model") or DEFAULT_MODELS.get(provider, "gemini-2.5-flash")
+        model_name = icp.get_param("ngminhat_taycat_ai.model") or DEFAULT_MODELS.get(provider, "gemini-3.5-flash-lite")
         base_url = icp.get_param("ngminhat_taycat_ai.base_url", "")
         temperature = float(icp.get_param("ngminhat_taycat_ai.temperature", 0.2) or 0.2)
         max_steps = int(icp.get_param("ngminhat_taycat_ai.max_tool_steps", 8) or 8)

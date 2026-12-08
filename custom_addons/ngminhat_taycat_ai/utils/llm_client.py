@@ -12,9 +12,9 @@ DEFAULT_ENDPOINTS = {
 }
 
 DEFAULT_MODELS = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "openai": "gpt-4o-mini",
-    "anthropic": "claude-3-5-sonnet-latest",
+    "anthropic": "claude-sonnet-4-5",
     "openai_compatible": "deepseek/deepseek-chat",
 }
 
@@ -57,6 +57,43 @@ def _sanitize_gemini_schema(schema):
     return cleaned
 
 
+def list_provider_models(provider, api_key, base_url=""):
+    """Fetch currently available model names from Gemini, OpenAI, or compatible endpoints."""
+    provider = (provider or "gemini").strip()
+    endpoint = (base_url or DEFAULT_ENDPOINTS.get(provider, "")).strip().rstrip("/")
+    api_key = (api_key or "").strip()
+
+    if provider == "gemini":
+        if not api_key:
+            raise LLMClientError("Chưa nhập API Key.")
+        try:
+            resp = requests.get(f"{endpoint}/models", params={"key": api_key}, timeout=20)
+        except requests.RequestException as exc:
+            raise LLMClientError(f"Lỗi kết nối Gemini API: {exc}") from exc
+        if resp.status_code >= 400:
+            raise LLMClientError(f"Gemini API ({resp.status_code}): {_safe_json_error(resp)}")
+        models = []
+        for m in resp.json().get("models") or []:
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" in methods:
+                name = (m.get("name") or "").replace("models/", "")
+                if name:
+                    models.append(name)
+        return models
+
+    if provider in ("openai", "openai_compatible"):
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        try:
+            resp = requests.get(f"{endpoint}/models", headers=headers, timeout=20)
+        except requests.RequestException as exc:
+            raise LLMClientError(f"Lỗi kết nối API: {exc}") from exc
+        if resp.status_code >= 400:
+            raise LLMClientError(f"API ({resp.status_code}): {_safe_json_error(resp)}")
+        return [m.get("id") for m in (resp.json().get("data") or []) if m.get("id")][:30]
+
+    return ["claude-sonnet-4-5", "claude-3-7-sonnet-latest", "claude-3-5-haiku-latest"]
+
+
 def run_agent_loop(
     provider,
     api_key,
@@ -74,7 +111,7 @@ def run_agent_loop(
     Returns (assistant_text, tool_traces).
     """
     provider = (provider or "gemini").strip()
-    model = (model or DEFAULT_MODELS.get(provider, "gemini-2.5-flash")).strip()
+    model = (model or DEFAULT_MODELS.get(provider, "gemini-3.5-flash-lite")).strip()
     endpoint = (base_url or DEFAULT_ENDPOINTS.get(provider, "")).strip().rstrip("/")
     api_key = (api_key or "").strip()
 
