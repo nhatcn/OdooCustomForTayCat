@@ -47,10 +47,27 @@ if [ -f "${ADDONS_HASH_FILE}" ]; then
     PREVIOUS_HASH="$(cat "${ADDONS_HASH_FILE}")"
 fi
 
+MODULES="${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge}"
+
+if [ -f "/seed/knowledge_restore.sql.gz" ]; then
+    HAS_KNOWLEDGE=$(psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -tAc "SELECT to_regclass('public.knowledge_article') IS NOT NULL;" 2>/dev/null || echo "t")
+    if [ "${HAS_KNOWLEDGE}" != "t" ]; then
+        echo "[entrypoint] Restoring Knowledge database tables from /seed/knowledge_restore.sql.gz..."
+        gunzip -c /seed/knowledge_restore.sql.gz | psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -v ON_ERROR_STOP=1 >/dev/null
+    fi
+fi
+
 if [ "${CURRENT_HASH}" != "${PREVIOUS_HASH}" ]; then
-    echo "[entrypoint] Detected custom_addons update (${CURRENT_HASH:0:12}), upgrading modules..."
+    echo "[entrypoint] Detected custom_addons update (${CURRENT_HASH:0:12}), checking/upgrading modules..."
+    UNINSTALLED=$(psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -tAc \
+        "SELECT COALESCE(string_agg(m, ','), '') FROM unnest(string_to_array('${MODULES}', ',')) AS m LEFT JOIN ir_module_module im ON im.name = m WHERE im.state IS DISTINCT FROM 'installed';" 2>/dev/null || echo "")
+    if [ -n "${UNINSTALLED}" ]; then
+        echo "[entrypoint] Installing new modules: ${UNINSTALLED}"
+        python3 /opt/odoo/odoo-bin -c /etc/odoo/odoo.conf -d "${DB_NAME}" \
+            -i "${UNINSTALLED}" --without-demo=all --stop-after-init --no-http --log-level=warn
+    fi
     python3 /opt/odoo/odoo-bin -c /etc/odoo/odoo.conf -d "${DB_NAME}" \
-        -u "${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee}" \
+        -u "${MODULES}" \
         --i18n-overwrite --stop-after-init --no-http --log-level=warn
     psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" -c \
         "DELETE FROM ir_attachment WHERE url LIKE '/web/assets/%';" >/dev/null 2>&1 || true

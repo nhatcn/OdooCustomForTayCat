@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_knowledge_article_user,knowledge.article.user,model_knowledge_article,base.group_user,1,1,1,1
+access_knowledge_article_favorite_user,knowledge.article.favorite.user,model_knowledge_article_favorite,base.group_user,1,1,1,1
+access_knowledge_article_member_user,knowledge.article.member.user,model_knowledge_article_member,base.group_user,1,1,1,1
+access_knowledge_article_stage_user,knowledge.article.stage.user,model_knowledge_article_stage,base.group_user,1,1,1,1
+access_knowledge_article_template_category_user,knowledge.article.template.category.user,model_knowledge_article_template_category,base.group_user,1,0,0,0
+access_knowledge_article_template_category_admin,knowledge.article.template.category.admin,model_knowledge_article_template_category,base.group_system,1,1,1,1
+access_knowledge_article_thread_user,knowledge.article.thread.user,model_knowledge_article_thread,base.group_user,1,1,1,1
+access_knowledge_cover_user,knowledge.cover.user,model_knowledge_cover,base.group_user,1,1,1,1
+access_knowledge_invite_user,knowledge.invite.user,model_knowledge_invite,base.group_user,1,1,1,1

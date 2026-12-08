@@ -54,6 +54,16 @@ PRESERVED_EXTRA_TABLES = {
     "ecommerce_transaction_log",
     "wizard_sync_ecommerce_shopee",
     "shopee_shop_wizard_sync_ecommerce_shopee_rel",
+    # Knowledge tables & relations
+    "knowledge_article",
+    "knowledge_article_favorite",
+    "knowledge_article_member",
+    "knowledge_article_stage",
+    "knowledge_article_template_category",
+    "knowledge_article_thread",
+    "knowledge_cover",
+    "knowledge_invite",
+    "knowledge_invite_res_partner_rel",
 }
 
 # Preserved columns on CE tables (e.g. sale_order) reused by ngminhat_taycat_tiktok / ngminhat_taycat_shopee
@@ -678,7 +688,7 @@ def main():
     parser.add_argument("--force", action="store_true", help="Drop existing target DB and filestore before restoring")
     parser.add_argument(
         "--modules",
-        default="ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee",
+        default="ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge",
         help="Comma-separated custom modules to install",
     )
     args = parser.parse_args()

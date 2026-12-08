@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_knowledge.ShareDialog">
+        <Dialog title="'Chia sẻ bài viết'" size="'md'">
+            <t t-if="state.loading">
+                <div class="p-4 text-center text-muted">
+                    <i class="fa fa-spinner fa-spin me-2"/>Đang tải quyền truy cập...
+                </div>
+            </t>
+            <t t-else="">
+                <div class="d-flex flex-column gap-3">
+                    <div class="p-3 bg-100 rounded border">
+                        <label class="form-label fw-semibold small text-muted mb-1">
+                            Quyền truy cập nội bộ (Tất cả nhân viên)
+                        </label>
+                        <select
+                            class="form-select"
+                            t-att-value="state.internal_permission"
+                            t-att-disabled="state.saving"
+                            t-on-change="onChangeInternalPermission"
+                        >
+                            <option value="write">Có thể chỉnh sửa (Không gian làm việc)</option>
+                            <option value="read">Chỉ được xem</option>
+                            <option value="none">Hạn chế (Chỉ người được mời mới truy cập)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label fw-semibold small text-muted mb-1">
+                            Mời đồng nghiệp cụ thể
+                        </label>
+                        <div class="input-group mb-2">
+                            <select class="form-select" t-model="state.selectedPartnerId">
+                                <option value="">-- Chọn người dùng --</option>
+                                <t t-foreach="state.candidates" t-as="cand" t-key="cand.id">
+                                    <option t-att-value="cand.id">
+                                        <t t-esc="cand.name"/> <t t-if="cand.email">(<t t-esc="cand.email"/>)</t>
+                                    </option>
+                                </t>
+                            </select>
+                            <select class="form-select" style="max-width: 135px;" t-model="state.invitePermission">
+                                <option value="write">Chỉnh sửa</option>
+                                <option value="read">Chỉ xem</option>
+                            </select>
+                            <button
+                                type="button"
+                                class="btn btn-primary"
+                                t-att-disabled="!state.selectedPartnerId || state.saving"
+                                t-on-click="onInvitePartner"
+                            >
+                                Mời
+                            </button>
+                        </div>
+                        <input
+                            type="text"
+                            class="form-control form-control-sm"
+                            placeholder="Lời nhắn tùy chọn gửi thông báo..."
+                            t-model="state.inviteMessage"
+                        />
+                    </div>
+
+                    <div t-if="state.members.length">
+                        <div class="fw-semibold small text-muted mb-2">Danh sách thành viên có quyền</div>
+                        <div class="list-group list-group-flush border rounded overflow-auto" style="max-height: 220px;">
+                            <t t-foreach="state.members" t-as="m" t-key="m.id">
+                                <div class="list-group-item d-flex align-items-center justify-content-between py-2">
+                                    <div class="text-truncate me-2">
+                                        <div class="fw-medium" t-esc="m.name"/>
+                                        <div t-if="m.email" class="small text-muted" t-esc="m.email"/>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <select
+                                            class="form-select form-select-sm"
+                                            style="width: 120px;"
+                                            t-att-value="m.permission"
+                                            t-on-change="(ev) => this.onUpdateMemberPerm(m.id, ev)"
+                                        >
+                                            <option value="write">Chỉnh sửa</option>
+                                            <option value="read">Chỉ xem</option>
+                                            <option value="none">Chặn</option>
+                                        </select>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-link text-danger"
+                                            title="Xóa quyền"
+                                            t-on-click="() => this.onRemoveMember(m.id)"
+                                        >
+                                            <i class="fa fa-times"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-outline-secondary me-auto" t-on-click="onCopyLink">
+                    <i t-att-class="state.copiedLink ? 'fa fa-check me-1' : 'fa fa-link me-1'"/>
+                    Sao chép link bài viết
+                </button>
+                <button type="button" class="btn btn-primary" t-on-click="props.close">Xong</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="ngminhat_knowledge.HistoryDialog">
+        <Dialog title="'Lịch sử phiên bản'" size="'xl'" contentClass="'p-0'">
+            <t t-if="state.loading">
+                <div class="p-4 text-center text-muted"><i class="fa fa-spinner fa-spin me-2"/>Đang tải lịch sử...</div>
+            </t>
+            <t t-elif="!state.revisions.length">
+                <div class="p-4 text-center text-muted">
+                    <i class="fa fa-history fa-2x mb-2 d-block opacity-50"/>
+                    <div class="fw-semibold mb-1">Chưa có bản chụp lịch sử mới cho bài viết này</div>
+                    <div class="small" t-if="state.lastUser">
+                        Cập nhật gần nhất bởi <strong t-esc="state.lastUser"/> vào <t t-esc="state.lastDate"/>.
+                    </div>
+                    <div class="small text-muted mt-1" t-if="state.legacyCount">
+                        (Bài viết có <t t-esc="state.legacyCount"/> patch delta từ hệ thống cũ)
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="d-flex" style="height: 62vh; min-height: 400px;">
+                    <div class="border-end bg-100 overflow-auto p-2" style="width: 280px;">
+                        <t t-foreach="state.revisions" t-as="rev" t-key="rev_index">
+                            <button
+                                type="button"
+                                class="btn btn-sm w-100 text-start mb-1 p-2 border"
+                                t-att-class="rev_index === state.selectedIdx ? 'btn-primary text-white' : 'btn-white'"
+                                t-on-click="() => state.selectedIdx = rev_index"
+                            >
+                                <div class="fw-semibold" t-esc="rev.user_name or 'Người dùng'"/>
+                                <div class="small opacity-75" t-esc="rev.date or rev.saved_at"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="flex-grow-1 p-4 overflow-auto bg-white" t-out="selectedPreview"/>
+                </div>
+            </t>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Đóng</button>
+                <button
+                    t-if="selectedRevision"
+                    type="button"
+                    class="btn btn-warning"
+                    t-att-disabled="state.restoring"
+                    t-on-click="restoreSelected"
+                >
+                    <i class="fa fa-undo me-1"/>Khôi phục phiên bản này
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="ngminhat_knowledge.MoveDialog">
+        <Dialog title="'Di chuyển bài viết'" size="'md'">
+            <div class="d-flex flex-column gap-3">
+                <div class="btn-group w-100">
+                    <button
+                        type="button"
+                        class="btn"
+                        t-att-class="state.mode === 'workspace' ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-on-click="() => state.mode = 'workspace'"
+                    >
+                        Gốc Không gian làm việc
+                    </button>
+                    <button
+                        type="button"
+                        class="btn"
+                        t-att-class="state.mode === 'private' ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-on-click="() => state.mode = 'private'"
+                    >
+                        Gốc Riêng tư
+                    </button>
+                    <button
+                        type="button"
+                        class="btn"
+                        t-att-class="state.mode === 'parent' ? 'btn-primary' : 'btn-outline-secondary'"
+                        t-on-click="() => state.mode = 'parent'"
+                    >
+                        Dưới bài viết cha
+                    </button>
+                </div>
+
+                <t t-if="state.mode === 'parent'">
+                    <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        placeholder="Tìm bài viết đích..."
+                        t-model="state.search"
+                    />
+                    <div class="list-group overflow-auto border rounded" style="max-height: 260px;">
+                        <t t-foreach="selectableArticles" t-as="art" t-key="art.id">
+                            <button
+                                type="button"
+                                class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-center gap-2"
+                                t-att-class="{ 'active': state.selectedParentId === art.id }"
+                                t-on-click="() => state.selectedParentId = art.id"
+                            >
+                                <span t-esc="art.icon or '📄'"/>
+                                <span class="text-truncate" t-esc="art.name"/>
+                            </button>
+                        </t>
+                    </div>
+                </t>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Hủy</button>
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    t-att-disabled="state.moving || (state.mode === 'parent' and !state.selectedParentId)"
+                    t-on-click="confirmMove"
+                >
+                    Di chuyển
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="ngminhat_knowledge.CoverDialog">
+        <Dialog title="'Chọn ảnh bìa bài viết'" size="'lg'">
+            <div class="d-flex flex-column gap-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <label class="btn btn-outline-primary btn-sm mb-0 cursor-pointer">
+                        <i class="fa fa-upload me-1"/>
+                        <t t-if="state.uploading">Đang tải lên...</t>
+                        <t t-else="">Tải ảnh bìa từ máy tính</t>
+                        <input type="file" accept="image/*" class="d-none" t-on-change="onFileChange"/>
+                    </label>
+                    <button
+                        t-if="props.currentCoverUrl"
+                        type="button"
+                        class="btn btn-outline-danger btn-sm"
+                        t-on-click="removeCover"
+                    >
+                        <i class="fa fa-trash me-1"/>Xóa ảnh bìa hiện tại
+                    </button>
+                </div>
+
+                <div class="row g-2">
+                    <t t-foreach="props.covers" t-as="cov" t-key="cov.id">
+                        <div class="col-4">
+                            <div
+                                class="border rounded overflow-hidden cursor-pointer position-relative o_knowledge_cover_thumb"
+                                style="height: 96px;"
+                                t-on-click="() => this.selectCover(cov.id)"
+                            >
+                                <img
+                                    t-att-src="cov.url"
+                                    class="w-100 h-100"
+                                    style="object-fit: cover;"
+                                    alt="Cover preset"
+                                />
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-secondary" t-on-click="props.close">Đóng</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

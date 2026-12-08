@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem
+        id="menu_knowledge_root"
+        name="Kiến thức"
+        action="action_knowledge_home_server"
+        web_icon="ngminhat_knowledge,static/description/icon.png"
+        sequence="15"
+    />
+
+    <menuitem
+        id="menu_knowledge_home"
+        name="Trang chủ"
+        parent="menu_knowledge_root"
+        action="action_knowledge_home_server"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_knowledge_search"
+        name="Tìm kiếm"
+        parent="menu_knowledge_root"
+        action="action_knowledge_articles_search"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_knowledge_trash"
+        name="Thùng rác"
+        parent="menu_knowledge_root"
+        action="action_knowledge_trash"
+        sequence="30"
+    />
+</odoo>

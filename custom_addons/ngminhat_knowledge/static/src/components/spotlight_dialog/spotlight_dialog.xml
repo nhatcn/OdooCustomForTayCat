@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_knowledge.SpotlightSearchDialog">
+        <Dialog title="'Tìm kiếm nhanh Kiến thức (Ctrl+K)'" size="'lg'" footer="false" contentClass="'p-0 overflow-hidden'">
+            <div class="o_knowledge_spotlight" t-on-keydown="onKeydown">
+                <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-100">
+                    <i class="fa fa-search text-primary"/>
+                    <input
+                        t-ref="searchInput"
+                        type="text"
+                        class="form-control border-0 bg-transparent shadow-none"
+                        placeholder="Gõ tên bài viết hoặc nội dung cần tìm..."
+                        t-att-value="state.query"
+                        t-on-input="onInput"
+                    />
+                    <span class="badge text-bg-light border text-muted">ESC</span>
+                </div>
+
+                <div class="d-flex gap-2 px-3 py-2 border-bottom bg-white flex-wrap">
+                    <button type="button" class="btn btn-sm btn-light border" t-on-click="triggerCreate">
+                        <i class="fa fa-plus text-primary me-1"/>Tạo bài viết mới
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light border" t-on-click="triggerTemplates">
+                        <i class="fa fa-paint-brush text-info me-1"/>Thư viện mẫu
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light border" t-on-click="triggerTrash">
+                        <i class="fa fa-trash text-danger me-1"/>Mở thùng rác
+                    </button>
+                </div>
+
+                <div class="o_knowledge_spotlight_list overflow-auto" style="max-height: 420px;">
+                    <t t-if="state.loading">
+                        <div class="p-4 text-center text-muted">
+                            <i class="fa fa-spinner fa-spin me-2"/>Đang tìm kiếm...
+                        </div>
+                    </t>
+                    <t t-elif="!state.results.length">
+                        <div class="p-4 text-center text-muted">
+                            Không tìm thấy bài viết phù hợp.
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <t t-foreach="state.results" t-as="item" t-key="item.id">
+                            <div
+                                class="o_knowledge_spotlight_item px-3 py-2 border-bottom d-flex align-items-start gap-2 cursor-pointer"
+                                t-att-class="{ 'bg-primary-subtle': item_index === state.activeIndex }"
+                                t-on-mouseenter="() => state.activeIndex = item_index"
+                                t-on-click="() => this.selectArticle(item.id)"
+                            >
+                                <span class="fs-5 lh-1 mt-1" t-esc="item.icon or '📄'"/>
+                                <div class="flex-grow-1 min-width-0">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-semibold text-truncate" t-esc="item.name"/>
+                                        <span t-if="item.breadcrumb" class="small text-muted text-truncate" t-esc="item.breadcrumb"/>
+                                        <i t-if="item.is_favorite" class="fa fa-star text-warning small"/>
+                                    </div>
+                                    <div t-if="item.snippet" class="small text-muted text-truncate" t-esc="item.snippet"/>
+                                </div>
+                                <span class="badge text-bg-light border small text-capitalize">
+                                    <t t-if="item.category === 'workspace'">Không gian</t>
+                                    <t t-elif="item.category === 'private'">Riêng tư</t>
+                                    <t t-else="">Chia sẻ</t>
+                                </span>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="knowledge_article_rule_user_read" model="ir.rule">
+        <field name="name">Knowledge Article: Read Workspace, Shared, Own Private, and Templates</field>
+        <field name="model_id" ref="model_knowledge_article"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[
+            '|', '|',
+            ('is_template', '=', True),
+            ('inherited_permission', 'in', ('read', 'write')),
+            '|',
+            ('inherited_permission_parent_id.article_member_ids.partner_id', '=', user.partner_id.id),
+            ('article_member_ids.partner_id', '=', user.partner_id.id)
+        ]</field>
+    </record>
+
+    <record id="knowledge_article_favorite_rule_own" model="ir.rule">
+        <field name="name">Knowledge Favorite: Own User Only</field>
+        <field name="model_id" ref="model_knowledge_article_favorite"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+</odoo>

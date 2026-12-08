@@ -1,0 +1,563 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_knowledge.SidebarItem">
+        <div class="o_knowledge_tree_branch">
+            <div
+                class="o_knowledge_tree_row d-flex align-items-center justify-content-between rounded mx-1 pe-1"
+                t-att-class="{ 'is-active': isActive }"
+                t-att-style="indentStyle"
+                t-on-click="() => props.onSelect(node.id)"
+            >
+                <div class="d-flex align-items-center gap-1 min-width-0 flex-grow-1 py-1">
+                    <button
+                        t-if="hasChildren"
+                        type="button"
+                        class="btn btn-sm p-0 o_knowledge_caret_btn text-muted"
+                        t-on-click.stop="() => props.onToggle(node.id)"
+                    >
+                        <i t-att-class="isExpanded ? 'fa fa-caret-down' : 'fa fa-caret-right'"/>
+                    </button>
+                    <span t-else="" class="o_knowledge_caret_spacer">
+                        <i t-if="node.is_article_item" class="fa fa-circle text-muted" style="font-size: 5px;"/>
+                    </span>
+                    <span class="o_knowledge_tree_icon flex-shrink-0" t-esc="node.icon or '📄'"/>
+                    <span class="o_knowledge_tree_label text-truncate" t-esc="node.name"/>
+                    <i t-if="node.is_locked" class="fa fa-lock text-muted small flex-shrink-0 ms-1" title="Đã khóa"/>
+                </div>
+                <button
+                    type="button"
+                    class="btn btn-sm p-0 o_knowledge_row_add text-muted"
+                    title="Tạo bài viết con"
+                    t-on-click.stop="() => props.onCreateChild(node.category, node.id)"
+                >
+                    <i class="fa fa-plus"/>
+                </button>
+            </div>
+            <div t-if="hasChildren and isExpanded" class="o_knowledge_tree_children">
+                <t t-foreach="visibleChildren" t-as="childId" t-key="childId">
+                    <KnowledgeSidebarItem
+                        nodeId="childId"
+                        nodes="props.nodes"
+                        expandedIds="props.expandedIds"
+                        activeId="props.activeId"
+                        depth="props.depth + 1"
+                        filterQuery="props.filterQuery"
+                        filterVisibleSet="props.filterVisibleSet"
+                        onSelect="props.onSelect"
+                        onToggle="props.onToggle"
+                        onCreateChild="props.onCreateChild"
+                    />
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ngminhat_knowledge.KnowledgeFormView">
+        <div class="o_knowledge_workspace d-flex flex-column h-100 w-100 overflow-hidden bg-white" t-ref="root">
+            <!-- Top Workspace Toolbar -->
+            <header class="o_knowledge_topbar d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-white flex-shrink-0">
+                <div class="d-flex align-items-center gap-2 min-width-0">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light border-0"
+                        title="Ẩn / Hiện cây thư mục"
+                        t-on-click="toggleSidebar"
+                    >
+                        <i class="fa fa-bars"/>
+                    </button>
+
+                    <div class="btn-group btn-group-sm d-none d-sm-inline-flex">
+                        <button
+                            type="button"
+                            class="btn btn-light border-0"
+                            t-att-disabled="!homeState.navBack.length"
+                            t-on-click="goBack"
+                            title="Quay lại"
+                        >
+                            <i class="fa fa-chevron-left"/>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-light border-0"
+                            t-att-disabled="!homeState.navForward.length"
+                            t-on-click="goForward"
+                            title="Tiến tới"
+                        >
+                            <i class="fa fa-chevron-right"/>
+                        </button>
+                    </div>
+
+                    <!-- Breadcrumb trail -->
+                    <nav class="o_knowledge_breadcrumbs d-flex align-items-center gap-1 text-truncate min-width-0">
+                        <t t-foreach="breadcrumbs" t-as="crumb" t-key="crumb.id">
+                            <span t-if="!crumb_first" class="text-muted mx-1">/</span>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-link text-decoration-none p-0 text-truncate o_knowledge_crumb_btn"
+                                t-att-class="crumb_last ? 'fw-semibold text-dark' : 'text-muted'"
+                                t-on-click="() => this.openArticle(crumb.id)"
+                            >
+                                <span t-if="crumb.icon" class="me-1" t-esc="crumb.icon"/>
+                                <span t-esc="crumb.name"/>
+                            </button>
+                        </t>
+                    </nav>
+
+                    <!-- Save status / indicator -->
+                    <button
+                        t-if="model.root.dirty"
+                        type="button"
+                        class="btn btn-sm btn-warning py-0 px-2 ms-1 d-flex align-items-center gap-1"
+                        t-on-click="() => this.save()"
+                        title="Lưu thay đổi"
+                    >
+                        <i class="fa fa-cloud-upload"/>
+                        <span class="small">Lưu ngay</span>
+                    </button>
+                    <span t-else="" class="text-success small ms-1 d-none d-md-inline" title="Mọi thay đổi đã được lưu">
+                        <i class="fa fa-cloud"/>
+                    </span>
+                </div>
+
+                <!-- Right Action Cluster -->
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <Dropdown>
+                        <button type="button" class="btn btn-sm btn-primary d-flex align-items-center gap-1 px-2">
+                            <i class="fa fa-plus"/>
+                            <span>Mới</span>
+                            <i class="fa fa-caret-down ms-1 small"/>
+                        </button>
+                        <t t-set-slot="content">
+                            <DropdownItem onSelected="() => this.createArticle('workspace', false)">
+                                <i class="fa fa-globe me-2 text-primary"/>Trong Không gian làm việc
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.createArticle('private', false)">
+                                <i class="fa fa-lock me-2 text-secondary"/>Bài viết Riêng tư
+                            </DropdownItem>
+                            <DropdownItem t-if="currentId" onSelected="() => this.createArticle(currentRecord.category || 'workspace', currentId)">
+                                <i class="fa fa-level-down me-2 text-success"/>Bài viết con tại đây
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.openTemplateGallery(currentId)">
+                                <i class="fa fa-paint-brush me-2 text-info"/>Tạo từ Thư viện mẫu...
+                            </DropdownItem>
+                        </t>
+                    </Dropdown>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light border d-flex align-items-center gap-1"
+                        t-on-click="openShareDialog"
+                        t-att-disabled="!currentId"
+                    >
+                        <i class="fa fa-share-alt"/>
+                        <span class="d-none d-sm-inline">Chia sẻ</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light border-0"
+                        t-on-click="toggleFavorite"
+                        t-att-disabled="!currentId"
+                        title="Yêu thích"
+                    >
+                        <i t-att-class="currentRecord.is_user_favorite ? 'fa fa-star text-warning fs-6' : 'fa fa-star-o text-muted fs-6'"/>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm border-0"
+                        t-att-class="homeState.showChatter ? 'btn-primary' : 'btn-light'"
+                        t-on-click="toggleChatter"
+                        t-att-disabled="!currentId"
+                        title="Thảo luận &amp; Tệp đính kèm"
+                    >
+                        <i class="fa fa-comments-o"/>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-light border-0"
+                        t-on-click="openHistoryDialog"
+                        t-att-disabled="!currentId"
+                        title="Lịch sử phiên bản"
+                    >
+                        <i class="fa fa-history"/>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm border-0 d-none d-md-inline-flex align-items-center gap-1"
+                        t-att-class="homeState.showToc ? 'btn-primary' : 'btn-light'"
+                        t-on-click="toggleToc"
+                        t-att-disabled="!currentId"
+                        title="Mục lục bài viết"
+                    >
+                        <i class="fa fa-list-alt"/>
+                    </button>
+
+                    <Dropdown>
+                        <button type="button" class="btn btn-sm btn-light border-0" title="Tùy chọn khác" t-att-disabled="!currentId">
+                            <i class="fa fa-ellipsis-v"/>
+                        </button>
+                        <t t-set-slot="content">
+                            <DropdownItem onSelected="() => this.toggleFullWidth()">
+                                <i t-att-class="currentRecord.full_width ? 'fa fa-check-square-o me-2 text-primary' : 'fa fa-arrows-h me-2 text-muted'"/>
+                                Mở rộng toàn màn hình
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.toggleLock()">
+                                <i t-att-class="currentRecord.is_locked ? 'fa fa-unlock me-2 text-warning' : 'fa fa-lock me-2 text-muted'"/>
+                                <t t-if="currentRecord.is_locked">Mở khóa nội dung</t>
+                                <t t-else="">Khóa nội dung bài viết</t>
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.openCoverDialog()">
+                                <i class="fa fa-picture-o me-2 text-muted"/>Chọn / Đổi ảnh bìa
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.openMoveDialog()">
+                                <i class="fa fa-folder-open-o me-2 text-muted"/>Di chuyển bài viết...
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.duplicateCurrentArticle()">
+                                <i class="fa fa-clone me-2 text-muted"/>Nhân bản bài viết
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.exportArticle('md')">
+                                <i class="fa fa-file-text-o me-2 text-muted"/>Xuất Markdown (.md)
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.exportArticle('html')">
+                                <i class="fa fa-code me-2 text-muted"/>Xuất HTML (.html)
+                            </DropdownItem>
+                            <DropdownItem onSelected="() => this.sendCurrentToTrash()" class="'text-danger'">
+                                <i class="fa fa-trash-o me-2"/>Đưa vào thùng rác
+                            </DropdownItem>
+                        </t>
+                    </Dropdown>
+                </div>
+            </header>
+
+            <!-- Main 3-Pane Split Workspace -->
+            <div class="o_knowledge_body_split d-flex flex-grow-1 overflow-hidden position-relative">
+                <!-- Left Tree Sidebar -->
+                <aside t-if="homeState.sidebarOpen" class="o_knowledge_sidebar d-flex flex-column border-end bg-100 flex-shrink-0">
+                    <div class="p-2 border-bottom">
+                        <div class="input-group input-group-sm o_knowledge_sidebar_search bg-white rounded border">
+                            <input
+                                type="text"
+                                class="form-control border-0 shadow-none"
+                                placeholder="Tìm kiếm một bài viết..."
+                                t-model="homeState.sidebarQuery"
+                            />
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-link text-muted text-decoration-none px-2"
+                                title="Tìm nhanh Ctrl+K"
+                                t-on-click="openSpotlight"
+                            >
+                                <span class="badge text-bg-light border small d-none d-sm-inline me-1">Ctrl+K</span>
+                                <i class="fa fa-search"/>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="o_knowledge_sidebar_scroll flex-grow-1 overflow-auto py-2">
+                        <!-- Favorites Section -->
+                        <div t-if="filteredFavoriteNodes.length" class="mb-3">
+                            <div
+                                class="o_knowledge_section_hdr d-flex align-items-center justify-content-between px-2 py-1 text-dark fw-semibold small cursor-pointer"
+                                t-on-click="() => this.toggleSection('favorites')"
+                            >
+                                <span>Danh sách yêu thích</span>
+                                <i t-att-class="homeState.sectionsOpen.favorites ? 'fa fa-chevron-down text-muted' : 'fa fa-chevron-right text-muted'"/>
+                            </div>
+                            <div t-if="homeState.sectionsOpen.favorites">
+                                <t t-foreach="filteredFavoriteNodes" t-as="fav" t-key="'fav_' + fav.id">
+                                    <div
+                                        class="o_knowledge_tree_row d-flex align-items-center gap-1 rounded mx-1 px-2 py-1"
+                                        t-att-class="{ 'is-active': fav.id === currentId }"
+                                        t-on-click="() => this.openArticle(fav.id)"
+                                    >
+                                        <span class="o_knowledge_tree_icon" t-esc="fav.icon or '📄'"/>
+                                        <span class="o_knowledge_tree_label text-truncate" t-esc="fav.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Workspace Section -->
+                        <div class="mb-3">
+                            <div class="o_knowledge_section_hdr d-flex align-items-center justify-content-between px-2 py-1">
+                                <span
+                                    class="text-dark fw-semibold small cursor-pointer flex-grow-1"
+                                    t-on-click="() => this.toggleSection('workspace')"
+                                >
+                                    Không gian làm việc
+                                </span>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm p-0 text-muted o_knowledge_section_add"
+                                    title="Thêm bài viết mới trong Không gian làm việc"
+                                    t-on-click.stop="() => this.createArticle('workspace', false)"
+                                >
+                                    <i class="fa fa-plus"/>
+                                </button>
+                            </div>
+                            <div t-if="homeState.sectionsOpen.workspace">
+                                <t t-foreach="filteredRootIds('workspace')" t-as="rid" t-key="'ws_' + rid">
+                                    <KnowledgeSidebarItem
+                                        nodeId="rid"
+                                        nodes="homeState.nodes"
+                                        expandedIds="homeState.expandedIds"
+                                        activeId="currentId"
+                                        depth="0"
+                                        filterQuery="homeState.sidebarQuery"
+                                        filterVisibleSet="filterVisibleSet"
+                                        onSelect="(id) => this.openArticle(id)"
+                                        onToggle="(id) => this.toggleNodeExpand(id)"
+                                        onCreateChild="(cat, pid) => this.createArticle(cat, pid)"
+                                    />
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Shared Section -->
+                        <div t-if="filteredRootIds('shared').length" class="mb-3">
+                            <div
+                                class="o_knowledge_section_hdr d-flex align-items-center justify-content-between px-2 py-1 text-dark fw-semibold small cursor-pointer"
+                                t-on-click="() => this.toggleSection('shared')"
+                            >
+                                <span>Chia sẻ</span>
+                            </div>
+                            <div t-if="homeState.sectionsOpen.shared">
+                                <t t-foreach="filteredRootIds('shared')" t-as="rid" t-key="'sh_' + rid">
+                                    <KnowledgeSidebarItem
+                                        nodeId="rid"
+                                        nodes="homeState.nodes"
+                                        expandedIds="homeState.expandedIds"
+                                        activeId="currentId"
+                                        depth="0"
+                                        filterQuery="homeState.sidebarQuery"
+                                        filterVisibleSet="filterVisibleSet"
+                                        onSelect="(id) => this.openArticle(id)"
+                                        onToggle="(id) => this.toggleNodeExpand(id)"
+                                        onCreateChild="(cat, pid) => this.createArticle(cat, pid)"
+                                    />
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Private Section -->
+                        <div class="mb-2">
+                            <div class="o_knowledge_section_hdr d-flex align-items-center justify-content-between px-2 py-1">
+                                <span
+                                    class="text-dark fw-semibold small cursor-pointer flex-grow-1"
+                                    t-on-click="() => this.toggleSection('private')"
+                                >
+                                    Riêng tư
+                                </span>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm p-0 text-muted o_knowledge_section_add"
+                                    title="Thêm bài viết Riêng tư"
+                                    t-on-click.stop="() => this.createArticle('private', false)"
+                                >
+                                    <i class="fa fa-plus"/>
+                                </button>
+                            </div>
+                            <div t-if="homeState.sectionsOpen.private">
+                                <t t-foreach="filteredRootIds('private')" t-as="rid" t-key="'pr_' + rid">
+                                    <KnowledgeSidebarItem
+                                        nodeId="rid"
+                                        nodes="homeState.nodes"
+                                        expandedIds="homeState.expandedIds"
+                                        activeId="currentId"
+                                        depth="0"
+                                        filterQuery="homeState.sidebarQuery"
+                                        filterVisibleSet="filterVisibleSet"
+                                        onSelect="(id) => this.openArticle(id)"
+                                        onToggle="(id) => this.toggleNodeExpand(id)"
+                                        onCreateChild="(cat, pid) => this.createArticle(cat, pid)"
+                                    />
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar Bottom Actions -->
+                    <div class="o_knowledge_sidebar_footer border-top p-2 d-flex flex-column gap-1 bg-100">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light border-0 text-start d-flex align-items-center justify-content-between px-2"
+                            t-on-click="() => this.openTemplateGallery(false)"
+                        >
+                            <span><i class="fa fa-paint-brush me-2 text-dark"/>Tìm mẫu</span>
+                            <span t-if="homeState.templateCount" class="badge text-bg-light border small" t-esc="homeState.templateCount"/>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light border-0 text-start d-flex align-items-center justify-content-between px-2"
+                            t-on-click="openTrash"
+                        >
+                            <span><i class="fa fa-trash-o me-2 text-dark"/>Mở thùng rác</span>
+                            <span t-if="homeState.trashCount" class="badge text-bg-secondary rounded-pill small" t-esc="homeState.trashCount"/>
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Center Document Canvas -->
+                <main class="o_knowledge_canvas_scroll flex-grow-1 overflow-auto bg-white position-relative" t-ref="canvasScroll">
+                    <!-- Cover Banner -->
+                    <div t-if="currentRecord.cover_image_url" class="o_knowledge_cover_wrap position-relative w-100">
+                        <img
+                            t-att-src="currentRecord.cover_image_url"
+                            class="o_knowledge_cover_img w-100"
+                            t-att-style="'object-position: 50% ' + (currentRecord.cover_image_position || 50) + '%;'"
+                            alt="Cover image"
+                        />
+                        <div class="o_knowledge_cover_actions position-absolute bottom-0 end-0 p-2 d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-dark opacity-75" t-on-click="openCoverDialog">
+                                <i class="fa fa-picture-o me-1"/>Đổi ảnh bìa
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Article Content Container -->
+                    <div
+                        class="o_knowledge_doc_container mx-auto px-4 px-md-5 py-3"
+                        t-att-class="{ 'o_knowledge_full_width': currentRecord.full_width }"
+                    >
+                        <!-- Notion-style Header Strip -->
+                        <div t-if="currentId" class="o_knowledge_doc_header mb-2">
+                            <div class="o_knowledge_hover_controls d-flex align-items-center gap-2 mb-1 small text-muted">
+                                <button
+                                    t-if="!currentRecord.cover_image_url"
+                                    type="button"
+                                    class="btn btn-sm btn-link text-muted text-decoration-none p-0 me-2"
+                                    t-on-click="openCoverDialog"
+                                >
+                                    <i class="fa fa-picture-o me-1"/>Thêm ảnh bìa
+                                </button>
+                                <button
+                                    type="button"
+                                    t-ref="emojiBtn"
+                                    class="btn btn-sm btn-link text-muted text-decoration-none p-0 me-2"
+                                >
+                                    <span t-if="currentRecord.icon" class="fs-5 me-1" t-esc="currentRecord.icon"/>
+                                    <i t-else="" class="fa fa-smile-o me-1"/>
+                                    <span t-if="!currentRecord.icon">Thêm biểu tượng</span>
+                                </button>
+                                <button
+                                    t-if="currentRecord.icon"
+                                    type="button"
+                                    class="btn btn-sm btn-link text-muted text-decoration-none p-0 small"
+                                    t-on-click="() => this.setArticleIcon(false)"
+                                    title="Xóa biểu tượng"
+                                >
+                                    ×
+                                </button>
+
+                                <span class="ms-auto d-none d-sm-flex align-items-center gap-2 text-muted small">
+                                    <span t-if="currentRecord.is_locked" class="badge text-bg-warning">
+                                        <i class="fa fa-lock me-1"/>Đã khóa
+                                    </span>
+                                    <span>⏱ ~<t t-esc="homeState.readingTimeMin"/> phút đọc · <t t-esc="homeState.wordCount"/> từ</span>
+                                </span>
+                            </div>
+
+                            <!-- Inline Title bar (subtle when body already displays H1; prominent when body has no H1) -->
+                            <div class="d-flex align-items-center gap-2">
+                                <input
+                                    t-key="currentId"
+                                    type="text"
+                                    class="form-control border-0 bg-transparent shadow-none px-0 o_knowledge_title_input"
+                                    t-att-class="homeState.bodyHasH1 ? 'o_knowledge_title_compact text-muted' : 'o_knowledge_title_hero fw-bold text-dark'"
+                                    placeholder="Nhập tiêu đề bài viết..."
+                                    t-att-value="currentRecord.name or ''"
+                                    t-att-readonly="currentRecord.is_locked or !currentRecord.user_has_write_access"
+                                    t-on-input="onTitleInput"
+                                    t-on-change="onTitleChange"
+                                />
+                            </div>
+                        </div>
+
+                        <!-- Core Odoo FormRenderer containing KnowledgeHtmlField -->
+                        <div class="o_knowledge_renderer_host">
+                            <t t-component="props.Renderer"
+                                record="model.root"
+                                Compiler="props.Compiler"
+                                archInfo="archInfo"
+                                translateAlert="translateAlert"
+                                onNotebookPageChange.bind="onNotebookPageChange"
+                                activeNotebookPages="props.state and props.state.activeNotebookPages"
+                            />
+                        </div>
+
+                        <!-- Child Articles Footer Cards -->
+                        <div t-if="activeChildNodes.length" class="o_knowledge_children_footer mt-5 pt-3 border-top">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="text-uppercase fw-semibold small text-muted">
+                                    Trang con (<t t-esc="activeChildNodes.length"/>)
+                                </span>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-light border"
+                                    t-on-click="() => this.createArticle(currentRecord.category || 'workspace', currentId)"
+                                >
+                                    <i class="fa fa-plus me-1"/>Thêm trang con
+                                </button>
+                            </div>
+                            <div class="row g-2">
+                                <t t-foreach="activeChildNodes" t-as="ch" t-key="'child_card_' + ch.id">
+                                    <div class="col-12 col-sm-6 col-md-4">
+                                        <div
+                                            class="p-2 border rounded bg-100 d-flex align-items-center gap-2 cursor-pointer o_knowledge_child_card"
+                                            t-on-click="() => this.openArticle(ch.id)"
+                                        >
+                                            <span t-esc="ch.icon or '📄'"/>
+                                            <span class="text-truncate fw-medium small" t-esc="ch.name"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Right Drawer: Live Outline Table of Contents -->
+                <aside t-if="homeState.showToc" class="o_knowledge_right_drawer border-start bg-white d-flex flex-column flex-shrink-0">
+                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+                        <span class="fw-semibold"><i class="fa fa-list-alt me-2 text-primary"/>Mục lục bài viết</span>
+                        <button type="button" class="btn-close btn-sm" t-on-click="toggleToc"/>
+                    </div>
+                    <div class="p-2 overflow-auto flex-grow-1">
+                        <t t-if="!homeState.tocHeadings.length">
+                            <div class="text-muted small p-3">
+                                Thêm thẻ tiêu đề (H1, H2, H3) trong bài viết để tự động tạo mục lục.
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <t t-foreach="homeState.tocHeadings" t-as="hd" t-key="'hd_' + hd_index">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-link text-decoration-none text-start w-100 text-truncate py-1 text-dark o_knowledge_toc_link"
+                                    t-att-style="'padding-left: ' + (8 + (hd.level - 1) * 14) + 'px;'"
+                                    t-on-click="() => this.scrollToHeading(hd.idx)"
+                                    t-esc="hd.text"
+                                />
+                            </t>
+                        </t>
+                    </div>
+                </aside>
+
+                <!-- Right Drawer: Odoo Chatter -->
+                <aside t-if="homeState.showChatter and currentId" class="o_knowledge_right_drawer o_knowledge_chatter_drawer border-start bg-100 overflow-auto flex-shrink-0">
+                    <Chatter
+                        threadModel="'knowledge.article'"
+                        threadId="currentId"
+                        webRecord="model.root"
+                        saveRecord="() => this.save()"
+                        isChatterAside="true"
+                        isInFormSheetBg="false"
+                        close="() => this.toggleChatter()"
+                    />
+                </aside>
+            </div>
+        </div>
+    </t>
+</templates>

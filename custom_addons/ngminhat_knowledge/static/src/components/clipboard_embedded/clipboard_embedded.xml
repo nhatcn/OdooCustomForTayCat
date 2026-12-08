@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_knowledge.EmbeddedClipboard">
+        <div t-ref="root" class="o_knowledge_clipboard card border my-3 shadow-xs">
+            <div class="o_knowledge_clipboard_header card-header d-flex align-items-center justify-content-between py-2 px-3 bg-100">
+                <div class="d-flex align-items-center gap-2 text-muted small fw-semibold">
+                    <i class="fa fa-clipboard text-primary"/>
+                    <span>Bộ nhớ tạm</span>
+                </div>
+                <button
+                    type="button"
+                    class="btn btn-sm py-0 px-2"
+                    t-att-class="state.copied ? 'btn-success' : 'btn-outline-secondary'"
+                    t-on-click.stop.prevent="onClickCopy"
+                    title="Sao chép vào clipboard"
+                >
+                    <i t-att-class="state.copied ? 'fa fa-check me-1' : 'fa fa-copy me-1'"/>
+                    <t t-if="state.copied">Đã chép</t>
+                    <t t-else="">Sao chép</t>
+                </button>
+            </div>
+            <div class="card-body py-2 px-3">
+                <div class="o_knowledge_clipboard_body" t-ref="clipboardContent"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="ngminhat_knowledge.ClipboardBlueprint">
+        <div data-embedded="clipboard" data-oe-protected="true" contenteditable="false">
+            <div data-embedded-editable="clipboardContent">
+                <p>Nhập nội dung mẫu để sao chép nhanh...</p>
+            </div>
+        </div>
+    </t>
+</templates>

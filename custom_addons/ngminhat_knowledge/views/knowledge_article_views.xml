@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Split-Screen Notion-like Knowledge Workspace Form View -->
+    <record id="knowledge_article_view_form" model="ir.ui.view">
+        <field name="name">knowledge.article.view.form.workspace</field>
+        <field name="model">knowledge.article</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <form string="Kiến thức" js_class="knowledge_article_form" create="1" edit="1" delete="0">
+                <field name="name" invisible="1"/>
+                <field name="icon" invisible="1"/>
+                <field name="cover_image_id" invisible="1"/>
+                <field name="cover_image_url" invisible="1"/>
+                <field name="cover_image_position" invisible="1"/>
+                <field name="parent_id" invisible="1"/>
+                <field name="category" invisible="1"/>
+                <field name="is_locked" invisible="1"/>
+                <field name="full_width" invisible="1"/>
+                <field name="is_user_favorite" invisible="1"/>
+                <field name="user_has_write_access" invisible="1"/>
+                <field name="user_can_read" invisible="1"/>
+                <field name="active" invisible="1"/>
+                <field name="to_delete" invisible="1"/>
+                <field name="last_edition_uid" invisible="1"/>
+                <field name="last_edition_date" invisible="1"/>
+                <sheet>
+                    <field
+                        name="body"
+                        widget="knowledge_html"
+                        nolabel="1"
+                        class="o_knowledge_form_body"
+                        readonly="is_locked or not user_has_write_access"
+                        options="{'collaborative': false}"
+                    />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- All Articles Search List View (matching Screenshot 2) -->
+    <record id="knowledge_article_view_list" model="ir.ui.view">
+        <field name="name">knowledge.article.view.list</field>
+        <field name="model">knowledge.article</field>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <list string="Bài viết" default_order="write_date desc, id desc" sample="1">
+                <field name="icon" string=" " optional="show"/>
+                <field name="name" string="Tên"/>
+                <field name="is_user_favorite" string=" " widget="boolean_favorite" nolabel="1"/>
+                <field name="parent_id" string="Bài viết chính"/>
+                <field name="create_uid" string="Được tạo bởi" widget="many2one_avatar_user"/>
+                <field name="create_date" string="Được tạo vào"/>
+                <field name="category" string="Phân loại" optional="hide"/>
+                <field name="is_locked" string="Đã khóa" optional="hide"/>
+                <field name="last_edition_date" string="Cập nhật gần nhất" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Kanban View for Search Switcher -->
+    <record id="knowledge_article_view_kanban" model="ir.ui.view">
+        <field name="name">knowledge.article.view.kanban</field>
+        <field name="model">knowledge.article</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="icon"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="category"/>
+                <field name="is_user_favorite"/>
+                <field name="is_locked"/>
+                <field name="create_uid"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                            <div class="d-flex align-items-center gap-2 min-width-0">
+                                <span class="fs-5" t-esc="record.icon.value or '📄'"/>
+                                <field name="name" class="fw-bold text-truncate"/>
+                            </div>
+                            <field name="is_user_favorite" widget="boolean_favorite" nolabel="1"/>
+                        </div>
+                        <div t-if="record.parent_id.raw_value" class="small text-muted mb-2 text-truncate">
+                            <i class="fa fa-folder-open-o me-1" title="Bài viết chính"/>
+                            <field name="parent_id"/>
+                        </div>
+                        <footer class="pt-1 border-top d-flex align-items-center justify-content-between">
+                            <field name="category" widget="badge"/>
+                            <div class="d-flex align-items-center gap-1">
+                                <i t-if="record.is_locked.raw_value" class="fa fa-lock text-warning" title="Đã khóa"/>
+                                <field name="create_uid" widget="many2one_avatar_user"/>
+                            </div>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Trash List View -->
+    <record id="knowledge_article_view_trash_list" model="ir.ui.view">
+        <field name="name">knowledge.article.view.trash.list</field>
+        <field name="model">knowledge.article</field>
+        <field name="priority" eval="20"/>
+        <field name="arch" type="xml">
+            <list string="Thùng rác" create="0" edit="0" default_order="write_date desc">
+                <field name="icon" string=" "/>
+                <field name="name" string="Tên bài viết"/>
+                <field name="parent_id" string="Bài viết chính"/>
+                <field name="category" string="Phân loại"/>
+                <field name="write_uid" string="Người xóa" widget="many2one_avatar_user"/>
+                <field name="write_date" string="Thời gian xóa"/>
+                <button
+                    name="action_restore_from_trash"
+                    type="object"
+                    string="Khôi phục"
+                    icon="fa-undo"
+                    class="btn-link text-success"
+                />
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="knowledge_article_view_search" model="ir.ui.view">
+        <field name="name">knowledge.article.view.search</field>
+        <field name="model">knowledge.article</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm bài viết">
+                <field name="name" string="Tiêu đề" filter_domain="['|', ('name', 'ilike', self), ('body', 'ilike', self)]"/>
+                <field name="parent_id" string="Bài viết chính"/>
+                <field name="create_uid" string="Người tạo"/>
+                <filter string="Yêu thích" name="favorites" domain="[('is_user_favorite', '=', True)]"/>
+                <separator/>
+                <filter string="Không gian làm việc" name="workspace" domain="[('category', '=', 'workspace')]"/>
+                <filter string="Chia sẻ" name="shared" domain="[('category', '=', 'shared')]"/>
+                <filter string="Riêng tư" name="private" domain="[('category', '=', 'private')]"/>
+                <separator/>
+                <filter string="Chỉ bài viết chính" name="not_item" domain="[('is_article_item', '=', False)]"/>
+                <filter string="Đã khóa" name="locked" domain="[('is_locked', '=', True)]"/>
+                <separator/>
+                <filter string="Trong thùng rác" name="trashed" domain="[('active', '=', False), ('is_template', '=', False)]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Bài viết chính" name="group_parent" context="{'group_by': 'parent_id'}"/>
+                    <filter string="Phân loại" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Người tạo" name="group_creator" context="{'group_by': 'create_uid'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Server Action Entrypoint for Workspace Home -->
+    <record id="action_knowledge_home_server" model="ir.actions.server">
+        <field name="name">Kiến thức - Trang chủ</field>
+        <field name="model_id" ref="model_knowledge_article"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_knowledge_home()</field>
+    </record>
+
+    <!-- Window Action: All Articles Search (List / Kanban / Form) -->
+    <record id="action_knowledge_articles_search" model="ir.actions.act_window">
+        <field name="name">Bài viết</field>
+        <field name="res_model">knowledge.article</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('active', '=', True), ('is_template', '=', False)]</field>
+        <field name="context">{'search_default_not_item': 1}</field>
+        <field name="search_view_id" ref="knowledge_article_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có bài viết nào trong cơ sở kiến thức
+            </p>
+            <p>
+                Tạo bài viết mới để chia sẻ quy trình, tài liệu và hướng dẫn cho đội ngũ.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_knowledge_articles_search_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="knowledge_article_view_list"/>
+        <field name="act_window_id" ref="action_knowledge_articles_search"/>
+    </record>
+
+    <record id="action_knowledge_articles_search_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="knowledge_article_view_kanban"/>
+        <field name="act_window_id" ref="action_knowledge_articles_search"/>
+    </record>
+
+    <record id="action_knowledge_articles_search_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="knowledge_article_view_form"/>
+        <field name="act_window_id" ref="action_knowledge_articles_search"/>
+    </record>
+
+    <!-- Window Action: Trash -->
+    <record id="action_knowledge_trash" model="ir.actions.act_window">
+        <field name="name">Thùng rác Kiến thức</field>
+        <field name="res_model">knowledge.article</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('active', '=', False), ('is_template', '=', False)]</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="search_view_id" ref="knowledge_article_view_search"/>
+    </record>
+
+    <record id="action_knowledge_trash_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="knowledge_article_view_trash_list"/>
+        <field name="act_window_id" ref="action_knowledge_trash"/>
+    </record>
+
+    <record id="action_knowledge_trash_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="knowledge_article_view_form"/>
+        <field name="act_window_id" ref="action_knowledge_trash"/>
+    </record>
+</odoo>
