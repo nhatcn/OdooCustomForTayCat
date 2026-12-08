@@ -468,7 +468,10 @@ class NgminhatTaycatAiEngine(models.AbstractModel):
         tokens = [t.strip() for t in re.split(r"\s+", (query_str or "").strip()) if t.strip()]
         if not tokens:
             return []
-        search_fields = [f for f in ("name", "default_code", "barcode", "ref") if f in Model._fields and Model._fields[f].store]
+        search_fields = [
+            f for f in ("name", "default_code", "barcode", "ref")
+            if f in Model._fields and (Model._fields[f].store or Model._fields[f].inherited or Model._fields[f].search)
+        ]
         if not search_fields:
             return []
         dom = []
