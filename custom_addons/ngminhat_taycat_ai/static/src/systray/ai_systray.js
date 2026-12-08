@@ -34,6 +34,7 @@ export class AiSystray extends Component {
         });
 
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
+            this.render();
             if (this.state.open) {
                 this.refreshScreenContext();
             }
@@ -54,6 +55,10 @@ export class AiSystray extends Component {
         };
         window.addEventListener("keydown", this._onKeydown);
         onWillUnmount(() => window.removeEventListener("keydown", this._onKeydown));
+    }
+
+    get isFullWorkspace() {
+        return this.actionService.currentController?.action?.tag === "ngminhat_taycat_ai.workspace";
     }
 
     async refreshScreenContext() {

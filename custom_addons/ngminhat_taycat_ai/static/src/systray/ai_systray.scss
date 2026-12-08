@@ -11,23 +11,77 @@
     }
 }
 
+.o_ai_bubble_launcher {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    height: 48px;
+    min-width: 48px;
+    padding: 0 16px;
+    border-radius: 999px;
+    z-index: 1055;
+    background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.38) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, width 0.16s ease;
+
+    &:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 12px 28px rgba(15, 118, 110, 0.48) !important;
+        color: #ffffff;
+    }
+
+    &.is-open {
+        width: 48px;
+        padding: 0;
+        background: #0f172a;
+    }
+
+    &.is-sending {
+        animation: oAiBubblePulse 1.4s infinite ease-in-out;
+    }
+}
+
+@keyframes oAiBubblePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.55);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(13, 148, 136, 0);
+    }
+}
+
 .o_ai_floating_drawer {
     position: fixed;
-    top: 52px;
-    right: 14px;
-    bottom: 14px;
-    width: 440px;
-    max-width: calc(100vw - 24px);
-    z-index: 1050;
-    border-radius: 14px;
+    left: 18px;
+    bottom: 76px;
+    width: 420px;
+    height: min(580px, calc(100vh - 138px));
+    max-width: calc(100vw - 32px);
+    z-index: 1054;
+    border-radius: 16px;
     background: #ffffff;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22) !important;
+    transform-origin: bottom left;
+    animation: oAiPopupIn 0.16s ease-out;
     transition: width 0.18s ease;
 
     &.is-wide {
-        width: 680px;
+        width: 660px;
+        height: min(660px, calc(100vh - 138px));
     }
 
     .o_ai_drawer_header {
         background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+    }
+}
+
+@keyframes oAiPopupIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
