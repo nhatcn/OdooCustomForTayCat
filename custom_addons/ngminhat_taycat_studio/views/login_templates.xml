@@ -24,10 +24,10 @@
     <template id="ngminhat_taycat_studio.login" inherit_id="web.login" name="Tay Cat Studio Glassmorphism Login Form" priority="20">
         <xpath expr="//div[hasclass('field-login')]" position="replace">
             <div class="mb-3 field-login">
-                <label for="login" class="form-label o_ce_login_label">Username</label>
+                <label for="login" class="form-label o_ce_login_label">Email</label>
                 <div class="o_ce_input_wrap">
-                    <i class="fa fa-user o_ce_input_icon"/>
-                    <input type="text" placeholder="Enter your username" name="login" t-att-value="login" id="login" class="form-control o_ce_login_input" required="required" autocapitalize="off" autocomplete="username"/>
+                    <i class="fa fa-envelope o_ce_input_icon"/>
+                    <input type="text" placeholder="Enter your email" name="login" t-att-value="login" id="login" class="form-control o_ce_login_input" required="required" autocapitalize="off" autocomplete="username"/>
                 </div>
             </div>
         </xpath>

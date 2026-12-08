@@ -73,7 +73,15 @@ docker exec taycat_odoo_db pg_dump -U odoo -Fc taycat_ce > /root/backup_taycat_$
    - Đảm bảo thư mục `~/taycat/docker/seed/` trên server luôn **trống** sau lần cài đầu tiên.
 
 4. **Nếu thêm một module custom hoàn toàn mới (`custom_addons/<ten_module_moi>`)**
-   - Cần bổ sung tên module vào biến `AUTO_UPGRADE_MODULES` trong `docker-compose.yml` (cả ở dev lẫn server) nếu muốn tự nâng cấp mỗi lần build, và bấm **Cập nhật danh sách ứng dụng → Cài đặt** lần đầu trong Odoo.
+   - Cần bổ sung tên module vào biến `AUTO_UPGRADE_MODULES` trong `docker-compose.yml` **cả ở máy dev lẫn file `~/taycat/docker-compose.yml` trên server** (vì `docker compose pull` không tự cập nhật file `docker-compose.yml` trên server).
+   - Danh sách hiện tại: `ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai`.
+   - Nếu trên server đã chạy `pull && up -d` trước khi sửa `AUTO_UPGRADE_MODULES` (nên `/var/lib/odoo/.last_custom_addons_hash` đã lưu hash mới), sau khi sửa `docker-compose.yml` hãy chạy thêm:
+     ```bash
+     docker exec taycat_odoo_app rm -f /var/lib/odoo/.last_custom_addons_hash
+     docker compose up -d --force-recreate odoo
+     ```
+     để `entrypoint.sh` tự chạy `-i <ten_module_moi>` mà không đụng tới DB & filestore.
+   - Lưu ý: các thông số cấu hình theo DB (`ir.config_parameter`, ví dụ API key của Trợ lý AI) độc lập giữa máy dev (`localhost:8070`) và server (`https://odoo.taycat.com.vn`), nên cần nhập 1 lần trên server sau khi cài module mới.
 
 5. **Không sửa `report.url` khi xuất PDF**
    - Trong *Cài đặt → Kỹ thuật → Thông số hệ thống*:

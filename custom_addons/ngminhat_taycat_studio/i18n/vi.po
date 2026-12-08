@@ -254,8 +254,8 @@ msgstr "Nhập mật khẩu"
 
 #. module: ngminhat_taycat_studio
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
-msgid "Enter your username"
-msgstr "Nhập tên đăng nhập"
+msgid "Enter your email"
+msgstr "Nhập email"
 
 #. module: ngminhat_taycat_studio
 #. odoo-python
@@ -820,8 +820,8 @@ msgstr "Thao tác Studio không hợp lệ: %s"
 
 #. module: ngminhat_taycat_studio
 #: model_terms:ir.ui.view,arch_db:ngminhat_taycat_studio.login
-msgid "Username"
-msgstr "Tên đăng nhập"
+msgid "Email"
+msgstr "Email"
 
 #. module: ngminhat_taycat_studio
 #. odoo-javascript

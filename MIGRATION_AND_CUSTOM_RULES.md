@@ -18,6 +18,11 @@ Tài liệu này tổng hợp toàn bộ quy tắc kỹ thuật, quy ước đ�
 - **Filestore chuẩn của Odoo**: `~/.local/share/Odoo/filestore/<ten_db>`
 
 ### Lệnh khởi động chuẩn
+- **Môi trường Dev bằng Docker Compose (khuyên dùng để test đúng bản đóng gói `http://localhost:8070`)**:
+```bash
+docker compose up -d --build odoo
+```
+- **Chạy trực tiếp trên host với `odoo-venv`**:
 ```bash
 ./odoo-venv/bin/python3 ./odoo-bin --addons-path=addons,custom_addons -d taycat_ce --dev=all
 ```
@@ -107,7 +112,8 @@ Khi chuyển từ file backup `.dump` (bản EE + các module `biz_*`, `saas_*`,
 
 ## 5. Quy tắc Trang Login (`ngminhat_taycat_studio`)
 
-- **Thiết kế**: Giao diện kính mờ (glassmorphism) căn giữa, bỏ link `/web/database/manager` (`Manage Databases`), giữ nút ẩn/hiện mật khẩu và hỗ trợ OAuth/Signup chuẩn Odoo.
+- **Thiết kế**: Giao diện kính mờ (glassmorphism) căn giữa, bỏ link `/web/database/manager` (`Manage Databases`), ô tài khoản dùng nhãn/icon/placeholder **`Email`** (`fa-envelope`, `Enter your email`, đồng bộ bản dịch tiếng Việt trong `i18n/vi.po`), giữ nút ẩn/hiện mật khẩu và hỗ trợ OAuth/Signup chuẩn Odoo.
+- **Nạp JS (`web.assets_frontend_lazy`)**: Trang `/web/login` nạp `web.assets_frontend` dạng lazy qua `lazyloader.js` sau `window.load`. Mọi script trong `static/src/login/login.js` phải dùng event delegation trực tiếp trên `document` (không bọc trong `DOMContentLoaded`).
 - **Màu chủ đạo**: Xanh lá thương hiệu Tây Cát **`#0c7c3f`** (hover `#096332`, link nhấn `#6ee7b7`).
 - **Độ mờ & Autofill**:
   - Card dùng `background: rgba(255, 255, 255, 0.10)` và `backdrop-filter: blur(28px) saturate(140%)` để giảm tông xám và tăng độ mờ kính.
@@ -119,7 +125,21 @@ Khi chuyển từ file backup `.dump` (bản EE + các module `biz_*`, `saas_*`,
 
 ---
 
-## 6. Cách chạy Script khi có Backup DB mới
+## 6. Quy tắc `ngminhat_knowledge` & `ngminhat_taycat_ai`
+
+- **Kiến thức (`ngminhat_knowledge`)**:
+  - Tái sử dụng nguyên bảng dữ liệu Knowledge cũ (`knowledge_article`, `knowledge_cover`, `knowledge_article_member`, `knowledge_article_favorite`, `knowledge_article_stage`, `knowledge_article_template_category`) và ảnh đính kèm qua `/web/image/`.
+  - Nếu cần trích xuất/nạp lại riêng dữ liệu Knowledge từ file dump cũ, dùng [`scripts/restore_knowledge_from_dump.py`](file:///home/ngminhat/odoo/scripts/restore_knowledge_from_dump.py); ngoài ra [`docker/entrypoint.sh`](file:///home/ngminhat/odoo/docker/entrypoint.sh) hỗ trợ tự nạp `/seed/knowledge_restore.sql.gz` nếu bảng `knowledge_article` chưa tồn tại.
+- **Trợ lý AI (`ngminhat_taycat_ai`)**:
+  - Hỗ trợ đa nhà cung cấp (`gemini`, `openai`, `anthropic`, `openai_compatible`) với thông số cấu hình lưu theo từng database trong `ir.config_parameter` (`ngminhat_taycat_ai.provider`, `ngminhat_taycat_ai.api_key`, `ngminhat_taycat_ai.model`, `ngminhat_taycat_ai.base_url`, `ngminhat_taycat_ai.fast_mode`, ...).
+  - Model Gemini mặc định hiện tại là `gemini-3.5-flash-lite` (tránh dùng `gemini-2.5-flash` vì Google đã ngừng cấp cho user mới).
+  - Giao diện gồm nút bong bóng chat nổi ở **góc dưới bên phải** (`.o_ai_bubble_launcher` + `.o_ai_floating_drawer`, tự ẩn khi mở màn hình workspace toàn phần `ngminhat_taycat_ai.workspace`) và phím tắt `Alt+A` / icon Systray.
+  - **Bảo mật tra cứu**: Chỉ đọc (**read-only**) theo đúng phân quyền `self.env` của user đang đăng nhập, chặn toàn bộ `BLOCKED_MODELS` (`ir.config_parameter`, `ir.mail_server`, ...) và các trường khớp `SECRET_FIELD_PATTERNS` (`password`, `secret`, `token`, `api_key`, ...).
+- **Lưu ý SCSS (`libsass`) cho mọi custom module**: Odoo 18 biên dịch SCSS bằng `libsass`, không dùng hàm CSS `min(px, calc(...))` hay `max(px, calc(...))` — phải tách thành `height` + `max-height` (hoặc `width` + `max-width`).
+
+---
+
+## 7. Cách chạy Script khi có Backup DB mới
 
 Khi có bộ backup mới cùng định dạng (1 thư mục chứa 1 file `.dump` và 1 thư mục `filestore*`):
 
