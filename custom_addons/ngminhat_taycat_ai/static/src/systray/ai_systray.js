@@ -121,7 +121,7 @@ export class AiSystray extends Component {
         this.state.activeContext.enabled = !this.state.activeContext.enabled;
     }
 
-    async onSend(promptText) {
+    async onSend(promptText, opts = {}) {
         if (this.state.sending) {
             return;
         }
@@ -152,7 +152,12 @@ export class AiSystray extends Component {
                 "ngminhat.taycat.ai.conversation",
                 "send_user_message",
                 [[this.state.conversation.id], promptText],
-                { context_model: cModel, context_res_id: cResId, context_label: cLabel }
+                {
+                    context_model: cModel,
+                    context_res_id: cResId,
+                    context_label: cLabel,
+                    fast_mode: opts.fastMode !== undefined ? Boolean(opts.fastMode) : true,
+                }
             );
             this.state.conversation = updated;
             this.env.bus.trigger("TAYCAT_AI:UPDATED", { conversationId: updated.id });

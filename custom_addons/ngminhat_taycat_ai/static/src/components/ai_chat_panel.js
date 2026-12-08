@@ -46,6 +46,7 @@ export class AiChatPanel extends Component {
         this.state = useState({
             draft: "",
             expandedTraces: new Set(),
+            fastMode: this.props.status?.fast_mode !== false,
         });
         this.quickPrompts = QUICK_PROMPTS;
 
@@ -92,13 +93,17 @@ export class AiChatPanel extends Component {
         }
     }
 
+    toggleFastMode() {
+        this.state.fastMode = !this.state.fastMode;
+    }
+
     async submitDraft() {
         const text = (this.state.draft || "").trim();
         if (!text || this.props.sending) {
             return;
         }
         this.state.draft = "";
-        await this.props.onSend(text);
+        await this.props.onSend(text, { fastMode: this.state.fastMode });
         this.inputRef.el?.focus();
     }
 
@@ -106,6 +111,6 @@ export class AiChatPanel extends Component {
         if (this.props.sending) {
             return;
         }
-        await this.props.onSend(promptText);
+        await this.props.onSend(promptText, { fastMode: this.state.fastMode });
     }
 }

@@ -131,32 +131,36 @@ class NgminhatTaycatAiEngine(models.AbstractModel):
             {
                 "name": "search_records",
                 "description": (
-                    "Tìm và đọc bản ghi từ một model Odoo theo đúng quyền user hiện tại (chỉ đọc). "
-                    "Dùng domain_json dạng chuỗi JSON mảng điều kiện Odoo."
+                    "Tìm và đọc bản ghi từ model Odoo (chỉ đọc theo quyền user). "
+                    "Ưu tiên dùng tham số query cho tìm kiếm theo từ khóa nhiều từ (VD: query='khóm đòn')."
                 ),
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "model_name": {
                             "type": "string",
-                            "description": "Tên kỹ thuật model Odoo (VD: sale.order, product.template).",
+                            "description": "Tên kỹ thuật model Odoo (VD: sale.order, product.template, product.product).",
+                        },
+                        "query": {
+                            "type": "string",
+                            "description": "Từ khóa tìm kiếm thông minh theo từng từ trong tên/mã (VD: 'khóm đòn' tự khớp 'Khóm cuộn đòn').",
                         },
                         "domain_json": {
                             "type": "string",
-                            "description": "Chuỗi JSON mảng domain Odoo, VD: '[[\"state\",\"=\",\"sale\"]]' hoặc '[]'.",
+                            "description": "Chuỗi JSON mảng domain Odoo bổ sung, VD: '[[\"state\",\"=\",\"sale\"]]' hoặc '[]'.",
                         },
                         "fields": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "description": "Danh sách tên field cần lấy (tối đa ~12 field gọn nhẹ).",
+                            "description": "Danh sách field gọn nhẹ cần lấy.",
                         },
                         "order": {
                             "type": "string",
-                            "description": "Chuỗi sắp xếp, VD: 'id desc' hoặc 'date_order desc'.",
+                            "description": "Chuỗi sắp xếp, VD: 'id desc' hoặc 'name asc'.",
                         },
                         "limit": {
                             "type": "integer",
-                            "description": "Số bản ghi tối đa trả về (mặc định 15, tối đa 40).",
+                            "description": "Số bản ghi tối đa (mặc định 25, tối đa 40).",
                         },
                     },
                     "required": ["model_name"],
@@ -328,18 +332,17 @@ class NgminhatTaycatAiEngine(models.AbstractModel):
             field = fdict[fname]
             val = rec[fname]
             if field.type == "many2one":
-                row[fname] = {"id": val.id, "name": val.display_name} if val else False
+                row[fname] = f"{val.display_name} (#{val.id})" if val else False
             elif field.type in ("one2many", "many2many"):
-                ids = val.ids[:10]
-                row[fname] = {"count": len(val), "items": [{"id": x.id, "name": x.display_name} for x in val[:8]]}
+                row[fname] = f"[{len(val)} mục: {', '.join(x.display_name for x in val[:5])}]" if val else "[]"
             elif field.type == "selection":
                 sel_fn = field.selection(rec) if callable(field.selection) else field.selection
                 sel_map = dict(sel_fn or [])
                 row[fname] = sel_map.get(val, val)
             elif field.type == "html":
-                row[fname] = _strip_html(val, limit=700)
+                row[fname] = _strip_html(val, limit=450)
             elif field.type == "text":
-                row[fname] = (val or "")[:700]
+                row[fname] = (val or "")[:450]
             else:
                 row[fname] = _json_safe(val)
         return row
@@ -461,14 +464,60 @@ class NgminhatTaycatAiEngine(models.AbstractModel):
             "fields": fields_info,
         }, f"Mô tả {len(fields_info)} trường của {Model._name}"
 
+    def _build_word_query_domain(self, Model, query_str):
+        tokens = [t.strip() for t in re.split(r"\s+", (query_str or "").strip()) if t.strip()]
+        if not tokens:
+            return []
+        search_fields = [f for f in ("name", "default_code", "barcode", "ref") if f in Model._fields and Model._fields[f].store]
+        if not search_fields:
+            return []
+        dom = []
+        for tok in tokens[:6]:
+            if len(search_fields) == 1:
+                tok_dom = [(search_fields[0], "ilike", tok)]
+            else:
+                tok_dom = expression.OR([[(sf, "ilike", tok)] for sf in search_fields[:2]])
+            dom = expression.AND([dom, tok_dom]) if dom else tok_dom
+        return dom
+
+    def _relax_domain_ilike(self, Model, domain):
+        """Split multi-word ilike clauses so 'khóm đòn' automatically finds 'Khóm cuộn đòn'."""
+        relaxed = []
+        changed = False
+        for leaf in domain:
+            if isinstance(leaf, (list, tuple)) and len(leaf) == 3 and leaf[1] == "ilike" and isinstance(leaf[2], str) and " " in leaf[2].strip():
+                fld = leaf[0]
+                words = [w for w in leaf[2].strip().split() if w]
+                if len(words) > 1:
+                    changed = True
+                    for w in words[:6]:
+                        relaxed.append((fld, "ilike", w))
+                    continue
+            relaxed.append(leaf)
+        return relaxed if changed else None
+
     def _tool_search_records(self, args, collected_refs):
         Model = self._validate_model(args.get("model_name"))
         domain = self._parse_domain(args.get("domain_json") or args.get("domain"))
+        query_str = (args.get("query") or "").strip()
+        if query_str:
+            q_dom = self._build_word_query_domain(Model, query_str)
+            if q_dom:
+                domain = expression.AND([domain, q_dom]) if domain else q_dom
+
         fields_list = self._safe_fields_for_model(Model, args.get("fields"))
-        limit = min(max(int(args.get("limit") or 15), 1), 40)
+        limit = min(max(int(args.get("limit") or 25), 1), 40)
         order = (args.get("order") or "id desc").strip()
 
         total = Model.search_count(domain)
+        if total == 0 and domain:
+            relaxed = self._relax_domain_ilike(Model, domain)
+            if relaxed:
+                total_relaxed = Model.search_count(relaxed)
+                if total_relaxed > 0:
+                    domain = relaxed
+                    total = total_relaxed
+
         recs = Model.search(domain, order=order, limit=limit)
         records_data = []
         for rec in recs:

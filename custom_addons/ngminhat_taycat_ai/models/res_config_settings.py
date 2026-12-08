@@ -38,8 +38,13 @@ class ResConfigSettings(models.TransientModel):
     )
     ai_max_tool_steps = fields.Integer(
         string="Số bước tra cứu tối đa",
-        default=8,
+        default=6,
         config_parameter="ngminhat_taycat_ai.max_tool_steps",
+    )
+    ai_fast_mode = fields.Boolean(
+        string="Chế độ trả lời nhanh (ưu tiên tốc độ)",
+        default=True,
+        config_parameter="ngminhat_taycat_ai.fast_mode",
     )
     ai_system_prompt_extra = fields.Char(
         string="Ghi chú riêng cho AI công ty",

@@ -57,6 +57,20 @@ def _sanitize_gemini_schema(schema):
     return cleaned
 
 
+def _build_gemini_generation_config(model, temperature, fast_mode):
+    cfg = {
+        "temperature": float(temperature),
+        "maxOutputTokens": 1600 if fast_mode else 3072,
+    }
+    low_model = (model or "").lower()
+    if fast_mode:
+        if "gemini-3" in low_model:
+            cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL", "includeThoughts": False}
+        elif "gemini-2.5" in low_model:
+            cfg["thinkingConfig"] = {"thinkingBudget": 0}
+    return cfg
+
+
 def list_provider_models(provider, api_key, base_url=""):
     """Fetch currently available model names from Gemini, OpenAI, or compatible endpoints."""
     provider = (provider or "gemini").strip()
@@ -104,10 +118,11 @@ def run_agent_loop(
     tools,
     tool_executor,
     temperature=0.2,
-    max_steps=8,
+    max_steps=6,
+    fast_mode=True,
 ):
     """
-    Execute multi-turn tool-calling loop against Gemini, OpenAI, Anthropic, or Custom API.
+    Execute multi-turn tool-calling loop with persistent HTTP Keep-Alive session.
     Returns (assistant_text, tool_traces).
     """
     provider = (provider or "gemini").strip()
@@ -120,20 +135,24 @@ def run_agent_loop(
     if not endpoint:
         raise LLMClientError("Chưa cấu hình Base URL cho nhà cung cấp Custom API.")
 
-    if provider == "gemini":
-        return _run_gemini_loop(
-            api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps
+    with requests.Session() as session:
+        if provider == "gemini":
+            return _run_gemini_loop(
+                session, api_key, model, endpoint, system_prompt, history_messages,
+                tools, tool_executor, temperature, max_steps, fast_mode
+            )
+        if provider == "anthropic":
+            return _run_anthropic_loop(
+                session, api_key, model, endpoint, system_prompt, history_messages,
+                tools, tool_executor, temperature, max_steps, fast_mode
+            )
+        return _run_openai_loop(
+            session, api_key, model, endpoint, system_prompt, history_messages,
+            tools, tool_executor, temperature, max_steps, fast_mode
         )
-    if provider == "anthropic":
-        return _run_anthropic_loop(
-            api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps
-        )
-    return _run_openai_loop(
-        api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps
-    )
 
 
-def _run_gemini_loop(api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps):
+def _run_gemini_loop(session, api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps, fast_mode):
     url = f"{endpoint}/models/{model}:generateContent"
     contents = []
     for msg in history_messages:
@@ -149,25 +168,28 @@ def _run_gemini_loop(api_key, model, endpoint, system_prompt, history_messages, 
         for t in tools
     ]
 
+    gen_cfg = _build_gemini_generation_config(model, temperature, fast_mode)
     traces = []
+
     for _step in range(max_steps + 1):
         payload = {
             "systemInstruction": {"parts": [{"text": system_prompt}]},
             "contents": contents,
-            "generationConfig": {"temperature": float(temperature)},
+            "generationConfig": dict(gen_cfg),
         }
         if gemini_decls:
             payload["tools"] = [{"functionDeclarations": gemini_decls}]
 
         try:
-            resp = requests.post(
-                url,
-                params={"key": api_key},
-                json=payload,
-                timeout=60,
-            )
+            resp = session.post(url, params={"key": api_key}, json=payload, timeout=45)
         except requests.RequestException as exc:
             raise LLMClientError(f"Lỗi kết nối Gemini API: {exc}") from exc
+
+        # Fallback if a specific model alias rejects thinkingConfig
+        if resp.status_code == 400 and "thinking" in (resp.text or "").lower() and "thinkingConfig" in gen_cfg:
+            gen_cfg.pop("thinkingConfig", None)
+            payload["generationConfig"] = dict(gen_cfg)
+            resp = session.post(url, params={"key": api_key}, json=payload, timeout=45)
 
         if resp.status_code >= 400:
             raise LLMClientError(f"Gemini API ({resp.status_code}): {_safe_json_error(resp)}")
@@ -180,7 +202,6 @@ def _run_gemini_loop(api_key, model, endpoint, system_prompt, history_messages, 
 
         cand_content = candidates[0].get("content") or {}
         parts = cand_content.get("parts") or []
-        # Echo exact model parts back (preserves thoughtSignature for Gemini 2.5+)
         contents.append({"role": "model", "parts": parts})
 
         fn_calls = [p["functionCall"] for p in parts if isinstance(p, dict) and p.get("functionCall")]
@@ -209,7 +230,7 @@ def _run_gemini_loop(api_key, model, endpoint, system_prompt, history_messages, 
     return "Đã đạt giới hạn bước tra cứu cho câu hỏi này. Vui lòng hỏi thu hẹp phạm vi hơn.", traces
 
 
-def _run_openai_loop(api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps):
+def _run_openai_loop(session, api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps, fast_mode):
     url = f"{endpoint}/chat/completions"
     headers = {"Content-Type": "application/json"}
     if api_key:
@@ -238,22 +259,22 @@ def _run_openai_loop(api_key, model, endpoint, system_prompt, history_messages, 
             "model": model,
             "messages": messages,
             "temperature": float(temperature),
+            "max_tokens": 1600 if fast_mode else 3072,
         }
         if use_tools:
             payload["tools"] = oa_tools
             payload["tool_choice"] = "auto"
 
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=60)
+            resp = session.post(url, headers=headers, json=payload, timeout=45)
         except requests.RequestException as exc:
             raise LLMClientError(f"Lỗi kết nối API ({endpoint}): {exc}") from exc
 
-        # Fallback if a custom OpenAI-compatible server (e.g. older Ollama model) doesn't support tool calling
         if resp.status_code == 400 and use_tools and "tool" in (resp.text or "").lower():
             use_tools = False
             payload.pop("tools", None)
             payload.pop("tool_choice", None)
-            resp = requests.post(url, headers=headers, json=payload, timeout=60)
+            resp = session.post(url, headers=headers, json=payload, timeout=45)
 
         if resp.status_code >= 400:
             raise LLMClientError(f"API ({resp.status_code}): {_safe_json_error(resp)}")
@@ -291,7 +312,7 @@ def _run_openai_loop(api_key, model, endpoint, system_prompt, history_messages, 
     return "Đã đạt giới hạn bước tra cứu cho câu hỏi này. Vui lòng hỏi cụ thể hơn.", traces
 
 
-def _run_anthropic_loop(api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps):
+def _run_anthropic_loop(session, api_key, model, endpoint, system_prompt, history_messages, tools, tool_executor, temperature, max_steps, fast_mode):
     url = f"{endpoint}/messages"
     headers = {
         "Content-Type": "application/json",
@@ -315,14 +336,14 @@ def _run_anthropic_loop(api_key, model, endpoint, system_prompt, history_message
             "model": model,
             "system": system_prompt,
             "messages": messages,
-            "max_tokens": 2048,
+            "max_tokens": 1600 if fast_mode else 3072,
             "temperature": float(temperature),
         }
         if ant_tools:
             payload["tools"] = ant_tools
 
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=60)
+            resp = session.post(url, headers=headers, json=payload, timeout=45)
         except requests.RequestException as exc:
             raise LLMClientError(f"Lỗi kết nối Claude API: {exc}") from exc
 

@@ -56,6 +56,12 @@
                             <field name="ai_temperature"/>
                         </setting>
 
+                        <setting id="ai_fast_mode_setting"
+                                 title="Chế độ trả lời nhanh"
+                                 help="Giảm thời gian suy luận (thinking) và tối ưu lượt truy vấn để phản hồi nhanh gấp nhiều lần.">
+                            <field name="ai_fast_mode"/>
+                        </setting>
+
                         <setting id="ai_max_steps_setting"
                                  title="Số bước tra cứu tối đa"
                                  help="Số lượt gọi tool đọc dữ liệu Odoo tối đa cho mỗi câu hỏi (mặc định 8).">

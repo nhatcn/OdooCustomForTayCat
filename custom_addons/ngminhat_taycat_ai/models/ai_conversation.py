@@ -5,15 +5,25 @@ from odoo import api, fields, models, _
 
 from ..utils.llm_client import DEFAULT_MODELS, LLMClientError, run_agent_loop
 
-SYSTEM_PROMPT_BASE = """Bạn là **Trợ lý AI Tây Cát**, trợ lý nội bộ thông minh hoạt động bên trong hệ thống Odoo 18 của Công ty TNHH Tây Cát.
+SYSTEM_PROMPT_BASE = """Bạn là **Trợ lý AI Tây Cát** bên trong Odoo 18 (Công ty TNHH Tây Cát).
 
-Nguyên tắc bắt buộc:
-1. Trả lời bằng tiếng Việt rõ ràng, lịch sự, súc tích, ưu tiên dùng bảng Markdown hoặc gạch đầu dòng khi liệt kê số liệu.
-2. Mọi số liệu nghiệp vụ (đơn hàng Odoo/TikTok/Shopee, tồn kho, lô hàng, lệnh sản xuất, mua hàng, kế toán, nhân sự, bài viết Kiến thức) **PHẢI tra cứu trực tiếp từ các tool được cung cấp** — tuyệt đối KHÔNG bịa số liệu hoặc tên bản ghi.
-3. Bạn chỉ có quyền **ĐỌC & PHÂN TÍCH** theo đúng phân quyền của user đang chat (`env.user`). Nếu user không đủ quyền đọc model nào, hãy giải thích nhẹ nhàng.
-4. Nếu câu hỏi liên quan đến màn hình/bản ghi người dùng đang mở, hãy gọi `get_current_context` trước.
-5. Khi hướng dẫn cách thao tác trong Odoo Tây Cát, dựa trên cấu trúc thực tế của hệ thống (Kiến thức, Bán hàng, TikTok, Shopee, Kho, Sản xuất, Mua hàng, Kế toán, Tay Cat Studio...).
-6. Khi liệt kê các bản ghi quan trọng tìm được, có thể ghi mã định danh hoặc tên chính xác để người dùng mở nhanh."""
+Quy tắc:
+1. Trả lời tiếng Việt ngắn gọn, rõ ràng, ưu tiên bảng Markdown hoặc gạch đầu dòng.
+2. Mọi số liệu PHẢI tra từ tool (chỉ đọc theo quyền user), không tự bịa.
+3. Gọi thẳng tool ở lượt đầu (có thể gọi song song nhiều tool cùng lúc). Dùng tham số `query` trong `search_records` khi tìm theo tên có dấu cách (VD: `query="khóm đòn"`). KHÔNG gọi `list_models`/`describe_model` cho các model phổ biến bên dưới.
+
+Model phổ biến trong hệ thống:
+- `sale.order`: Đơn bán (`name`, `order_type`='odoo'|'tiktok'|'shopee', `partner_id`, `state`='draft'|'sent'|'sale'|'cancel', `date_order`, `amount_total`, `tiktok_order_status`, `shopee_status`)
+- `sale.order.line`: Chi tiết đơn (`order_id`, `product_id`, `product_uom_qty`, `price_subtotal`)
+- `product.template` / `product.product`: Sản phẩm (`name`, `default_code`, `list_price`, `qty_available`, `virtual_available`, `categ_id`, `uom_id`)
+- `stock.quant`: Tồn kho (`product_id`, `location_id`, `quantity`, `reserved_quantity`, `lot_id`)
+- `stock.picking`: Phiếu nhập/xuất (`name`, `picking_type_id`, `partner_id`, `state`, `scheduled_date`)
+- `mrp.production`: Lệnh sản xuất (`name`, `product_id`, `product_qty`, `state`, `date_start`)
+- `purchase.order`: Đơn mua (`name`, `partner_id`, `state`, `amount_total`, `date_order`)
+- `account.move`: Hóa đơn (`name`, `move_type`, `partner_id`, `state`, `amount_total`, `amount_residual`)
+- `res.partner`: Khách hàng/NCC (`name`, `phone`, `email`, `city`)
+- `knowledge.article`: Bài viết Kiến thức (dùng `search_knowledge` / `read_knowledge_article`)
+- `tiktok.shop`, `shopee.shop`: Cấu hình shop TMĐT"""
 
 
 class NgminhatTaycatAiConversation(models.Model):
@@ -91,10 +101,12 @@ class NgminhatTaycatAiConversation(models.Model):
         provider = icp.get_param("ngminhat_taycat_ai.provider", "gemini")
         api_key = (icp.get_param("ngminhat_taycat_ai.api_key", "") or "").strip()
         model = icp.get_param("ngminhat_taycat_ai.model") or DEFAULT_MODELS.get(provider, "gemini-3.5-flash-lite")
+        fast_mode_raw = str(icp.get_param("ngminhat_taycat_ai.fast_mode", "True")).lower()
         return {
             "configured": bool(api_key or provider == "openai_compatible"),
             "provider": provider,
             "model": model,
+            "fast_mode": fast_mode_raw in ("1", "true", "yes"),
             "is_system": self.env.user.has_group("base.group_system"),
             "user_name": self.env.user.name,
             "company_name": self.env.company.name,
@@ -151,7 +163,7 @@ class NgminhatTaycatAiConversation(models.Model):
         except Exception:
             return ""
 
-    def send_user_message(self, prompt, context_model=False, context_res_id=False, context_label=False):
+    def send_user_message(self, prompt, context_model=False, context_res_id=False, context_label=False, fast_mode=None):
         """Append user prompt, run external AI + read-only tool loop, persist & return updated thread."""
         self.ensure_one()
         text = (prompt or "").strip()
@@ -182,24 +194,33 @@ class NgminhatTaycatAiConversation(models.Model):
         model_name = icp.get_param("ngminhat_taycat_ai.model") or DEFAULT_MODELS.get(provider, "gemini-3.5-flash-lite")
         base_url = icp.get_param("ngminhat_taycat_ai.base_url", "")
         temperature = float(icp.get_param("ngminhat_taycat_ai.temperature", 0.2) or 0.2)
-        max_steps = int(icp.get_param("ngminhat_taycat_ai.max_tool_steps", 8) or 8)
+        if fast_mode is None:
+            fast_mode = str(icp.get_param("ngminhat_taycat_ai.fast_mode", "True")).lower() in ("1", "true", "yes")
+        else:
+            fast_mode = bool(fast_mode)
+        default_steps = 5 if fast_mode else 8
+        max_steps = int(icp.get_param("ngminhat_taycat_ai.max_tool_steps", default_steps) or default_steps)
+        if fast_mode:
+            max_steps = min(max_steps, 5)
         extra_prompt = (icp.get_param("ngminhat_taycat_ai.system_prompt_extra", "") or "").strip()
+
+        Engine = self.env["ngminhat.taycat.ai.engine"]
+        collected_refs = []
+        context_info = {"model": context_model or self.context_model, "res_id": context_res_id or self.context_res_id}
 
         system_prompt = SYSTEM_PROMPT_BASE
         if extra_prompt:
-            system_prompt += f"\n\nGhi chú bổ sung của doanh nghiệp:\n{extra_prompt}"
-        system_prompt += f"\n\nNgười dùng đang chat: {self.env.user.name} | Công ty: {self.env.company.name}"
-        if context_model:
-            system_prompt += f"\nMàn hình đang mở: model={context_model}, res_id={context_res_id or 0} ({self.context_label or ''})"
+            system_prompt += f"\n\nGhi chú riêng:\n{extra_prompt}"
+        system_prompt += f"\nUser: {self.env.user.name} | Công ty: {self.env.company.name}"
+        if context_info.get("model"):
+            # Pre-attach active screen context so LLM doesn't spend a round-trip calling get_current_context
+            ctx_payload, _ = Engine.execute_tool("get_current_context", {}, context_info=context_info, collected_refs=collected_refs)
+            system_prompt += f"\nNgữ cảnh màn hình đang mở: {json.dumps(ctx_payload, ensure_ascii=False, default=str)[:1500]}"
 
-        # Pass last 16 messages as context window
-        recent_msgs = self.message_ids[-16:]
+        # Keep recent 8 messages to keep prompt compact and fast
+        recent_msgs = self.message_ids[-8:]
         history = [{"role": m.role, "content": m.content} for m in recent_msgs]
-
-        Engine = self.env["ngminhat.taycat.ai.engine"]
         tools = Engine.get_tool_definitions()
-        collected_refs = []
-        context_info = {"model": context_model or self.context_model, "res_id": context_res_id or self.context_res_id}
 
         t0 = time.monotonic()
         traces = []
@@ -218,6 +239,7 @@ class NgminhatTaycatAiConversation(models.Model):
                 ),
                 temperature=temperature,
                 max_steps=max_steps,
+                fast_mode=fast_mode,
             )
         except LLMClientError as exc:
             err_msg = str(exc)

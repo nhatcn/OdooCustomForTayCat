@@ -132,8 +132,9 @@
 
             <!-- Composer Bar -->
             <div class="o_ai_composer border-top p-2 bg-100 flex-shrink-0">
-                <div t-if="props.activeContext?.model" class="mb-2 d-flex align-items-center justify-content-between px-1">
+                <div class="mb-2 d-flex align-items-center justify-content-between gap-2 px-1 flex-wrap">
                     <button
+                        t-if="props.activeContext?.model"
                         type="button"
                         class="btn btn-sm py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1"
                         t-att-class="props.activeContext.enabled ? 'btn-primary' : 'btn-outline-secondary'"
@@ -141,8 +142,19 @@
                         title="Bật/tắt đính kèm màn hình đang mở cho AI"
                     >
                         <i class="fa fa-paperclip"/>
-                        <span class="text-truncate" style="max-width: 280px;" t-esc="props.activeContext.label"/>
+                        <span class="text-truncate" style="max-width: 240px;" t-esc="props.activeContext.label"/>
                         <i t-att-class="props.activeContext.enabled ? 'fa fa-check ms-1' : 'fa fa-ban ms-1'"/>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-sm py-0 px-2 rounded-pill ms-auto"
+                        t-att-class="state.fastMode ? 'btn-outline-success' : 'btn-outline-primary'"
+                        t-on-click="toggleFastMode"
+                        title="Chuyển chế độ Nhanh (tối ưu tốc độ) hoặc Suy luận sâu"
+                    >
+                        <i t-att-class="state.fastMode ? 'fa fa-bolt me-1' : 'fa fa-lightbulb-o me-1'"/>
+                        <t t-if="state.fastMode">Nhanh</t>
+                        <t t-else="">Phân tích sâu</t>
                     </button>
                 </div>
 

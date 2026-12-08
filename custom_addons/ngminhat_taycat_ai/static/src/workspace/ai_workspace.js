@@ -123,7 +123,7 @@ export class AiWorkspace extends Component {
         }
     }
 
-    async onSend(promptText) {
+    async onSend(promptText, opts = {}) {
         if (this.state.sending) {
             return;
         }
@@ -144,7 +144,8 @@ export class AiWorkspace extends Component {
             const updated = await this.orm.call(
                 "ngminhat.taycat.ai.conversation",
                 "send_user_message",
-                [[this.state.activeConversation.id], promptText]
+                [[this.state.activeConversation.id], promptText],
+                { fast_mode: opts.fastMode !== undefined ? Boolean(opts.fastMode) : true }
             );
             this.state.activeConversation = updated;
             await this.reloadList();
