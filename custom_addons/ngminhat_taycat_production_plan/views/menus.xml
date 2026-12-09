@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_ngminhat_taycat_production_plan_root"
+        name="Kế hoạch SX Mẻ"
+        web_icon="ngminhat_taycat_production_plan,static/description/icon.png"
+        sequence="42"
+        groups="ngminhat_taycat_production_plan.group_plan_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_production_plan_list"
+        name="Kế hoạch sản xuất ngày"
+        parent="menu_ngminhat_taycat_production_plan_root"
+        action="action_ngminhat_taycat_production_plan"
+        sequence="10"
+        groups="ngminhat_taycat_production_plan.group_plan_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_stock_root"
+        name="Tồn kho Kế hoạch"
+        parent="menu_ngminhat_taycat_production_plan_root"
+        sequence="20"
+        groups="ngminhat_taycat_production_plan.group_plan_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_stock_list"
+        name="Tồn hiện có (Ngoài Odoo)"
+        parent="menu_ngminhat_taycat_plan_stock_root"
+        action="action_ngminhat_taycat_plan_stock"
+        sequence="10"
+        groups="ngminhat_taycat_production_plan.group_plan_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_stock_move_list"
+        name="Lịch sử xuất / nhập tồn"
+        parent="menu_ngminhat_taycat_plan_stock_root"
+        action="action_ngminhat_taycat_plan_stock_move"
+        sequence="20"
+        groups="ngminhat_taycat_production_plan.group_plan_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_config_root"
+        name="Cấu hình"
+        parent="menu_ngminhat_taycat_production_plan_root"
+        sequence="90"
+        groups="ngminhat_taycat_production_plan.group_plan_manager"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_base_group_list"
+        name="Nhóm nền (Cấp 3) &amp; Định mức mẻ"
+        parent="menu_ngminhat_taycat_plan_config_root"
+        action="action_ngminhat_taycat_plan_base_group"
+        sequence="5"
+        groups="ngminhat_taycat_production_plan.group_plan_manager"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_flavor_list"
+        name="Vị BTP (Cấp 2) &amp; MIX 8 vị"
+        parent="menu_ngminhat_taycat_plan_config_root"
+        action="action_ngminhat_taycat_plan_flavor"
+        sequence="8"
+        groups="ngminhat_taycat_production_plan.group_plan_manager"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_plan_stage_list"
+        name="Công đoạn &amp; Danh mục BOM"
+        parent="menu_ngminhat_taycat_plan_config_root"
+        action="action_ngminhat_taycat_plan_stage"
+        sequence="10"
+        groups="ngminhat_taycat_production_plan.group_plan_manager"
+    />
+</odoo>

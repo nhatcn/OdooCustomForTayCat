@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <function model="ngminhat.taycat.plan.stage" name="ensure_default_stages"/>
+    <function model="ngminhat.taycat.plan.flavor" name="ensure_default_master_data"/>
+</odoo>

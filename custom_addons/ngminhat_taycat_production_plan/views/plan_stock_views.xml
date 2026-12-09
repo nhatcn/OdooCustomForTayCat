@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_plan_stock_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.stock.list</field>
+        <field name="model">ngminhat.taycat.plan.stock</field>
+        <field name="arch" type="xml">
+            <list string="Tồn kho Kế hoạch (Ngoài Odoo)" editable="bottom" decoration-danger="qty_on_hand &lt; 0">
+                <field name="stock_role" widget="badge"/>
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="uom_id"/>
+                <field name="qty_on_hand" sum="Tổng"/>
+                <field name="last_move_date"/>
+                <field name="note"/>
+                <button name="action_view_moves" type="object" string="Lịch sử" icon="fa-history"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_stock_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.stock.search</field>
+        <field name="model">ngminhat.taycat.plan.stock</field>
+        <field name="arch" type="xml">
+            <search string="Tìm tồn kế hoạch">
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <filter string="Nguyên vật liệu" name="raw" domain="[('stock_role', '=', 'raw')]"/>
+                <filter string="Bao bì" name="packaging" domain="[('stock_role', '=', 'packaging')]"/>
+                <filter string="BTP Đòn / Công đoạn" name="btp" domain="[('stock_role', 'in', ('batch', 'stage'))]"/>
+                <filter string="Thành phẩm" name="finished" domain="[('stock_role', '=', 'finished')]"/>
+                <filter string="Tồn âm" name="negative" domain="[('qty_on_hand', '&lt;', 0)]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Nhóm tồn" name="grp_role" context="{'group_by': 'stock_role'}"/>
+                    <filter string="Danh mục" name="grp_categ" context="{'group_by': 'categ_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_stock_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.stock.form</field>
+        <field name="model">ngminhat.taycat.plan.stock</field>
+        <field name="arch" type="xml">
+            <form string="Tồn kho kế hoạch">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="move_count" widget="statinfo" string="Giao dịch"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="categ_id"/>
+                            <field name="stock_role"/>
+                        </group>
+                        <group>
+                            <field name="qty_on_hand"/>
+                            <field name="uom_id"/>
+                            <field name="last_move_date"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lịch sử xuất / nhập">
+                            <field name="move_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="move_type" widget="badge"/>
+                                    <field name="qty_change"/>
+                                    <field name="qty_after"/>
+                                    <field name="plan_id"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_stock_move_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.stock.move.list</field>
+        <field name="model">ngminhat.taycat.plan.stock.move</field>
+        <field name="arch" type="xml">
+            <list string="Nhật ký xuất/nhập tồn kế hoạch" create="false" edit="false">
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="uom_id"/>
+                <field name="move_type" widget="badge"/>
+                <field name="qty_change" decoration-danger="qty_change &lt; 0" decoration-success="qty_change &gt; 0"/>
+                <field name="qty_after"/>
+                <field name="plan_id"/>
+                <field name="user_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plan_stock" model="ir.actions.act_window">
+        <field name="name">Tồn kho Kế hoạch (Ngoài Odoo)</field>
+        <field name="res_model">ngminhat.taycat.plan.stock</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_plan_stock_search"/>
+    </record>
+
+    <record id="action_ngminhat_taycat_plan_stock_move" model="ir.actions.act_window">
+        <field name="name">Lịch sử xuất / nhập tồn</field>
+        <field name="res_model">ngminhat.taycat.plan.stock.move</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

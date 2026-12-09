@@ -1,0 +1,30 @@
+{
+    "name": "Tây Cát - Kế hoạch Sản xuất theo Mẻ",
+    "summary": "Lập kế hoạch sản xuất nhanh theo mẻ Đòn, theo dõi công đoạn, trừ tồn NVL tức thì ngoài Odoo và trừ đơn đã giao",
+    "version": "18.0.1.1.0",
+    "category": "Manufacturing",
+    "license": "LGPL-3",
+    "author": "Tay Cat",
+    "depends": ["sale_management", "mrp", "stock", "mail"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/ir_sequence_data.xml",
+        "data/master_seed.xml",
+        "views/plan_stage_views.xml",
+        "views/plan_master_views.xml",
+        "views/plan_stock_views.xml",
+        "wizard/select_orders_wizard_views.xml",
+        "views/production_plan_views.xml",
+        "views/menus.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "ngminhat_taycat_production_plan/static/src/scss/plan_form.scss",
+        ],
+    },
+    "post_init_hook": "post_init_hook",
+    "installable": True,
+    "application": True,
+    "auto_install": False,
+}

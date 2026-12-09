@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_production_plan_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.production.plan.list</field>
+        <field name="model">ngminhat.taycat.production.plan</field>
+        <field name="arch" type="xml">
+            <list string="Kế hoạch sản xuất theo mẻ">
+                <field name="name"/>
+                <field name="plan_date"/>
+                <field name="order_count" string="Số đơn"/>
+                <field name="pending_order_count" string="Chờ giao"/>
+                <field name="delivered_order_count" string="Đã giao"/>
+                <field name="total_remaining_kg" string="KL còn giao (kg)" sum="Tổng KL còn giao"/>
+                <field name="total_batches_order" string="Tổng mẻ" sum="Tổng mẻ đơn"/>
+                <field name="total_batches_remaining" string="Mẻ còn lại" sum="Tổng mẻ còn lại"/>
+                <field name="total_pan_hours_remaining" string="Giờ chảo còn" sum="Tổng giờ chảo"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'confirmed'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_production_plan_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.production.plan.form</field>
+        <field name="model">ngminhat.taycat.production.plan</field>
+        <field name="arch" type="xml">
+            <form string="Kế hoạch sản xuất theo mẻ" class="ngminhat_taycat_plan_form">
+                <header>
+                    <button name="action_open_select_orders" type="object" string="Chọn đơn"
+                            class="btn-primary" invisible="state in ('done', 'cancel')"/>
+                    <button name="action_compute_plan" type="object" string="Tính lại"
+                            class="btn-secondary" invisible="state in ('done', 'cancel')"/>
+                    <button name="action_confirm" type="object" string="Chốt &amp; Trừ NVL"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Bắt đầu SX"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_done" type="object" string="Hoàn thành"
+                            class="btn-success" invisible="state not in ('confirmed', 'in_progress')"/>
+                    <button name="action_cancel" type="object" string="Hủy &amp; Hoàn tác tồn"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_reset_draft" type="object" string="Đưa về Nháp"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_mos" type="object" class="oe_stat_button" icon="fa-industry"
+                                invisible="mo_count == 0">
+                            <field name="mo_count" widget="statinfo" string="MO truy xuất"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group col="3">
+                        <field name="plan_date" string="Ngày kế hoạch"/>
+                        <field name="delivery_cutoff_date" string="Mốc trừ đã giao"/>
+                        <field name="user_id" string="Người lập"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+
+                    <div class="ngminhat_plan_kpi_grid">
+                        <div class="ngminhat_plan_kpi_card">
+                            <div class="kpi_label">Đơn hàng</div>
+                            <div class="kpi_value">
+                                <field name="pending_order_count" class="oe_inline"/> chờ /
+                                <field name="order_count" class="oe_inline"/> đơn
+                            </div>
+                            <div class="kpi_sub">
+                                Đang soạn: <field name="preparing_order_count" class="oe_inline"/> |
+                                Đã giao: <field name="delivered_order_count" class="oe_inline"/>
+                            </div>
+                        </div>
+                        <div class="ngminhat_plan_kpi_card">
+                            <div class="kpi_label">Khối lượng còn phải giao</div>
+                            <div class="kpi_value">
+                                <field name="total_remaining_kg" class="oe_inline"/> kg
+                            </div>
+                            <div class="kpi_sub">
+                                Trong đó MIX 8 vị: <field name="total_mix8_kg" class="oe_inline"/> kg
+                            </div>
+                        </div>
+                        <div class="ngminhat_plan_kpi_card">
+                            <div class="kpi_label">Số mẻ cần xào (Cấp 3)</div>
+                            <div class="kpi_value">
+                                <field name="total_batches_remaining" class="oe_inline"/> mẻ còn lại
+                            </div>
+                            <div class="kpi_sub">
+                                Tổng theo đơn: <field name="total_batches_order" class="oe_inline"/> mẻ
+                            </div>
+                        </div>
+                        <div class="ngminhat_plan_kpi_card">
+                            <div class="kpi_label">Thời gian chảo còn lại</div>
+                            <div class="kpi_value">
+                                <field name="total_pan_hours_remaining" class="oe_inline"/> giờ
+                            </div>
+                            <div class="kpi_sub">Tự trừ theo Nhật ký SX</div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="1. Lịch xào theo Mẻ (Cấp 3)" name="tab_cap3">
+                            <p class="text-muted small mb-2">
+                                Sửa trực tiếp <b>Định mức (kg/mẻ)</b> nếu cần — hệ thống tự tính <b>Mẻ còn lại</b> và <b>Giờ chảo</b>. Bấm <b>Tạo MO</b> nếu cần lệnh truy xuất nguồn gốc.
+                            </p>
+                            <field name="base_line_ids">
+                                <list string="Lịch xào theo nhóm nền" editable="bottom" create="0" delete="0"
+                                      decoration-muted="kg_total_needed == 0">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="base_group_id" readonly="1" string="Nhóm nền"/>
+                                    <field name="kg_total_needed" readonly="1" sum="Tổng cần"/>
+                                    <field name="kg_per_batch"/>
+                                    <field name="batches_theoretical" readonly="1" optional="hide"/>
+                                    <field name="batches_total_order" readonly="1" sum="Tổng mẻ đơn"/>
+                                    <field name="minutes_per_batch" optional="hide"/>
+                                    <field name="pan_hours_order" readonly="1" sum="Giờ chảo đơn" optional="hide"/>
+                                    <field name="batches_cooked" readonly="1" sum="Đã xào"/>
+                                    <field name="kg_journal_stock" readonly="1" sum="Tồn NK"/>
+                                    <field name="kg_remaining_to_cook" readonly="1" sum="Còn phải xào" decoration-bf="1"/>
+                                    <field name="batches_remaining" readonly="1" sum="Tổng mẻ còn"
+                                           decoration-danger="batches_remaining &gt; 0" decoration-bf="1"/>
+                                    <field name="pan_hours_remaining" readonly="1" sum="Tổng giờ chảo"/>
+                                    <field name="note" optional="hide"/>
+                                    <button name="action_create_mo" type="object" string="Tạo MO" icon="fa-plus-circle"
+                                            class="btn-link" invisible="batches_remaining == 0"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="2. BTP theo Vị (Cấp 2)" name="tab_cap2">
+                            <p class="text-muted small mb-2">
+                                Tự chia túi <b>MIX 8 vị</b> cho 8 vị thành viên. <b>Tồn NK = Đã làm − Đã giao</b>; <b>Còn phải xào = Tổng cần − Tồn NK</b>. Bật thêm cột ở dấu 3 chấm góc phải nếu cần xem tách hàng Sá/đóng gói nhỏ.
+                            </p>
+                            <field name="flavor_line_ids">
+                                <list string="BTP theo vị" editable="bottom" create="0" delete="0"
+                                      decoration-muted="kg_total_needed == 0 and kg_done_total == 0">
+                                    <field name="base_group_id" readonly="1" string="Nhóm nền"/>
+                                    <field name="flavor_id" readonly="1" string="Vị BTP"/>
+                                    <field name="kg_direct" readonly="1" string="Đơn lẻ (kg)" sum="Đơn lẻ"/>
+                                    <field name="is_in_mix8" readonly="1" optional="hide"/>
+                                    <field name="kg_from_mix" readonly="1" string="Từ MIX 8 (kg)" sum="Từ MIX 8"/>
+                                    <field name="kg_total_needed" readonly="1" string="Tổng cần (kg)" sum="Tổng cần" decoration-bf="1"/>
+                                    <field name="kg_sa_needed" readonly="1" sum="Sá/kg" optional="hide"/>
+                                    <field name="kg_small_pack" readonly="1" sum="Đóng gói nhỏ" optional="hide"/>
+                                    <field name="kg_done_total" readonly="1" string="Đã làm (kg)" sum="Đã làm"/>
+                                    <field name="kg_cooked_rolled" readonly="1" sum="Đã xào-cán" optional="hide"/>
+                                    <field name="kg_machined_sa" readonly="1" sum="Đã chạy máy" optional="hide"/>
+                                    <field name="kg_delivered_since" readonly="1" string="Đã giao (kg)" sum="Đã giao"/>
+                                    <field name="kg_journal_stock" readonly="1" string="Tồn NK (kg)" sum="Tồn NK"/>
+                                    <field name="kg_remaining_to_cook" readonly="1" string="Còn phải xào (kg)" sum="Còn phải xào"
+                                           decoration-danger="kg_remaining_to_cook &gt; 0" decoration-bf="1"/>
+                                    <field name="kg_sa_remaining" readonly="1" sum="Sá còn chạy máy" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="3. Nhật ký SX" name="tab_journal">
+                            <p class="text-muted small mb-2">
+                                Công nhân nhập sản lượng hằng ngày. Để trống <b>KL cân thực tế</b> hệ thống tự nhân <b>Số mẻ × Định mức (Cấp 3)</b>. Chọn <b>Không</b> ở cột Trừ nội địa nếu làm đơn gia công/xuất khẩu.
+                            </p>
+                            <field name="journal_ids">
+                                <list string="Nhật ký sản xuất" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="stage_type"/>
+                                    <field name="base_group_id"/>
+                                    <field name="flavor_id"/>
+                                    <field name="batches" sum="Tổng mẻ"/>
+                                    <field name="qty_recorded_kg" string="KL cân thực tế (kg)" sum="Tổng KL cân"/>
+                                    <field name="qty_computed_kg" readonly="1" string="KL tính (kg)" sum="Tổng KL tính" decoration-bf="1"/>
+                                    <field name="deduct_domestic" string="Trừ nội địa"/>
+                                    <field name="note"/>
+                                    <field name="user_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="4. Đơn hàng" name="tab_orders">
+                            <p class="text-muted small mb-2">
+                                Chuyển sang <b>Đã giao</b> hoặc <b>Hủy</b> để tự rút khỏi nhu cầu sản xuất và tự trừ tồn thành phẩm kế hoạch.
+                            </p>
+                            <field name="order_ids">
+                                <list string="Theo dõi đơn hàng" editable="bottom">
+                                    <field name="order_id" string="Đơn hàng"/>
+                                    <field name="partner_id" string="Khách hàng"/>
+                                    <field name="date_order" string="Ngày đặt"/>
+                                    <field name="line_count" sum="Tổng dòng" optional="hide"/>
+                                    <field name="total_ordered_kg" string="KL đặt (kg)" sum="Tổng KL đặt"/>
+                                    <field name="include_in_calc" optional="hide"/>
+                                    <field name="delivery_state" string="Trạng thái" widget="badge"
+                                           decoration-info="delivery_state == 'preparing'"
+                                           decoration-success="delivery_state == 'delivered'"
+                                           decoration-muted="delivery_state == 'cancel'"/>
+                                    <field name="delivery_date"/>
+                                    <field name="delivery_note" string="Ghi chú"/>
+                                    <field name="updated_by_id" optional="hide"/>
+                                    <field name="delivered_deducted" optional="hide"/>
+                                    <button name="action_mark_delivered" type="object" string="Giao xong"
+                                            icon="fa-check" class="btn-link" invisible="delivery_state == 'delivered'"/>
+                                    <button name="action_unmark_delivered" type="object" string="Hoàn tác"
+                                            icon="fa-undo" class="btn-link" invisible="delivery_state != 'delivered'"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="5. Thành phẩm (Cấp 1)" name="tab_cap1">
+                            <p class="text-muted small mb-2">
+                                Tổng hợp theo SKU từ các đơn hàng. Có thể sửa trực tiếp <b>KL/ĐV (kg)</b> nếu quy cách thực tế khác mặc định.
+                            </p>
+                            <field name="demand_line_ids">
+                                <list string="Thành phẩm theo SKU" editable="bottom" create="0" delete="0"
+                                      decoration-muted="qty_remaining == 0">
+                                    <field name="prod_group" string="Nhóm" widget="badge"
+                                           decoration-success="prod_group == 'roll'"
+                                           decoration-info="prod_group == 'sandwich'"
+                                           decoration-warning="prod_group == 'tyty'"
+                                           decoration-muted="prod_group == 'trade'" readonly="1"/>
+                                    <field name="default_code" readonly="1" string="Mã"/>
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="flavor_id" readonly="1" string="Vị"/>
+                                    <field name="is_mix8" readonly="1" optional="hide"/>
+                                    <field name="is_sa_bulk" readonly="1" optional="hide"/>
+                                    <field name="unit_weight_kg" string="KL/ĐV (kg)"/>
+                                    <field name="qty_ordered" readonly="1" string="SL đặt" sum="Tổng SL đặt"/>
+                                    <field name="kg_ordered" readonly="1" string="KL đặt (kg)" sum="Tổng KL đặt" optional="hide"/>
+                                    <field name="order_count" readonly="1" optional="hide"/>
+                                    <field name="qty_remaining" readonly="1" string="SL còn giao" sum="SL còn giao"/>
+                                    <field name="kg_remaining" readonly="1" string="KL còn giao (kg)" sum="KL còn giao" decoration-bf="1"/>
+                                    <field name="kg_delivered_since" readonly="1" sum="Đã giao từ mốc" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="6. NVL &amp; Bao bì" name="tab_materials">
+                            <p class="text-muted small mb-2">
+                                Bung định mức BOM để kiểm tra thiếu hụt và trừ tức thì vào <b>Tồn kho Kế hoạch (Ngoài Odoo)</b> khi bấm Chốt kế hoạch.
+                            </p>
+                            <field name="material_line_ids" readonly="1">
+                                <list string="NVL và Bao bì">
+                                    <field name="stock_role" string="Loại" widget="badge"
+                                           decoration-info="stock_role == 'raw'"
+                                           decoration-warning="stock_role == 'packaging'"/>
+                                    <field name="product_id" string="Vật tư / Bao bì"/>
+                                    <field name="uom_id"/>
+                                    <field name="qty_required" string="Nhu cầu đơn" sum="Tổng nhu cầu" optional="hide"/>
+                                    <field name="qty_remaining_need" string="Cần theo mẻ còn lại" sum="Cần theo mẻ còn lại" decoration-bf="1"/>
+                                    <field name="qty_deducted" string="Đã trừ tồn KH" sum="Đã trừ tồn KH"/>
+                                    <field name="plan_stock_qty" string="Tồn KH hiện có"/>
+                                    <field name="shortage_qty" string="Thiếu" decoration-danger="shortage_qty &gt; 0" sum="Tổng thiếu"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Ghi chú" name="tab_note">
+                            <field name="note" placeholder="Ghi chú thêm cho tổ xào, tổ cắt/đóng gói..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_production_plan_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.production.plan.search</field>
+        <field name="model">ngminhat.taycat.production.plan</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kế hoạch sản xuất">
+                <field name="name"/>
+                <field name="plan_date"/>
+                <field name="user_id"/>
+                <filter name="today" string="Hôm nay"
+                        domain="[('plan_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="active_plans" string="Đang thực hiện"
+                        domain="[('state', 'in', ('draft', 'confirmed', 'in_progress'))]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter name="group_date" string="Ngày kế hoạch" context="{'group_by': 'plan_date'}"/>
+                    <filter name="group_state" string="Trạng thái" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_production_plan" model="ir.actions.act_window">
+        <field name="name">Kế hoạch SX theo Mẻ</field>
+        <field name="res_model">ngminhat.taycat.production.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_production_plan_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo kế hoạch sản xuất theo mẻ &amp; 3 cấp độ
+            </p>
+            <p>
+                Chọn đơn hàng phát sinh, hệ thống tự tổng hợp Cấp 1 (Thành phẩm), Cấp 2 (BTP theo vị, tự tách MIX 8 vị), Cấp 3 (Số mẻ xào &amp; giờ chảo), Nhật ký SX công nhân và trừ tồn NVL ngoài Odoo.
+            </p>
+        </field>
+    </record>
+</odoo>

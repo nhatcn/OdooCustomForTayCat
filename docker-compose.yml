@@ -31,7 +31,7 @@ services:
       USER: ${POSTGRES_USER:-odoo}
       PASSWORD: ${POSTGRES_PASSWORD:-odoo}
       ODOO_DB_NAME: ${ODOO_DB_NAME:-taycat_ce}
-      AUTO_UPGRADE_MODULES: ${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai}
+      AUTO_UPGRADE_MODULES: ${AUTO_UPGRADE_MODULES:-ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai,ngminhat_taycat_production_plan}
     ports:
       - "${ODOO_HOST_PORT:-8070}:8069"
     volumes:

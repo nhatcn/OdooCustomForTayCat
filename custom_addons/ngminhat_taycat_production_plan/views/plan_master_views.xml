@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_plan_base_group_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.base.group.list</field>
+        <field name="model">ngminhat.taycat.plan.base.group</field>
+        <field name="arch" type="xml">
+            <list string="Nhóm nền sản xuất (Cấp 3)" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="kg_per_batch"/>
+                <field name="minutes_per_batch"/>
+                <field name="bom_id"/>
+                <field name="note"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_base_group_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.base.group.form</field>
+        <field name="model">ngminhat.taycat.plan.base.group</field>
+        <field name="arch" type="xml">
+            <form string="Nhóm nền (Cấp 3)">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="kg_per_batch"/>
+                            <field name="minutes_per_batch"/>
+                            <field name="bom_id"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Danh sách vị (Cấp 2)">
+                            <field name="flavor_ids">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="is_in_mix8"/>
+                                    <field name="btp_don_product_id"/>
+                                    <field name="bom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plan_base_group" model="ir.actions.act_window">
+        <field name="name">Nhóm nền (Cấp 3)</field>
+        <field name="res_model">ngminhat.taycat.plan.base.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_flavor_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.flavor.list</field>
+        <field name="model">ngminhat.taycat.plan.flavor</field>
+        <field name="arch" type="xml">
+            <list string="Vị bán thành phẩm (Cấp 2)" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="base_group_id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_in_mix8"/>
+                <field name="btp_don_product_id"/>
+                <field name="bom_id"/>
+                <field name="code_prefixes"/>
+                <field name="keywords"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_flavor_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.flavor.form</field>
+        <field name="model">ngminhat.taycat.plan.flavor</field>
+        <field name="arch" type="xml">
+            <form string="Vị bán thành phẩm (Cấp 2)">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="base_group_id"/>
+                            <field name="is_in_mix8"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="btp_don_product_id"/>
+                            <field name="bom_id"/>
+                            <field name="code_prefixes"/>
+                            <field name="keywords"/>
+                        </group>
+                    </group>
+                    <group string="Ghi đè nhận diện nâng cao">
+                        <field name="category_ids" widget="many2many_tags"/>
+                        <field name="product_ids" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plan_flavor" model="ir.actions.act_window">
+        <field name="name">Vị BTP (Cấp 2)</field>
+        <field name="res_model">ngminhat.taycat.plan.flavor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

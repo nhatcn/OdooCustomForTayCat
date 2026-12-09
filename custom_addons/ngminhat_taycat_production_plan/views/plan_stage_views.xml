@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_plan_stage_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.stage.list</field>
+        <field name="model">ngminhat.taycat.plan.stage</field>
+        <field name="arch" type="xml">
+            <list string="Cấu hình công đoạn &amp; danh mục">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="role" widget="badge"/>
+                <field name="category_ids" widget="many2many_tags"/>
+                <field name="auto_explode_children"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plan_stage_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plan.stage.form</field>
+        <field name="model">ngminhat.taycat.plan.stage</field>
+        <field name="arch" type="xml">
+            <form string="Cấu hình công đoạn">
+                <header>
+                    <button name="ensure_default_stages" type="object" string="Nạp lại cấu hình mặc định Tây Cát" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="role"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="auto_explode_children"/>
+                            <field name="active"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                    <group string="Danh mục sản phẩm áp dụng">
+                        <field name="category_ids" widget="many2many_tags" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plan_stage" model="ir.actions.act_window">
+        <field name="name">Cấu hình công đoạn &amp; Mẻ</field>
+        <field name="res_model">ngminhat.taycat.plan.stage</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

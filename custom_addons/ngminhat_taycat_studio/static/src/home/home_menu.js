@@ -164,7 +164,18 @@ export class NgminhatTaycatStudioHomeMenu extends Component {
             return;
         }
         if (app.actionID) {
-            await this.menuService.selectMenu(app.id);
+            let menu = this.menuService.getMenu(app.id);
+            if (!menu) {
+                await this.menuService.reload();
+                menu = this.menuService.getMenu(app.id);
+            }
+            if (menu && menu.actionID) {
+                await this.menuService.selectMenu(menu);
+            } else {
+                await this.actionService.doAction(app.actionID, {
+                    clearBreadcrumbs: true,
+                });
+            }
         }
     }
 
