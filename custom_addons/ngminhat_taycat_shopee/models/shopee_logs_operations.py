@@ -138,13 +138,20 @@ class ShopeeQueueOrder(models.Model):
                         qty = float(item.get("model_quantity_purchased") or 1)
                         price = float(item.get("model_discounted_price") or item.get("model_original_price") or 0.0)
                         if variant:
+                            item_name = (item.get("item_name") or "").strip()
+                            model_name = (item.get("model_name") or "").strip()
+                            line_desc = (
+                                f"{item_name} ({model_name})"
+                                if item_name and model_name
+                                else (item_name or model_name or variant.display_name)
+                            )
                             line_vals.append(
                                 (
                                     0,
                                     0,
                                     {
                                         "product_id": variant.id,
-                                        "name": item.get("item_name") or variant.display_name,
+                                        "name": line_desc,
                                         "product_uom_qty": qty,
                                         "price_unit": price,
                                     },
@@ -409,6 +416,126 @@ class WizardSyncEcommerceShopee(models.Model):
             count += 1
         return count
 
+    @staticmethod
+    def _extract_stock_info(payload):
+        """Return (available_stock, reserved_stock, seller_stock_list) from v2 or legacy v1 payload."""
+        v2 = payload.get("stock_info_v2") or {}
+        summary = v2.get("summary_info") or {}
+        seller_stock = v2.get("seller_stock") or []
+        if summary or seller_stock:
+            avail = int(summary.get("total_available_stock") or 0)
+            reserved = int(summary.get("total_reserved_stock") or 0)
+            if not avail and seller_stock:
+                avail = sum(int(s.get("stock") or 0) for s in seller_stock)
+            return avail, reserved, seller_stock
+        v1_list = payload.get("stock_info") or []
+        if v1_list:
+            v1 = v1_list[0] or {}
+            return int(v1.get("normal_stock") or 0), int(v1.get("reserved_stock") or 0), []
+        return 0, 0, []
+
+    @staticmethod
+    def _resolve_model_variant_name(model, tier_variation):
+        """Build human-readable variant name from model_name or tier_variation[i].option_list[tier_index[i]]."""
+        explicit = (model.get("model_name") or "").strip()
+        parts = []
+        opt_img = None
+        for idx, opt_idx in enumerate(model.get("tier_index") or []):
+            if idx >= len(tier_variation):
+                continue
+            tier = tier_variation[idx] or {}
+            opts = tier.get("option_list") or []
+            if 0 <= int(opt_idx) < len(opts):
+                opt = opts[int(opt_idx)] or {}
+                label = (opt.get("option") or "").strip()
+                if label:
+                    parts.append(label)
+                if not opt_img and isinstance(opt.get("image"), dict) and (
+                    opt["image"].get("image_id") or opt["image"].get("image_url")
+                ):
+                    opt_img = opt["image"]
+        return explicit or " - ".join(parts), opt_img
+
+    def _sync_item_models(self, app, shop, item, base_vals):
+        """Pull variation models via /api/v2/product/get_model_list for a Shopee item with has_model=True."""
+        item_id = str(item.get("item_id") or "")
+        if not item_id or not item_id.isdigit():
+            return 0
+        res = app._call_shopee_api(
+            "GET",
+            "/api/v2/product/get_model_list",
+            shop=shop,
+            params={"item_id": int(item_id)},
+            activity="get_model_list",
+            model_name="ecommerce.product",
+        )
+        resp = res.get("response") or {}
+        tier_variation = resp.get("tier_variation") or []
+        models_list = resp.get("model") or resp.get("model_list") or []
+        is_2tier = len(tier_variation) >= 2
+
+        EcomProd = self.env["ecommerce.product"].sudo()
+        Product = self.env["product.product"].sudo()
+        count = 0
+        for model in models_list:
+            model_id = str(model.get("model_id") or "").strip()
+            if not model_id or model_id == "0":
+                continue
+            model_sku = (model.get("model_sku") or "").strip()
+            variant_name, opt_img = self._resolve_model_variant_name(model, tier_variation)
+            price_info = (model.get("price_info") or [{}])[0]
+            avail_stock, reserved_stock, seller_stock = self._extract_stock_info(model)
+            first_loc = str(seller_stock[0].get("location_id") or "") if seller_stock else ""
+
+            vals = dict(base_vals)
+            vals.update(
+                {
+                    "variant_name": variant_name or model_sku or model_id,
+                    "default_code": model_sku,
+                    "shopee_item_sku": model_sku,
+                    "shopee_variation_id": model_id,
+                    "shopee_has_model": True,
+                    "shopee_is_2tier_item": is_2tier,
+                    "shopee_currency": price_info.get("currency") or base_vals.get("shopee_currency") or "VND",
+                    "shopee_current_price": float(price_info.get("current_price") or base_vals.get("shopee_current_price") or 0.0),
+                    "shopee_original_price": float(price_info.get("original_price") or base_vals.get("shopee_original_price") or 0.0),
+                    "shopee_normal_stock": avail_stock,
+                    "shopee_reserved_stock": reserved_stock,
+                    "shopee_stock": avail_stock,
+                    "shopee_location": first_loc or base_vals.get("shopee_location") or "",
+                }
+            )
+            if opt_img:
+                img_payload = {
+                    "image_id_list": [opt_img["image_id"]] if opt_img.get("image_id") else [],
+                    "image_url_list": [opt_img["image_url"]] if opt_img.get("image_url") else [],
+                }
+                vals["shopee_images"] = json.dumps(img_payload, ensure_ascii=False)
+
+            odoo_variant = Product.search([("default_code", "=", model_sku)], limit=1) if model_sku else False
+            if odoo_variant:
+                vals["odoo_variant_id"] = odoo_variant.id
+                vals["odoo_tmpl_id"] = odoo_variant.product_tmpl_id.id
+            else:
+                vals.pop("odoo_variant_id", None)
+                vals.pop("odoo_tmpl_id", None)
+
+            existing = EcomProd.search(
+                [("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", model_id)],
+                limit=1,
+            )
+            if existing:
+                existing.write(vals)
+                rec = existing
+            else:
+                rec = EcomProd.create(vals)
+            if vals.get("shopee_images"):
+                rec._sync_lines_from_payload(force_images=True)
+            if seller_stock:
+                rec._sync_seller_stock_lines(seller_stock)
+            count += 1
+        return count
+
     def _sync_products_for_shop(self, shop):
         app = self.shop_id or shop._ensure_app()
         offset = 0
@@ -439,6 +566,7 @@ class WizardSyncEcommerceShopee(models.Model):
 
         EcomProd = self.env["ecommerce.product"].sudo()
         Product = self.env["product.product"].sudo()
+        Cat = self.env["shopee.product.category"].sudo()
         synced = 0
         for idx in range(0, len(item_ids), 50):
             batch = item_ids[idx : idx + 50]
@@ -454,24 +582,30 @@ class WizardSyncEcommerceShopee(models.Model):
                 item_id = str(item.get("item_id") or "")
                 sku = (item.get("item_sku") or "").strip()
                 price_info = (item.get("price_info") or [{}])[0]
-                stock_info = (item.get("stock_info_v2") or {}).get("summary_info") or {}
+                avail_stock, reserved_stock, seller_stock = self._extract_stock_info(item)
+                first_loc = str(seller_stock[0].get("location_id") or "") if seller_stock else ""
                 variant = Product.search([("default_code", "=", sku)], limit=1) if sku else False
                 dim = item.get("dimension") or {}
                 pre_order = item.get("pre_order") or {}
                 img_data = item.get("image") or {}
+                cat_id_ext = item.get("category_id")
+                cat_rec = Cat.search([("shopee_category_id", "=", int(cat_id_ext))], limit=1) if cat_id_ext else False
+                has_model = bool(item.get("has_model"))
                 vals = {
                     "name": item.get("item_name") or sku or item_id,
                     "default_code": sku,
                     "shopee_item_id": item_id,
                     "shopee_item_sku": sku,
+                    "shopee_variation_id": False,
                     "shopee_status": item.get("item_status") or "NORMAL",
                     "shopee_condition": item.get("condition") or "",
                     "shopee_currency": price_info.get("currency") or "VND",
                     "shopee_current_price": float(price_info.get("current_price") or 0.0),
                     "shopee_original_price": float(price_info.get("original_price") or 0.0),
-                    "shopee_normal_stock": int(stock_info.get("total_available_stock") or 0),
-                    "shopee_reserved_stock": int(stock_info.get("total_reserved_stock") or 0),
-                    "shopee_stock": int(stock_info.get("total_available_stock") or 0),
+                    "shopee_normal_stock": avail_stock,
+                    "shopee_reserved_stock": reserved_stock,
+                    "shopee_stock": avail_stock,
+                    "shopee_location": first_loc,
                     "shopee_weight": float(item.get("weight") or 0.0),
                     "shopee_package_length": int(dim.get("package_length") or 0),
                     "shopee_package_width": int(dim.get("package_width") or 0),
@@ -479,7 +613,8 @@ class WizardSyncEcommerceShopee(models.Model):
                     "shopee_is_pre_order": bool(pre_order.get("is_pre_order")),
                     "shopee_days_to_ship": int(pre_order.get("days_to_ship") or 0),
                     "shopee_images": json.dumps(img_data, ensure_ascii=False) if img_data else False,
-                    "shopee_has_model": bool(item.get("has_model")),
+                    "shopee_has_model": has_model,
+                    "shopee_category_id": cat_rec.id if cat_rec else False,
                     "shopee_id": shop.id,
                     "shop_id": app.id,
                     "is_shopee": True,
@@ -495,7 +630,11 @@ class WizardSyncEcommerceShopee(models.Model):
                     rec = EcomProd.create(vals)
                 if img_data:
                     rec._sync_lines_from_payload(force_images=True)
+                if seller_stock:
+                    rec._sync_seller_stock_lines(seller_stock)
                 synced += 1
+                if has_model:
+                    synced += self._sync_item_models(app, shop, item, vals)
         return synced
 
     def _sync_orders_for_shop(self, shop):

@@ -146,6 +146,14 @@ class EcommerceProduct(models.Model):
     image_line_ids = fields.One2many("ecommerce.product.image", "product_id", string="Image Product")
     wholesale_ids = fields.One2many("ecommerce.product.wholesale", "product_id", string="WHOLESALES")
 
+    @api.depends("name", "variant_name")
+    def _compute_display_name(self):
+        for rec in self:
+            if rec.variant_name and rec.name:
+                rec.display_name = f"{rec.name} ({rec.variant_name})"
+            else:
+                rec.display_name = rec.name or rec.variant_name or ""
+
     @api.onchange("odoo_variant_id")
     def _onchange_odoo_variant_id(self):
         for rec in self:
@@ -218,6 +226,43 @@ class EcommerceProduct(models.Model):
                         "qty": float(rec.shopee_stock or 0.0),
                     }
                 )
+
+    def _sync_seller_stock_lines(self, seller_stock_list):
+        """Sync warehouse stock lines from Shopee stock_info_v2.seller_stock while keeping Odoo location links."""
+        LocLine = self.env["ecommerce.product.location.line"].sudo()
+        StockLoc = self.env["stock.location"].sudo()
+        for rec in self:
+            if not seller_stock_list:
+                continue
+            existing_by_loc = {
+                (line.shopee_location or ""): line for line in rec.location_line_ids
+            }
+            seen_locs = set()
+            for entry in seller_stock_list:
+                loc_code = str(entry.get("location_id") or "").strip()
+                qty = float(entry.get("stock") or 0.0)
+                seen_locs.add(loc_code)
+                line = existing_by_loc.get(loc_code)
+                if line:
+                    line.write({"qty": qty})
+                else:
+                    odoo_loc = (
+                        StockLoc.search([("name", "=", loc_code)], limit=1)
+                        if loc_code
+                        else False
+                    )
+                    LocLine.create(
+                        {
+                            "product_id": rec.id,
+                            "shopee_location": loc_code,
+                            "shopee_location_name": loc_code or "Shopee",
+                            "odoo_location_id": odoo_loc.id if odoo_loc else False,
+                            "qty": qty,
+                        }
+                    )
+            for loc_code, line in existing_by_loc.items():
+                if loc_code not in seen_locs:
+                    line.unlink()
 
     def init(self):
         super().init()

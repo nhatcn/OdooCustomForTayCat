@@ -2,7 +2,7 @@
 <odoo>
     <menuitem
         id="menu_ngminhat_taycat_production_plan_root"
-        name="Kế hoạch SX Mẻ"
+        name="Kế hoạch SX"
         web_icon="ngminhat_taycat_production_plan,static/description/icon.png"
         sequence="42"
         groups="ngminhat_taycat_production_plan.group_plan_user"

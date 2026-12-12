@@ -42,11 +42,24 @@ class EcommerceShop(models.Model):
     message = fields.Char("Status Message")
     shopee_shop_ids = fields.One2many("shopee.shop", "ecommerce_id", string="Shopee Shops")
 
+    @api.onchange("shop_sandbox")
+    def _onchange_shop_sandbox(self):
+        for rec in self:
+            if rec.shop_sandbox == "sandbox":
+                rec.url_api = "https://partner.test-stable.shopeemobile.com"
+            else:
+                rec.url_api = "https://partner.shopeemobile.com"
+
     def _get_api_host(self):
         self.ensure_one()
+        raw = (self.url_api or "").strip().rstrip("/")
         if self.shop_sandbox == "sandbox":
-            return (self.url_api or "https://partner.test-stable.shopeemobile.com").rstrip("/")
-        return (self.url_api or "https://partner.shopeemobile.com").rstrip("/")
+            if not raw or raw == "https://partner.shopeemobile.com":
+                return "https://partner.test-stable.shopeemobile.com"
+            return raw
+        if not raw or raw == "https://partner.test-stable.shopeemobile.com":
+            return "https://partner.shopeemobile.com"
+        return raw
 
     def _get_partner_credentials(self):
         self.ensure_one()
@@ -177,6 +190,9 @@ class EcommerceShop(models.Model):
         if not redirect_uri:
             raise UserError(_("Please configure Redirect URL before authorizing."))
 
+        self.env["ir.config_parameter"].sudo().set_param(
+            "ngminhat_taycat_shopee.last_auth_app_id", str(self.id)
+        )
         query = {
             "partner_id": partner_id,
             "timestamp": ts,

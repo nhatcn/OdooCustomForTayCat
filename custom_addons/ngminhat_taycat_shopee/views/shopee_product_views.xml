@@ -10,7 +10,7 @@
                 <field name="variant_name" optional="show"/>
                 <field name="shopee_item_id" optional="show"/>
                 <field name="shopee_item_sku" optional="show"/>
-                <field name="shopee_variation_id" optional="hide"/>
+                <field name="shopee_variation_id" optional="show"/>
                 <field name="odoo_tmpl_id" optional="show"/>
                 <field name="odoo_variant_id" optional="show"/>
                 <field name="shopee_id" optional="show"/>
