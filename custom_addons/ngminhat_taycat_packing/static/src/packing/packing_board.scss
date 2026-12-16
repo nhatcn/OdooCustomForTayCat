@@ -1,0 +1,307 @@
+.o_ngminhat_packing {
+    .tc_search_box {
+        width: 240px;
+        min-height: 32px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+
+        input {
+            outline: none;
+            font-size: 13px;
+        }
+    }
+
+    .btn-xs {
+        padding: 3px 9px;
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .tc_filter_strip {
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .tc_prep_aside {
+        width: 300px;
+        flex: none;
+    }
+
+    .tc_kanban_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 10px;
+        align-content: start;
+    }
+
+    .tc_order_card {
+        cursor: pointer;
+        border-radius: 10px;
+        border-left: 4px solid #cbd5e1;
+        transition: box-shadow 0.14s ease, transform 0.12s ease, border-color 0.14s ease;
+
+        &:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+            transform: translateY(-1px);
+        }
+
+        &.tc_pri {
+            border-left-color: #f59e0b;
+        }
+
+        &.tc_reminded {
+            border-left-color: #dc3545;
+        }
+
+        &.tc_done {
+            border-left-color: #198754;
+        }
+
+        &.tc_cancelled {
+            border: 1.5px solid #dc3545;
+            border-left: 5px solid #dc3545;
+            background-color: #fef2f2;
+        }
+
+        &.tc_selected {
+            border-color: #0c7c3f;
+            background-color: #f0fdf4;
+        }
+    }
+
+    .tc_badge_shopee {
+        background-color: #EE4D2D !important;
+        color: #ffffff !important;
+    }
+
+    .tc_chk_btn {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+
+    .tc_icon_btn {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .tc_card_cust {
+        font-size: 14px;
+        line-height: 1.25;
+    }
+
+    .tc_card_meta {
+        font-size: 11.5px;
+        line-height: 1.3;
+    }
+
+    .tc_card_note {
+        font-size: 11.5px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+    }
+
+    .tc_item_line {
+        font-size: 12.5px;
+        line-height: 1.3;
+        padding: 1px 0;
+        word-break: break-word;
+    }
+
+    .tc_batch_bar {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        z-index: 1045;
+        border-radius: 12px;
+        min-width: 320px;
+        max-width: 94%;
+    }
+
+    .tc_modal_backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1055;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .tc_modal_sheet {
+        width: 100%;
+        max-width: 780px;
+        max-height: 90vh;
+        max-height: 90dvh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .tc_big_chk {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .tc_mobile_bnav {
+        height: 48px;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        z-index: 20;
+
+        .tc_bnav_btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            border-radius: 0;
+            padding: 4px 2px;
+
+            i {
+                font-size: 16px;
+            }
+
+            &.active {
+                color: #0c7c3f;
+                border-top: 2px solid #0c7c3f;
+                background: #f0fdf4;
+            }
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_ngminhat_packing {
+        .tc_search_box {
+            width: 100%;
+        }
+
+        .tc_cp_right {
+            width: auto;
+        }
+
+        .tc_search_box_mobile {
+            width: 100%;
+            min-height: 28px;
+            padding-top: 1px;
+            padding-bottom: 1px;
+        }
+
+        .tc_prep_aside {
+            width: 100%;
+            border-right: none !important;
+        }
+
+        .tc_mobile_hidden {
+            display: none !important;
+        }
+
+        .tc_mobile_active {
+            display: flex !important;
+            flex-direction: column;
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .tc_kanban_grid {
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .tc_pack_cp {
+            padding: 4px 8px !important;
+
+            .tc_tab_btn {
+                padding: 3px 7px;
+                font-size: 12px;
+                line-height: 1.25;
+            }
+
+            .tc_selall_btn,
+            .btn-xs {
+                padding: 3px 7px;
+                font-size: 11px;
+                line-height: 1.25;
+            }
+        }
+
+        .tc_orders_pane {
+            padding: 6px !important;
+        }
+
+        .tc_order_card {
+            border-radius: 8px;
+            border-left-width: 3px;
+
+            .card-body {
+                padding: 7px 9px !important;
+                gap: 3px !important;
+            }
+        }
+
+        .tc_chk_btn {
+            width: 22px;
+            height: 22px;
+        }
+
+        .tc_icon_btn {
+            width: 24px;
+            height: 24px;
+            font-size: 11px;
+        }
+
+        .tc_card_cust {
+            font-size: 13.5px;
+        }
+
+        .tc_item_line {
+            font-size: 12px;
+            line-height: 1.25;
+        }
+
+        .tc_batch_bar {
+            bottom: 54px;
+            width: 96%;
+        }
+
+        .tc_modal_backdrop {
+            padding: 0;
+        }
+
+        .tc_modal_sheet {
+            height: 100%;
+            height: 100dvh;
+            max-height: 100%;
+            max-width: 100%;
+            border-radius: 0;
+        }
+    }
+}
+
+body.tc_in_packing_app .o_ai_bubble_launcher {
+    display: none !important;
+}

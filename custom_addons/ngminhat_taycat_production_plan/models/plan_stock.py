@@ -40,8 +40,10 @@ class NgminhatTaycatPlanStock(models.Model):
         [
             ("raw", "Nguyên vật liệu"),
             ("packaging", "Bao bì"),
-            ("batch", "BTP Đòn"),
-            ("stage", "BTP Công đoạn / Sá"),
+            ("co_dac", "BTP Cô đặc"),
+            ("batch", "BTP Đòn / Kẹp"),
+            ("stage", "BTP Sau cắt / Sá"),
+            ("oval_btp", "Hộp Oval BTP (*B200)"),
             ("finished", "Thành phẩm"),
         ],
         string="Nhóm tồn",
@@ -77,12 +79,15 @@ class NgminhatTaycatPlanStock(models.Model):
 
     @api.model
     def _infer_stock_role(self, product, stage_map=None):
-        """Infer stock role from stage config or product category name."""
+        """Infer stock role from stage config ID map, without relying on renamed category names."""
         if stage_map is None:
             stage_map = self.env["ngminhat.taycat.plan.stage"].get_category_stage_map()
         stage = stage_map.get(product.categ_id.id)
         if stage:
-            return stage.role
+            if stage.code == "finished_oval":
+                return "finished"
+            if stage.role in ("raw", "packaging", "co_dac", "batch", "stage", "oval_btp"):
+                return stage.role
         categ_name = (product.categ_id.complete_name or "").lower()
         if "bao bì" in categ_name:
             return "packaging"

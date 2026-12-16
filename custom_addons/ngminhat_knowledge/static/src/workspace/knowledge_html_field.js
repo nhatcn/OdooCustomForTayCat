@@ -6,6 +6,8 @@ import {
     readonlyClipboardEmbedding,
 } from "@ngminhat_knowledge/components/clipboard_embedded/clipboard_embedded";
 import { KnowledgeClipboardPlugin } from "@ngminhat_knowledge/components/clipboard_embedded/clipboard_plugin";
+import { KnowledgeTableResizePlugin } from "@ngminhat_knowledge/workspace/knowledge_table_resize_plugin";
+import { TableResizePlugin } from "@html_editor/main/table/table_resize_plugin";
 import { viewEmbedding } from "@ngminhat_knowledge/components/view_embedded/view_embedded";
 
 export class KnowledgeHtmlField extends HtmlField {
@@ -15,6 +17,12 @@ export class KnowledgeHtmlField extends HtmlField {
 
     getConfig() {
         const config = super.getConfig();
+        config.Plugins = config.Plugins.map((plugin) =>
+            plugin === TableResizePlugin ? KnowledgeTableResizePlugin : plugin
+        );
+        if (!config.Plugins.includes(KnowledgeTableResizePlugin)) {
+            config.Plugins.push(KnowledgeTableResizePlugin);
+        }
         if (!config.Plugins.includes(KnowledgeClipboardPlugin)) {
             config.Plugins.push(KnowledgeClipboardPlugin);
         }

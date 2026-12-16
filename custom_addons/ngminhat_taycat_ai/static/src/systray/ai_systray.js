@@ -58,7 +58,8 @@ export class AiSystray extends Component {
     }
 
     get isFullWorkspace() {
-        return this.actionService.currentController?.action?.tag === "ngminhat_taycat_ai.workspace";
+        const tag = this.actionService.currentController?.action?.tag;
+        return tag === "ngminhat_taycat_ai.workspace" || tag === "ngminhat_taycat_packing.board";
     }
 
     async refreshScreenContext() {

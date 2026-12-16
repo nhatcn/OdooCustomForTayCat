@@ -37,6 +37,10 @@ class NgminhatTaycatPlanSelectOrdersWizard(models.TransientModel):
         default="sale_draft",
         required=True,
     )
+    search_query = fields.Char(
+        string="Tìm kiếm (Đơn / Khách / SP)",
+        help="Nhập mã đơn, mã sàn, tên/SĐT khách hàng hoặc tên/mã sản phẩm để lọc nhanh.",
+    )
     exclude_planned = fields.Boolean(
         string="Ẩn đơn đã lập kế hoạch",
         default=True,
@@ -61,7 +65,7 @@ class NgminhatTaycatPlanSelectOrdersWizard(models.TransientModel):
         string="Đơn hàng được chọn",
     )
 
-    @api.depends("date_from", "date_to", "channel", "state_filter", "exclude_planned", "plan_id")
+    @api.depends("date_from", "date_to", "channel", "state_filter", "exclude_planned", "search_query", "plan_id")
     def _compute_available_orders(self):
         SaleOrder = self.env["sale.order"]
         has_order_type = "order_type" in SaleOrder._fields
@@ -85,6 +89,23 @@ class NgminhatTaycatPlanSelectOrdersWizard(models.TransientModel):
                 else:
                     domain.append(("order_type", "=", wiz.channel))
 
+            q = (wiz.search_query or "").strip()
+            if q:
+                search_terms = [
+                    ("name", "ilike", q),
+                    ("partner_id.name", "ilike", q),
+                    ("partner_id.phone", "ilike", q),
+                    ("client_order_ref", "ilike", q),
+                    ("order_line.product_id.name", "ilike", q),
+                    ("order_line.product_id.default_code", "ilike", q),
+                ]
+                for extra_f in ("shopee_ordersn", "tiktok_order_id", "tiktok_ordersn"):
+                    if extra_f in SaleOrder._fields:
+                        search_terms.append((extra_f, "ilike", q))
+                for _ in range(len(search_terms) - 1):
+                    domain.append("|")
+                domain.extend(search_terms)
+
             existing_ids = wiz.plan_id.order_ids.mapped("order_id").ids
             if wiz.exclude_planned:
                 other_planned = (
@@ -104,10 +125,7 @@ class NgminhatTaycatPlanSelectOrdersWizard(models.TransientModel):
             wiz.available_order_ids = orders
             wiz.available_count = len(orders)
 
-    def action_select_all_available(self):
-        """Select all orders matching the current filter."""
-        self.ensure_one()
-        self.order_ids = [(6, 0, self.available_order_ids.ids)]
+    def _reopen_wizard(self):
         return {
             "type": "ir.actions.act_window",
             "res_model": self._name,
@@ -115,6 +133,23 @@ class NgminhatTaycatPlanSelectOrdersWizard(models.TransientModel):
             "view_mode": "form",
             "target": "new",
         }
+
+    def action_select_all_available(self):
+        """Append all orders matching the current filter & search into selection."""
+        self.ensure_one()
+        self.order_ids = [(4, oid) for oid in self.available_order_ids.ids]
+        return self._reopen_wizard()
+
+    def action_clear_selection(self):
+        """Clear all currently selected orders in the wizard."""
+        self.ensure_one()
+        self.order_ids = [(5, 0, 0)]
+        return self._reopen_wizard()
+
+    def action_refresh_search(self):
+        """Force UI refresh for the current search query."""
+        self.ensure_one()
+        return self._reopen_wizard()
 
     def action_add_orders(self):
         """Add selected orders into the plan and recalculate batches & materials."""

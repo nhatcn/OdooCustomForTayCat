@@ -5,6 +5,8 @@ import logging
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
+from .sale_order import SHOPEE_ORDER_STATUS_SELECTION, normalize_shopee_order_status
+
 _logger = logging.getLogger(__name__)
 
 
@@ -94,7 +96,9 @@ class ShopeeQueueOrder(models.Model):
                         continue
 
                     existing = q.sale_id or SaleOrder.search([("order_number", "=", order_sn), ("order_type", "=", "shopee")], limit=1)
-                    order_status = info.get("order_status") or ""
+                    raw_status = str(info.get("order_status") or "").strip()
+                    order_status = normalize_shopee_order_status(raw_status)
+                    status_label = dict(SHOPEE_ORDER_STATUS_SELECTION).get(order_status, raw_status)
                     create_ts = info.get("create_time")
                     update_ts = info.get("update_time")
                     pay_ts = info.get("pay_time")
@@ -107,7 +111,7 @@ class ShopeeQueueOrder(models.Model):
                         existing.write(
                             {
                                 "shopee_order_status": order_status,
-                                "shopee_order_status_str": order_status,
+                                "shopee_order_status_str": status_label,
                                 "shopee_update_time": _to_dt(update_ts),
                                 "shopee_tracking_no": info.get("tracking_no") or existing.shopee_tracking_no,
                             }
@@ -173,7 +177,7 @@ class ShopeeQueueOrder(models.Model):
                         "shopee_region": info.get("region") or "",
                         "shopee_currency": info.get("currency") or "VND",
                         "shopee_order_status": order_status,
-                        "shopee_order_status_str": order_status,
+                        "shopee_order_status_str": status_label,
                         "shopee_payment_method": info.get("payment_method") or "",
                         "shopee_cod": bool(info.get("cod")),
                         "shopee_total_amount": float(info.get("total_amount") or 0.0),
@@ -196,10 +200,29 @@ class ShopeeQueueOrder(models.Model):
 
     @api.model
     def _cron_shopee_run_create_orders(self):
-        """Scheduled hook for processing queued Shopee orders."""
-        pending = self.search([("state_create", "in", ("waiting", "draft", "pending", "queue")), ("order_data", "!=", False)], limit=50)
-        count = pending._create_or_update_sale_order()
-        _logger.info("Shopee _cron_shopee_run_create_orders processed %s/%s queue rows.", count, len(pending))
+        """Scheduled hook for processing queued Shopee orders (fetching missing details if needed)."""
+        pending = self.search(
+            [("state_create", "in", ("waiting", "draft", "pending", "queue"))],
+            limit=50,
+        )
+        if pending:
+            pending.action_run()
+        created_count = len(pending.filtered(lambda q: q.state_create == "done"))
+        _logger.info("Shopee _cron_shopee_run_create_orders processed %s/%s queue rows.", created_count, len(pending))
+        return True
+
+    @api.model
+    def _cron_delete_queue_orders(self, days=30):
+        """Remove old completed Shopee queue rows to keep queue size small."""
+        cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=max(1, int(days or 30)))
+        old_done = self.search(
+            [("state_create", "=", "done"), ("sale_id", "!=", False), ("write_date", "<", cutoff)],
+            limit=500,
+        )
+        count = len(old_done)
+        if old_done:
+            old_done.unlink()
+        _logger.info("Shopee _cron_delete_queue_orders removed %s old queue rows.", count)
         return True
 
     def _fetch_missing_order_data(self):
@@ -301,6 +324,48 @@ class EcommerceWebhook(models.Model):
     message = fields.Text("Message")
     error = fields.Text("Error")
 
+    @api.model
+    def _cron_process_shopee_webhooks(self):
+        """Convert incoming Shopee webhook events containing order_sn into queue rows and sync them."""
+        hooks = self.search([("ecommerce_type", "=", "shopee"), ("state", "=", "new")], limit=100)
+        Queue = self.env["shopee.queue.order"].sudo()
+        Shop = self.env["shopee.shop"].sudo()
+        queued = Queue
+        for hook in hooks:
+            try:
+                payload = json.loads(hook.data_input or "{}")
+            except Exception as exc:
+                hook.write({"state": "error", "error": str(exc)[:250]})
+                continue
+            data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+            order_sn = str(data.get("ordersn") or payload.get("ordersn") or payload.get("order_sn") or "").strip()
+            ext_shop_id = payload.get("shop_id")
+            if not order_sn:
+                hook.write({"state": "done", "message": "Ignored non-order webhook"})
+                continue
+            shop = False
+            if ext_shop_id and str(ext_shop_id).isdigit():
+                shop = Shop.search([("shop_id", "=", int(ext_shop_id))], limit=1)
+            if not shop:
+                shop = Shop.search([("access_token", "!=", False)], limit=1)
+            q = Queue.search([("order_id", "=", order_sn)], limit=1)
+            if q:
+                q.write({"state_create": "waiting", "order_data": False})
+            else:
+                q = Queue.create(
+                    {
+                        "name": "Order data shopee",
+                        "order_id": order_sn,
+                        "shopee_shop_id": shop.id if shop else False,
+                        "state_create": "waiting",
+                    }
+                )
+            queued |= q
+            hook.write({"state": "done", "message": f"Queued {order_sn}", "error": False})
+        if queued:
+            queued.action_run()
+        return True
+
 
 class EcommerceTransactionLog(models.Model):
     _name = "ecommerce.transaction.log"
@@ -334,17 +399,8 @@ class WizardSyncEcommerceShopee(models.Model):
     )
     order_code = fields.Char("Order SN")
     order_status = fields.Selection(
-        [
-            ("UNPAID", "UNPAID"),
-            ("READY_TO_SHIP", "READY_TO_SHIP"),
-            ("PROCESSED", "PROCESSED"),
-            ("SHIPPED", "SHIPPED"),
-            ("COMPLETED", "COMPLETED"),
-            ("IN_CANCEL", "IN_CANCEL"),
-            ("CANCELLED", "CANCELLED"),
-            ("INVOICE_PENDING", "INVOICE_PENDING"),
-        ],
-        string="Order Status",
+        SHOPEE_ORDER_STATUS_SELECTION,
+        string="Trạng thái đơn hàng",
     )
     order_time_range_field = fields.Selection(
         [

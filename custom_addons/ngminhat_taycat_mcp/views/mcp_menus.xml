@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_ngminhat_taycat_mcp_root"
+        name="MCP Server"
+        web_icon="ngminhat_taycat_mcp,static/description/icon.png"
+        action="action_ngminhat_taycat_mcp_tokens"
+        groups="ngminhat_taycat_mcp.group_mcp_manager"
+        sequence="92"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_mcp_tokens"
+        name="Token kết nối AI"
+        parent="menu_ngminhat_taycat_mcp_root"
+        action="action_ngminhat_taycat_mcp_tokens"
+        groups="ngminhat_taycat_mcp.group_mcp_manager"
+        sequence="10"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_mcp_tools"
+        name="Công cụ MCP"
+        parent="menu_ngminhat_taycat_mcp_root"
+        action="action_ngminhat_taycat_mcp_tools"
+        groups="ngminhat_taycat_mcp.group_mcp_manager"
+        sequence="20"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_mcp_logs"
+        name="Nhật ký gọi AI"
+        parent="menu_ngminhat_taycat_mcp_root"
+        action="action_ngminhat_taycat_mcp_logs"
+        groups="ngminhat_taycat_mcp.group_mcp_manager"
+        sequence="30"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_mcp_guide"
+        name="Hướng dẫn kết nối"
+        parent="menu_ngminhat_taycat_mcp_root"
+        action="action_ngminhat_taycat_mcp_guide"
+        groups="ngminhat_taycat_mcp.group_mcp_manager"
+        sequence="40"
+    />
+</odoo>

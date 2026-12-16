@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pack_mix_lot_user,pack.mix.lot.user,model_ngminhat_taycat_pack_mix_lot,group_packing_user,1,1,1,0
+access_pack_mix_lot_manager,pack.mix.lot.manager,model_ngminhat_taycat_pack_mix_lot,group_packing_manager,1,1,1,1
+access_pack_pickup_user,pack.pickup.user,model_ngminhat_taycat_pack_pickup,group_packing_user,1,1,1,0
+access_pack_pickup_manager,pack.pickup.manager,model_ngminhat_taycat_pack_pickup,group_packing_manager,1,1,1,1
+access_pack_notification_user,pack.notification.user,model_ngminhat_taycat_pack_notification,group_packing_user,1,1,1,0
+access_pack_notification_manager,pack.notification.manager,model_ngminhat_taycat_pack_notification,group_packing_manager,1,1,1,1

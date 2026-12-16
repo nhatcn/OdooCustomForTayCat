@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mcp_tool_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.mcp.tool.list</field>
+        <field name="model">ngminhat.taycat.mcp.tool</field>
+        <field name="arch" type="xml">
+            <list string="Công cụ MCP (Read-Only)" create="0" delete="0">
+                <header>
+                    <button name="action_sync_tools" type="object" string="Đồng bộ từ AI Engine" class="btn-primary" display="always"/>
+                </header>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="read_only"/>
+                <field name="call_count"/>
+                <field name="enabled" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mcp_tool_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.mcp.tool.form</field>
+        <field name="model">ngminhat.taycat.mcp.tool</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết Công cụ MCP" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="title"/></h1>
+                        <div class="text-muted"><field name="name"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="enabled" widget="boolean_toggle"/>
+                            <field name="read_only"/>
+                        </group>
+                        <group>
+                            <field name="call_count"/>
+                        </group>
+                    </group>
+                    <group string="Mô tả gửi cho AI">
+                        <field name="description" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Input Schema (JSON)">
+                        <field name="schema_json" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_mcp_tools" model="ir.actions.act_window">
+        <field name="name">Công cụ MCP</field>
+        <field name="res_model">ngminhat.taycat.mcp.tool</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -28,3 +28,9 @@ access_plan_flavor_line_user,plan.flavor.line.user,model_ngminhat_taycat_plan_fl
 access_plan_flavor_line_manager,plan.flavor.line.manager,model_ngminhat_taycat_plan_flavor_line,group_plan_manager,1,1,1,1
 access_plan_journal_user,plan.journal.user,model_ngminhat_taycat_plan_journal,group_plan_user,1,1,1,1
 access_plan_journal_manager,plan.journal.manager,model_ngminhat_taycat_plan_journal,group_plan_manager,1,1,1,1
+access_plan_codac_line_user,plan.codac.line.user,model_ngminhat_taycat_plan_codac_line,group_plan_user,1,1,1,1
+access_plan_codac_line_manager,plan.codac.line.manager,model_ngminhat_taycat_plan_codac_line,group_plan_manager,1,1,1,1
+access_plan_tier_line_user,plan.tier.line.user,model_ngminhat_taycat_plan_tier_line,group_plan_user,1,1,1,1
+access_plan_tier_line_manager,plan.tier.line.manager,model_ngminhat_taycat_plan_tier_line,group_plan_manager,1,1,1,1
+access_plan_worker_log_user,plan.worker.log.user,model_ngminhat_taycat_plan_worker_log,group_plan_user,1,1,1,1
+access_plan_worker_log_manager,plan.worker.log.manager,model_ngminhat_taycat_plan_worker_log,group_plan_manager,1,1,1,1

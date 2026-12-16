@@ -474,6 +474,57 @@ class ShopeeShop(models.Model):
         return True
 
     @api.model
+    def cron_get_daily_order_list(self):
+        """Pull new and recently updated Shopee orders on a short schedule without scanning old history."""
+        shops = self.search([("access_token", "!=", False)])
+        if not shops:
+            return True
+        Params = self.env["ir.config_parameter"].sudo()
+        now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+        last_sync_str = Params.get_param("ngminhat_taycat_shopee.last_order_sync_at")
+        dt_from = False
+        if last_sync_str:
+            try:
+                dt_from = fields.Datetime.from_string(last_sync_str) - timedelta(minutes=15)
+            except Exception:
+                dt_from = False
+        if not dt_from:
+            time_from_str = Params.get_param("biz_ecommerce_shopee.time_get_order_from")
+            if time_from_str:
+                try:
+                    dt_from = fields.Datetime.from_string(time_from_str)
+                except Exception:
+                    dt_from = False
+        max_lookback = now_dt - timedelta(days=3)
+        if not dt_from or dt_from >= now_dt:
+            dt_from = now_dt - timedelta(hours=24)
+        elif dt_from < max_lookback:
+            dt_from = max_lookback
+
+        all_ok = True
+        for shop in shops:
+            try:
+                wiz = self.env["wizard.sync.ecommerce.shopee"].create(
+                    {
+                        "name": f"Daily Order Sync {shop.shop_name}",
+                        "shop_id": shop.ecommerce_id.id if shop.ecommerce_id else False,
+                        "shopee_shop_ids": [(6, 0, [shop.id])],
+                        "check_order": True,
+                        "order_time_range_field": "update_time",
+                        "order_time_from": dt_from,
+                        "order_time_to": now_dt,
+                    }
+                )
+                wiz._sync_orders_for_shop(shop)
+            except Exception as exc:
+                all_ok = False
+                _logger.warning("Shopee cron_get_daily_order_list failed for %s: %s", shop.shop_name, exc)
+        if all_ok:
+            Params.set_param("ngminhat_taycat_shopee.last_order_sync_at", fields.Datetime.to_string(now_dt))
+        _logger.info("Shopee cron_get_daily_order_list executed for %s shop(s).", len(shops))
+        return True
+
+    @api.model
     def cron_action_sync_all_product(self):
         """Scheduled hook for pulling updated Shopee product data."""
         shops = self.search([("access_token", "!=", False)])

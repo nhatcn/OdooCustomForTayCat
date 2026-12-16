@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_ngminhat_taycat_packing_root"
+        name="Đóng hàng"
+        web_icon="ngminhat_taycat_packing,static/description/icon.png"
+        action="action_ngminhat_taycat_packing_board"
+        sequence="43"
+        groups="ngminhat_taycat_packing.group_packing_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_packing_pwa"
+        name="Bảng Đóng hàng"
+        parent="menu_ngminhat_taycat_packing_root"
+        action="action_ngminhat_taycat_packing_board"
+        sequence="5"
+        groups="ngminhat_taycat_packing.group_packing_user"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_packing_orders"
+        name="Danh sách đơn đóng hàng"
+        parent="menu_ngminhat_taycat_packing_root"
+        action="action_ngminhat_taycat_pack_order"
+        sequence="20"
+        groups="ngminhat_taycat_packing.group_packing_manager"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_packing_pickups"
+        name="Đợt Shipper lấy hàng"
+        parent="menu_ngminhat_taycat_packing_root"
+        action="action_ngminhat_taycat_pack_pickup"
+        sequence="30"
+        groups="ngminhat_taycat_packing.group_packing_manager"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_packing_mix_lots"
+        name="Lịch sử mã lô MIX 8 vị"
+        parent="menu_ngminhat_taycat_packing_root"
+        action="action_ngminhat_taycat_pack_mix_lot"
+        sequence="40"
+        groups="ngminhat_taycat_packing.group_packing_manager"
+    />
+</odoo>

@@ -8,14 +8,19 @@
         <field name="priority">55</field>
         <field name="arch" type="xml">
             <xpath expr="//list" position="attributes">
-                <attribute name="string">Shopee Orders</attribute>
+                <attribute name="string">Đơn hàng Shopee</attribute>
                 <attribute name="default_order">create_date desc</attribute>
             </xpath>
             <xpath expr="//field[@name='name']" position="after">
-                <field name="order_number" string="Shopee Order SN" optional="show"/>
-                <field name="shopee_id" optional="show"/>
-                <field name="shopee_order_status" string="Shopee Status" optional="show" widget="badge"/>
-                <field name="shopee_tracking_no" string="Tracking No." optional="show"/>
+                <field name="order_number" string="Mã đơn Shopee" optional="show"/>
+                <field name="shopee_id" string="Cửa hàng Shopee" optional="show"/>
+                <field name="shopee_order_status" string="Trạng thái Shopee" optional="show" widget="badge"
+                       decoration-warning="shopee_order_status in ('UNPAID', 'INVOICE_PENDING', 'RETRY_SHIP', 'IN_CANCEL', 'TO_RETURN')"
+                       decoration-info="shopee_order_status in ('READY_TO_SHIP', 'PROCESSED')"
+                       decoration-primary="shopee_order_status in ('SHIPPED', 'TO_CONFIRM_RECEIVE')"
+                       decoration-success="shopee_order_status == 'COMPLETED'"
+                       decoration-danger="shopee_order_status == 'CANCELLED'"/>
+                <field name="shopee_tracking_no" string="Mã vận đơn" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='date_order']" position="after">
                 <field name="shopee_create_time" optional="hide"/>
@@ -34,14 +39,14 @@
                 <attribute name="filter_domain">['|', '|', '|', '|', ('name', 'ilike', self), ('order_number', 'ilike', self), ('shopee_tracking_no', 'ilike', self), ('client_order_ref', 'ilike', self), ('partner_id', 'child_of', self)]</attribute>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="order_number" string="Shopee Order SN"/>
-                <field name="shopee_tracking_no"/>
-                <field name="shopee_id"/>
-                <field name="shopee_order_status"/>
+                <field name="order_number" string="Mã đơn Shopee"/>
+                <field name="shopee_tracking_no" string="Mã vận đơn"/>
+                <field name="shopee_id" string="Cửa hàng Shopee"/>
+                <field name="shopee_order_status" string="Trạng thái Shopee"/>
             </xpath>
             <xpath expr="//group" position="inside">
-                <filter string="Shopee Shop" name="group_shopee_shop" domain="[]" context="{'group_by': 'shopee_id'}"/>
-                <filter string="Shopee Status" name="group_shopee_status" domain="[]" context="{'group_by': 'shopee_order_status'}"/>
+                <filter string="Cửa hàng Shopee" name="group_shopee_shop" domain="[]" context="{'group_by': 'shopee_id'}"/>
+                <filter string="Trạng thái Shopee" name="group_shopee_status" domain="[]" context="{'group_by': 'shopee_order_status'}"/>
             </xpath>
         </field>
     </record>
@@ -58,7 +63,12 @@
                             <field name="order_type" readonly="1"/>
                             <field name="shopee_id"/>
                             <field name="order_number"/>
-                            <field name="shopee_order_status"/>
+                            <field name="shopee_order_status" string="Trạng thái Shopee" widget="badge"
+                                   decoration-warning="shopee_order_status in ('UNPAID', 'INVOICE_PENDING', 'RETRY_SHIP', 'IN_CANCEL', 'TO_RETURN')"
+                                   decoration-info="shopee_order_status in ('READY_TO_SHIP', 'PROCESSED')"
+                                   decoration-primary="shopee_order_status in ('SHIPPED', 'TO_CONFIRM_RECEIVE')"
+                                   decoration-success="shopee_order_status == 'COMPLETED'"
+                                   decoration-danger="shopee_order_status == 'CANCELLED'"/>
                             <field name="shopee_order_status_str"/>
                             <field name="shopee_seller_order_status"/>
                             <field name="shopee_region"/>
@@ -103,7 +113,7 @@
     </record>
 
     <record id="action_shopee_orders" model="ir.actions.act_window">
-        <field name="name">Orders</field>
+        <field name="name">Đơn hàng Shopee</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">list,form,kanban,calendar,pivot,graph</field>
         <field name="domain">[('order_type', '=', 'shopee')]</field>

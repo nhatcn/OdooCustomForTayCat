@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_mcp.Guide">
+        <div class="o_taycat_mcp_guide h-100 overflow-auto bg-view p-3 p-md-4">
+            <div class="mx-auto" style="max-width: 980px;">
+                <!-- Hero Header -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge text-bg-success">MCP 2025-03-26 · Streamable HTTP</span>
+                                <span class="badge text-bg-light border">Read-Only theo quyền User</span>
+                            </div>
+                            <h2 class="fw-bold mb-1">Hướng dẫn kết nối AI với Odoo qua MCP Server</h2>
+                            <p class="text-muted mb-0">
+                                Kết nối Antigravity, Cursor, Claude Desktop hoặc n8n vào dữ liệu Odoo 18 Tây Cát (Đơn hàng, TikTok, Shopee, Tồn kho, Sản xuất, Kiến thức).
+                            </p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-primary fw-semibold" t-on-click="openTokens">
+                                <i class="fa fa-key me-1"/>Tạo / Quản lý Token
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" t-on-click="openLogs">
+                                <i class="fa fa-history me-1"/>Nhật ký gọi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 1 & Endpoint -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white fw-bold">
+                        <span class="badge text-bg-primary me-2">Bước 1</span>Lấy Token &amp; Kiểm tra Endpoint
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-3">
+                            <li>Vào menu <b>Token kết nối AI</b> → bấm <b>Mới</b>.</li>
+                            <li>Đặt <b>Tên kết nối</b> (VD: <i>Antigravity - Máy cá nhân</i>) và chọn <b>Chạy theo quyền User</b> (AI chỉ đọc được dữ liệu user đó có quyền xem).</li>
+                            <li>Bấm <b>Lưu</b>, sau đó bấm nút <b>Cấp &amp; Xem Token / JSON kết nối</b> để lấy Token <code>tc_mcp_...</code> (chỉ hiển thị 1 lần).</li>
+                        </ol>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-md-7">
+                                <label class="form-label small fw-bold mb-1">MCP Endpoint URL (đang chạy trên máy/domain hiện tại)</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control bg-light font-monospace" t-att-value="state.endpointUrl" readonly="1"/>
+                                    <button type="button" class="btn btn-outline-primary" t-on-click="() => this.copyText(state.endpointUrl, 'Endpoint URL')">
+                                        <i class="fa fa-copy me-1"/>Copy URL
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-5">
+                                <label class="form-label small fw-bold mb-1">Thử thay Token vào mẫu bên dưới (tùy chọn)</label>
+                                <input type="text" class="form-control form-control-sm font-monospace" t-model="state.tokenPreview" placeholder="Dán tc_mcp_... để xem trước JSON"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Client Configurations -->
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-header bg-white fw-bold">
+                        <span class="badge text-bg-primary me-2">Bước 2</span>Cấu hình trên từng ứng dụng AI
+                    </div>
+                    <div class="card-body d-flex flex-column gap-4">
+                        <!-- Antigravity / Cursor -->
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <h5 class="fw-bold mb-0">1. Antigravity / Cursor (Streamable HTTP trực tiếp)</h5>
+                                <button type="button" class="btn btn-xs btn-primary" t-on-click="() => this.copyText(antigravityJson, 'JSON Antigravity / Cursor')">
+                                    <i class="fa fa-copy me-1"/>Copy JSON
+                                </button>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                Antigravity: mở <b>Manage MCP Servers → View raw config</b> (<code>~/.gemini/antigravity/mcp_config.json</code>).<br/>
+                                Cursor: mở <b>Settings → Tools &amp; Integrations → Add Custom MCP</b> (<code>~/.cursor/mcp.json</code> hoặc <code>.cursor/mcp.json</code>).
+                            </div>
+                            <pre class="bg-dark text-light p-3 rounded small mb-0 overflow-auto"><t t-esc="antigravityJson"/></pre>
+                        </div>
+
+                        <!-- Claude Desktop -->
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <h5 class="fw-bold mb-0">2. Claude Desktop (qua cầu nối <code>mcp-remote</code>)</h5>
+                                <button type="button" class="btn btn-xs btn-primary" t-on-click="() => this.copyText(claudeJson, 'JSON Claude Desktop')">
+                                    <i class="fa fa-copy me-1"/>Copy JSON
+                                </button>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                Mở <b>Settings → Developer → Edit Config</b> (<code>claude_desktop_config.json</code>), yêu cầu máy có sẵn Node.js (<code>npx</code>):
+                            </div>
+                            <pre class="bg-dark text-light p-3 rounded small mb-0 overflow-auto"><t t-esc="claudeJson"/></pre>
+                        </div>
+
+                        <!-- n8n -->
+                        <div>
+                            <h5 class="fw-bold mb-1">3. n8n (AI Agent → MCP Client Tool)</h5>
+                            <ul class="small text-muted mb-0">
+                                <li><b>Transport / Connection Type</b>: <code>HTTP Streamable</code></li>
+                                <li><b>Endpoint</b>: <code><t t-esc="state.endpointUrl"/></code></li>
+                                <li><b>Authentication</b>: <code>Header Auth</code> → Header Name: <code>Authorization</code>, Value: <code>Bearer <t t-esc="state.tokenPreview"/></code></li>
+                            </ul>
+                        </div>
+
+                        <!-- Curl Test -->
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <h5 class="fw-bold mb-0">4. Kiểm tra kết nối bằng Terminal (<code>curl</code>)</h5>
+                                <button type="button" class="btn btn-xs btn-outline-secondary" t-on-click="() => this.copyText(curlTestCmd, 'lệnh Curl')">
+                                    <i class="fa fa-copy me-1"/>Copy Curl
+                                </button>
+                            </div>
+                            <pre class="bg-light border p-3 rounded small mb-0 overflow-auto"><t t-esc="curlTestCmd"/></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Available Tools & Security -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white fw-bold d-flex align-items-center justify-content-between">
+                        <span><span class="badge text-bg-success me-2">Bước 3</span>Các công cụ AI sử dụng &amp; Quy tắc bảo mật</span>
+                        <button type="button" class="btn btn-xs btn-outline-primary" t-on-click="openTools">
+                            Mở danh sách Công cụ MCP
+                        </button>
+                    </div>
+                    <div class="card-body small">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <div class="fw-bold mb-1">8 công cụ Read-only tích hợp sẵn:</div>
+                                <ul class="mb-0 ps-3">
+                                    <li><code>get_business_snapshot</code>: Tổng quan nhanh đơn Odoo, TikTok, Shopee, kho, sản xuất.</li>
+                                    <li><code>list_models</code> / <code>describe_model</code>: Khám phá bảng &amp; trường dữ liệu Odoo.</li>
+                                    <li><code>search_records</code> / <code>aggregate_records</code>: Tra cứu &amp; thống kê <code>read_group</code>.</li>
+                                    <li><code>search_knowledge</code> / <code>read_knowledge_article</code>: Đọc quy trình trong Kiến thức.</li>
+                                    <li><code>get_current_context</code>: Thông tin công ty, tiền tệ và ngữ cảnh hiện tại.</li>
+                                </ul>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="fw-bold mb-1">Bảo mật &amp; Lưu ý:</div>
+                                <ul class="mb-0 ps-3">
+                                    <li><b>Chỉ đọc (Read-only)</b>: AI không thể tạo, sửa hay xóa dữ liệu Odoo qua MCP.</li>
+                                    <li><b>Chặn dữ liệu nhạy cảm</b>: tự động khóa <code>ir.config_parameter</code>, mail server, API keys và các field chứa password/secret/token.</li>
+                                    <li><b>Dùng từ internet</b>: kết nối qua domain HTTPS (VD: <code>https://odoo.taycat.com.vn/ngminhat_taycat_mcp/mcp</code>) chứ không dùng <code>localhost:8070</code>.</li>
+                                    <li><b>Thu hồi ngay</b>: vào <b>Token kết nối AI</b> tắt công tắc hoặc bấm <b>Cấp lại Token</b> nếu nghi ngờ lộ key.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

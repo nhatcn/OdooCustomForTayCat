@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ngminhat_taycat_packing_board" model="ir.actions.client">
+        <field name="name">Đóng hàng</field>
+        <field name="tag">ngminhat_taycat_packing.board</field>
+    </record>
+
+    <record id="view_sale_order_packing_list" model="ir.ui.view">
+        <field name="name">sale.order.packing.list</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list string="Đơn hàng Đóng gói">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_order"/>
+                <field name="amount_total" sum="Tổng tiền"/>
+                <field name="pack_priority"/>
+                <field name="pack_status" widget="badge"
+                       decoration-warning="pack_status == 'open'"
+                       decoration-success="pack_status == 'done'"
+                       decoration-muted="pack_status == 'hidden'"/>
+                <field name="pack_confirmed_by_id"/>
+                <field name="pack_done_at"/>
+                <field name="pack_pickup_seq"/>
+                <field name="pack_picked_up_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_pack_order" model="ir.actions.act_window">
+        <field name="name">Theo dõi Đóng hàng (Đơn bán)</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_sale_order_packing_list"/>
+        <field name="domain">[('state', 'in', ('draft', 'sent', 'sale'))]</field>
+    </record>
+
+    <record id="view_ngminhat_taycat_pack_pickup_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.pack.pickup.list</field>
+        <field name="model">ngminhat.taycat.pack.pickup</field>
+        <field name="arch" type="xml">
+            <list string="Đợt Shipper lấy hàng">
+                <field name="pickup_date"/>
+                <field name="seq_no"/>
+                <field name="channel"/>
+                <field name="order_count"/>
+                <field name="note"/>
+                <field name="created_by_name"/>
+                <field name="created_at_dt"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_pack_pickup" model="ir.actions.act_window">
+        <field name="name">Đợt Shipper lấy hàng</field>
+        <field name="res_model">ngminhat.taycat.pack.pickup</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_ngminhat_taycat_pack_mix_lot_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.pack.mix.lot.list</field>
+        <field name="model">ngminhat.taycat.pack.mix.lot</field>
+        <field name="arch" type="xml">
+            <list string="Bảng mã lô MIX 8 vị" editable="bottom">
+                <field name="lot_date"/>
+                <field name="lots_json"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_pack_mix_lot" model="ir.actions.act_window">
+        <field name="name">Mã lô MIX 8 vị theo ngày</field>
+        <field name="res_model">ngminhat.taycat.pack.mix.lot</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

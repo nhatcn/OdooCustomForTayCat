@@ -26,7 +26,8 @@
                 <field name="categ_id"/>
                 <filter string="Nguyên vật liệu" name="raw" domain="[('stock_role', '=', 'raw')]"/>
                 <filter string="Bao bì" name="packaging" domain="[('stock_role', '=', 'packaging')]"/>
-                <filter string="BTP Đòn / Công đoạn" name="btp" domain="[('stock_role', 'in', ('batch', 'stage'))]"/>
+                <filter string="BTP Cô đặc" name="co_dac" domain="[('stock_role', '=', 'co_dac')]"/>
+                <filter string="BTP Đòn / Công đoạn / Oval" name="btp" domain="[('stock_role', 'in', ('batch', 'stage', 'oval_btp'))]"/>
                 <filter string="Thành phẩm" name="finished" domain="[('stock_role', '=', 'finished')]"/>
                 <filter string="Tồn âm" name="negative" domain="[('qty_on_hand', '&lt;', 0)]"/>
                 <group expand="0" string="Nhóm theo">

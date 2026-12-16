@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mcp_token_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.mcp.token.list</field>
+        <field name="model">ngminhat.taycat.mcp.token</field>
+        <field name="arch" type="xml">
+            <list string="Token kết nối MCP" decoration-muted="not active or is_expired">
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="token_prefix"/>
+                <field name="call_count" string="Lượt gọi"/>
+                <field name="last_used_at" string="Dùng gần nhất"/>
+                <field name="rate_limit_per_min" string="Giới hạn/phút"/>
+                <field name="expires_at" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="is_expired" column_invisible="1"/>
+                <button name="action_rotate_and_reveal" type="object" string="Cấp lại &amp; Xem Token" icon="fa-key" class="btn-link text-primary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mcp_token_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.mcp.token.form</field>
+        <field name="model">ngminhat.taycat.mcp.token</field>
+        <field name="arch" type="xml">
+            <form string="MCP API Token">
+                <header>
+                    <button
+                        name="action_rotate_and_reveal"
+                        type="object"
+                        string="Cấp &amp; Xem Token / JSON kết nối"
+                        class="btn-primary"
+                        icon="fa-key"
+                        invisible="not id"
+                    />
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Đã vô hiệu" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Đã hết hạn" bg_color="text-bg-warning" invisible="not is_expired"/>
+                    <div class="alert alert-info mb-3" role="alert" invisible="not id">
+                        <strong>Bảo mật SHA-256:</strong> Token gốc chỉ được hiển thị 1 lần để sao chép. Nếu bạn vừa tạo Token mới hoặc làm mất key, hãy bấm <strong>Cấp &amp; Xem Token / JSON kết nối</strong> ở góc trên bên trái.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Tên kết nối AI"/>
+                        <h1>
+                            <field name="name" placeholder="VD: Cursor - Minh Nhật / Claude Desktop / n8n"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="active"/>
+                            <field name="token_prefix" invisible="not id"/>
+                            <field name="is_expired" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="rate_limit_per_min"/>
+                            <field name="expires_at"/>
+                            <field name="call_count" invisible="not id"/>
+                            <field name="last_used_at" invisible="not id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cấu hình kết nối AI" name="connect">
+                            <group>
+                                <field name="endpoint_url" widget="CopyClipboardChar" readonly="1"/>
+                            </group>
+                            <group string="Cursor / Antigravity (.mcp.json - Streamable HTTP)">
+                                <field name="config_cursor_json" nolabel="1" readonly="1" colspan="2"/>
+                                <field name="config_cursor_json" widget="CopyClipboardButton" string="Copy JSON Cursor / Antigravity" nolabel="1" colspan="2"/>
+                            </group>
+                            <group string="Claude Desktop (claude_desktop_config.json qua mcp-remote)">
+                                <field name="config_claude_json" nolabel="1" readonly="1" colspan="2"/>
+                                <field name="config_claude_json" widget="CopyClipboardButton" string="Copy JSON Claude Desktop" nolabel="1" colspan="2"/>
+                            </group>
+                            <group string="Kiểm thử nhanh bằng Curl">
+                                <field name="config_curl_cmd" nolabel="1" readonly="1" colspan="2"/>
+                                <field name="config_curl_cmd" widget="CopyClipboardButton" string="Copy lệnh Curl" nolabel="1" colspan="2"/>
+                            </group>
+                        </page>
+                        <page string="Giới hạn công cụ &amp; Ghi chú" name="tools">
+                            <group>
+                                <field name="allowed_tool_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Để trống = cho phép tất cả công cụ đang bật"/>
+                                <field name="note" placeholder="Ghi chú thiết bị / mục đích sử dụng..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mcp_token_wizard_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.mcp.token.wizard.form</field>
+        <field name="model">ngminhat.taycat.mcp.token.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Token MCP &amp; Cấu hình kết nối">
+                <div class="alert alert-warning mb-3" role="alert">
+                    <strong>Chỉ hiển thị 1 lần!</strong> Hãy sao chép Token hoặc JSON cấu hình ngay bây giờ. Vì lý do bảo mật, hệ thống chỉ lưu mã băm SHA-256 của Token trong cơ sở dữ liệu.
+                </div>
+                <group>
+                    <field name="token_id" invisible="1"/>
+                    <field name="user_name" readonly="1"/>
+                    <field name="endpoint_url" widget="CopyClipboardChar" readonly="1"/>
+                    <field name="plain_token" widget="CopyClipboardChar" readonly="1"/>
+                </group>
+                <notebook>
+                    <page string="Cursor / Antigravity" name="wiz_cursor">
+                        <field name="config_cursor_json" readonly="1" nolabel="1"/>
+                        <div class="mt-2">
+                            <field name="config_cursor_json" widget="CopyClipboardButton" string="Copy JSON Cursor / Antigravity" nolabel="1"/>
+                        </div>
+                    </page>
+                    <page string="Claude Desktop" name="wiz_claude">
+                        <field name="config_claude_json" readonly="1" nolabel="1"/>
+                        <div class="mt-2">
+                            <field name="config_claude_json" widget="CopyClipboardButton" string="Copy JSON Claude Desktop" nolabel="1"/>
+                        </div>
+                    </page>
+                    <page string="Curl Test" name="wiz_curl">
+                        <field name="config_curl_cmd" readonly="1" nolabel="1"/>
+                        <div class="mt-2">
+                            <field name="config_curl_cmd" widget="CopyClipboardButton" string="Copy lệnh Curl" nolabel="1"/>
+                        </div>
+                    </page>
+                </notebook>
+                <footer>
+                    <button string="Đã lưu, đóng cửa sổ" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_mcp_tokens" model="ir.actions.act_window">
+        <field name="name">Token kết nối AI</field>
+        <field name="res_model">ngminhat.taycat.mcp.token</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo Token MCP để kết nối Claude, Cursor, Antigravity hoặc n8n vào Odoo
+            </p>
+            <p>
+                Mỗi Token gắn với 1 User Odoo cụ thể và chỉ cho phép AI đọc dữ liệu theo đúng quyền của User đó.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_ngminhat_taycat_mcp_guide" model="ir.actions.client">
+        <field name="name">Hướng dẫn kết nối MCP</field>
+        <field name="tag">ngminhat_taycat_mcp.guide</field>
+    </record>
+</odoo>

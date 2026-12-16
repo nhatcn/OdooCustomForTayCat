@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_taycat_mcp" model="ir.module.category">
+        <field name="name">MCP Server Tây Cát</field>
+        <field name="sequence">55</field>
+    </record>
+
+    <record id="group_mcp_manager" model="res.groups">
+        <field name="name">Quản trị MCP Server</field>
+        <field name="category_id" ref="module_category_taycat_mcp"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

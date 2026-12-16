@@ -47,4 +47,52 @@
         <field name="priority">5</field>
         <field name="active" eval="True"/>
     </record>
+
+    <record id="ir_cron_ngminhat_taycat_shopee_get_daily_order_list" model="ir.cron">
+        <field name="name">Shopee: Get daily order list</field>
+        <field name="model_id" ref="ngminhat_taycat_shopee.model_shopee_shop"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_get_daily_order_list()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_ngminhat_taycat_shopee_process_webhooks" model="ir.cron">
+        <field name="name">Shopee: Process Webhooks</field>
+        <field name="model_id" ref="ngminhat_taycat_shopee.model_ecommerce_webhook"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process_shopee_webhooks()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_ngminhat_taycat_shopee_update_order_revenue" model="ir.cron">
+        <field name="name">Cập nhật Tổng tiền bán và Doanh thu đơn hàng Shopee có thời gian update trong vòng 30 ngày.</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_shopee_order_revenue(days=30)</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">12</field>
+        <field name="interval_type">hours</field>
+        <field name="priority">5</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="ir_cron_ngminhat_taycat_shopee_delete_queue_orders" model="ir.cron">
+        <field name="name">Shopee: Delete queue orders</field>
+        <field name="model_id" ref="ngminhat_taycat_shopee.model_shopee_queue_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_delete_queue_orders(days=30)</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">5</field>
+        <field name="active" eval="False"/>
+    </record>
 </odoo>

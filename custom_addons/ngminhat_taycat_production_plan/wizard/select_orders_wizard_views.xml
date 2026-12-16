@@ -8,6 +8,7 @@
                 <group>
                     <group>
                         <field name="plan_id" invisible="1"/>
+                        <field name="search_query" placeholder="Nhập mã đơn, tên/SĐT khách, hoặc mã/tên sản phẩm..."/>
                         <field name="date_from"/>
                         <field name="date_to"/>
                     </group>
@@ -17,8 +18,10 @@
                         <field name="exclude_planned"/>
                     </group>
                 </group>
-                <div class="mb-2 d-flex align-items-center gap-2">
+                <div class="mb-2 d-flex align-items-center flex-wrap gap-2">
+                    <button name="action_refresh_search" type="object" string="Tìm đơn" icon="fa-search" class="btn-secondary"/>
                     <button name="action_select_all_available" type="object" string="Chọn tất cả đơn lọc được" class="btn-secondary"/>
+                    <button name="action_clear_selection" type="object" string="Bỏ chọn hết" class="btn-link" invisible="not order_ids"/>
                     <span class="text-muted small">Tìm thấy <strong><field name="available_count" readonly="1" nolabel="1" class="oe_inline"/></strong> đơn phù hợp (hoặc bấm "Thêm một dòng" để chọn lẻ).</span>
                 </div>
                 <field name="available_order_ids" invisible="1"/>
