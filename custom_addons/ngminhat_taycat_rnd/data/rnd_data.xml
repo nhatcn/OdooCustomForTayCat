@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_ngminhat_taycat_rnd_request" model="ir.sequence">
+        <field name="name">Mã phiếu yêu cầu R&amp;D</field>
+        <field name="code">ngminhat.taycat.rnd.request</field>
+        <field name="prefix">RND/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

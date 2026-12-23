@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mounted directly inside Bán hàng -> Báo cáo (sale.menu_sale_report) -->
+    <menuitem id="menu_ngminhat_taycat_forecast_root"
+              name="Dự báo bán hàng"
+              parent="sale.menu_sale_report"
+              groups="sales_team.group_sale_manager"
+              sequence="50">
+
+        <menuitem id="menu_ngminhat_taycat_forecast_board"
+                  name="Ma trận &amp; Dự báo T1–T12"
+                  action="action_ngminhat_taycat_forecast_board"
+                  sequence="10"/>
+
+        <menuitem id="menu_ngminhat_taycat_forecast_pivot"
+                  name="Phân tích Pivot / Biểu đồ"
+                  action="action_ngminhat_taycat_forecast_pivot"
+                  sequence="20"/>
+
+        <menuitem id="menu_ngminhat_taycat_forecast_events"
+                  name="Dịp Lễ, Tết &amp; Sự kiện"
+                  action="action_ngminhat_taycat_forecast_event"
+                  sequence="30"/>
+    </menuitem>
+</odoo>

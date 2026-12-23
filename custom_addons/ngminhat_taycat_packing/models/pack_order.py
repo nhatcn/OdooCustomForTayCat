@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 import threading
 from datetime import datetime, timedelta, timezone
@@ -6,8 +7,68 @@ from datetime import datetime, timedelta, timezone
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+_logger = logging.getLogger(__name__)
 _SA_CATALOG_LOCK = threading.Lock()
 _SA_CATALOG_CACHE = {}
+
+_SA_SHORT_PREFIXES = (
+    ("CHD", "điều"),
+    ("CDP", "đậu"),
+    ("CSR", "SR"),
+    ("CHM", "mè"),
+    ("KHC", "khóm"),
+    ("MEP", "me"),
+    ("MCC", "MC"),
+    ("XOO", "xoài"),
+)
+
+
+_WEIGHT_TO_KG = {
+    "kg": 1.0,
+    "kgs": 1.0,
+    "kilogram": 1.0,
+    "kilograms": 1.0,
+    "g": 0.001,
+    "gr": 0.001,
+    "gram": 0.001,
+    "grams": 0.001,
+    "mg": 0.000001,
+    "tấn": 1000.0,
+    "tan": 1000.0,
+    "ton": 1000.0,
+    "tons": 1000.0,
+    "lb": 0.45359237,
+    "lbs": 0.45359237,
+    "oz": 0.028349523125,
+}
+
+
+def _weight_to_kg_factor(uom):
+    """Return multiplier to convert a TRUE weight UoM to kg, or None for pack/piece UoMs.
+
+    Crucial for Tây Cát DB where 'cái', 'Túi', 'Hộp', 'Túi 100g' share uom.category with 'Kg'!
+    """
+    if not uom:
+        return None
+    name = (uom.name or "").strip().lower()
+    return _WEIGHT_TO_KG.get(name)
+
+
+def _format_uom_qty_for_sa(qty, uom):
+    """Convert true weight UoM to kg; otherwise preserve the exact BoM/order UoM name."""
+    w_factor = _weight_to_kg_factor(uom)
+    if w_factor is not None:
+        return qty * w_factor, "kg", True
+    uom_name = (uom.name or "").strip() if uom else ""
+    return qty, uom_name, False
+
+
+def _sa_short_label(code):
+    c = (code or "").strip().upper()
+    for pfx, short in _SA_SHORT_PREFIXES:
+        if c.startswith(pfx) and (len(c) == 3 or not c[3].isalpha()):
+            return short
+    return ""
 
 
 def _resolve_pack_source(
@@ -56,6 +117,15 @@ def _resolve_cancel_meta(
     return True, label, reason
 
 
+def _resolve_order_created_dt(source, shopee_ct=None, tiktok_ct=None, date_order=None, create_date=None):
+    """Return actual order placement timestamp: marketplace create_time/date_order for Shopee/TikTok, create_date for manual Odoo."""
+    if source == "shopee":
+        return shopee_ct or date_order or create_date
+    if source == "tiktok":
+        return tiktok_ct or date_order or create_date
+    return create_date or date_order
+
+
 def _dt_to_ms(dt):
     if not dt:
         return None
@@ -81,6 +151,8 @@ class SaleOrderPackingExt(models.Model):
         copy=False,
     )
     pack_priority = fields.Boolean(string="Ưu tiên đóng hàng", default=False, copy=False)
+    pack_deliver_today_date = fields.Date(string="Ngày hẹn giao trong ngày", copy=False, index=True)
+    pack_deliver_today_by = fields.Char(string="Người đánh dấu giao hôm nay", copy=False)
     pack_done_at = fields.Datetime(string="Đóng xong lúc", copy=False)
     pack_confirmed_by_id = fields.Many2one("res.users", string="Người đóng hàng", copy=False)
     pack_reminded_at = fields.Datetime(string="Nhắc đóng hàng lúc", copy=False)
@@ -96,6 +168,8 @@ class SaleOrderPackingExt(models.Model):
         copy=False,
     )
     pack_pickup_seq = fields.Integer(string="Số đợt Shipper", copy=False)
+    pack_updated_at = fields.Datetime(string="Đơn cập nhật SP lúc", copy=False, index=True)
+    pack_update_summary = fields.Char(string="Tóm tắt cập nhật SP", copy=False)
 
     def _packing_role(self, user=None):
         user = user or self.env.user
@@ -136,7 +210,11 @@ class SaleOrderPackingExt(models.Model):
 
     @api.model
     def _build_pack_bom_map(self):
-        boms = self.env["mrp.bom"].sudo().search([("active", "=", True)], order="product_id, sequence, id")
+        Bom = self.env["mrp.bom"].sudo()
+        dom = [("active", "=", True)]
+        if "is_customer_rnd_bom" in Bom._fields:
+            dom.append(("is_customer_rnd_bom", "=", False))
+        boms = Bom.search(dom, order="product_id, sequence, id")
         by_prod = {}
         by_tmpl = {}
         for b in boms:
@@ -160,80 +238,65 @@ class SaleOrderPackingExt(models.Model):
                 or self.env["mrp.bom"]
             )
         Bom = self.env["mrp.bom"].sudo()
-        return Bom.search(
-            [
-                "|",
-                ("product_id", "=", product.id),
-                "&",
-                ("product_id", "=", False),
-                ("product_tmpl_id", "=", product.product_tmpl_id.id),
-                ("active", "=", True),
-            ],
-            order="product_id, sequence, id",
-            limit=1,
+        dom = [
+            "|",
+            ("product_id", "=", product.id),
+            "&",
+            ("product_id", "=", False),
+            ("product_tmpl_id", "=", product.product_tmpl_id.id),
+            ("active", "=", True),
+        ]
+        if "is_customer_rnd_bom" in Bom._fields:
+            dom.append(("is_customer_rnd_bom", "=", False))
+        return Bom.search(dom, order="product_id, sequence, id", limit=1)
+
+    @api.model
+    def _is_product_sa_excluded(self, product, sa_settings):
+        if not product or not sa_settings:
+            return False
+        if product.id in sa_settings["excluded_product_ids"]:
+            return True
+        return self.env["ngminhat.taycat.pack.config"].match_excluded_sku(
+            product.default_code,
+            sa_settings["excluded_sku_tokens"],
         )
 
     @api.model
-    def _is_sa_leaf_product(self, product, depth=0):
-        """Stop BOM recursion at Sá / Sau cắt / bulk KG components needed by packing workers."""
-        if not product:
+    def _has_allowed_sa_child(self, product, bom_map, allowed_sa_pids, visited):
+        """Return True if product has an active BoM containing another configured Sá component."""
+        bom = self._find_best_pack_bom(product, bom_map=bom_map)
+        if not bom or not bom.bom_line_ids:
             return False
-        categ_name = (product.categ_id.complete_name or "").lower()
-        name_lower = (product.name or "").lower()
-        code_upper = (product.default_code or "").strip().upper()
-        uom_lower = (product.uom_id.name or "").strip().lower()
-
-        if "bao bì" in categ_name or ("nvl" in categ_name and "btp" not in categ_name):
-            return False
-        if depth == 0 and (
-            "all / thành phẩm/ sá" in categ_name
-            or "all / btp/ sau cắt" in categ_name
-            or uom_lower in ("kg", "túi 1kg", "tui 1 kg")
-            or "sá" in name_lower.split()
-        ):
-            return True
-        if depth > 0 and (
-            "all / thành phẩm/ sá" in categ_name
-            or "all / btp/ sau cắt" in categ_name
-            or categ_name == "all / btp"
-            or uom_lower in ("kg", "túi 1kg", "tui 1 kg")
-            or " sá" in name_lower
-            or "(kg)" in name_lower
-            or code_upper.endswith(("0000", "1000", "K1"))
-        ):
-            return True
+        for line in bom.bom_line_ids:
+            comp = line.product_id
+            if not comp or (line.product_qty or 0.0) <= 0 or comp.id in visited:
+                continue
+            if comp.id in allowed_sa_pids:
+                return True
         return False
 
     @api.model
-    def _pack_uom_to_grams(self, qty, uom, product=None, kg_uom=None):
-        if not qty:
-            return 0.0
-        if kg_uom is None:
-            kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
-        if uom and kg_uom and uom.category_id == kg_uom.category_id:
-            uname = (uom.name or "").strip().lower()
-            if uname in ("kg", "g", "gr") or uom.factor >= 1.0 or uom.uom_type == "smaller":
-                try:
-                    return uom._compute_quantity(qty, kg_uom, round=False) * 1000.0
-                except Exception:
-                    pass
-        uname = (uom.name or "") if uom else ""
-        m = re.search(r"(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b", uname, re.IGNORECASE)
-        if m:
-            val = float(m.group(1).replace(",", "."))
-            return qty * (val * 1000.0 if m.group(2).lower() == "kg" else val)
-        if product:
-            full = f"{product.default_code or ''} {product.name or ''}"
-            m2 = re.search(r"(\d+(?:[.,]\d+)?)\s*(kg|gr|g)\b", full, re.IGNORECASE)
-            if m2:
-                val = float(m2.group(1).replace(",", "."))
-                return qty * (val * 1000.0 if m2.group(2).lower() == "kg" else val)
-        return 0.0
+    def _explode_sa_bom(
+        self,
+        product,
+        qty_per_unit=1.0,
+        uom=None,
+        depth=0,
+        visited=None,
+        bom_map=None,
+        kg_uom=None,
+        sa_settings=None,
+    ):
+        """Explode mrp.bom strictly to leaf configured Sá BoM products with honest BoM/order UoMs.
 
-    @api.model
-    def _explode_sa_bom(self, product, qty_per_unit=1.0, uom=None, depth=0, visited=None, bom_map=None, kg_uom=None):
-        """Explode real Odoo mrp.bom down to Sá / Sau-cắt components (skipping Packaging/NVL unless NVL leaf)."""
-        if not product or depth > 4:
+        True weight UoMs (g/kg/lb/oz/tấn) are converted to kg; non-weight UoMs (Túi, Hộp, cái...)
+        preserve their exact Odoo UoM name instead of faking kg or 'phần'.
+        """
+        if not product or depth > 3:
+            return []
+        if sa_settings is None:
+            sa_settings = self.env["ngminhat.taycat.pack.config"].get_sa_prep_settings()
+        if self._is_product_sa_excluded(product, sa_settings):
             return []
         if visited is None:
             visited = set()
@@ -241,31 +304,71 @@ class SaleOrderPackingExt(models.Model):
             return []
         visited = visited | {product.id}
 
-        if self._is_sa_leaf_product(product, depth=depth):
-            grams = self._pack_uom_to_grams(qty_per_unit, uom or product.uom_id, product=product, kg_uom=kg_uom)
+        allowed_sa_pids = sa_settings["allowed_sa_product_ids"]
+        target_uom = uom or product.uom_id
+
+        # Only stop at product if it is in allowed Sá AND does NOT wrap another allowed Sá child (e.g. CB3KH / SET2100 / KHOK050)
+        if product.id in allowed_sa_pids and not self._has_allowed_sa_child(product, bom_map, allowed_sa_pids, visited):
+            out_qty, out_uom, is_weight = _format_uom_qty_for_sa(qty_per_unit, target_uom)
             clean_name = re.sub(r"^\[[^\]]*\]\s*", "", product.display_name or product.name or "").strip()
+            sku = product.default_code or ""
             return [
                 {
-                    "sku": product.default_code or "",
+                    "sku": sku,
                     "name": clean_name,
-                    "grams": round(grams, 2),
-                    "pieces": round(qty_per_unit, 3) if grams <= 0 else 0.0,
+                    "short": _sa_short_label(sku),
+                    "qty": round(out_qty, 4),
+                    "uom": out_uom,
+                    "is_weight": is_weight,
                 }
             ]
 
         bom = self._find_best_pack_bom(product, bom_map=bom_map)
         if not bom or not bom.bom_line_ids:
+            # No BoM to recurse into: if product itself is in allowed Sá, emit it with its exact UoM
+            if product.id in allowed_sa_pids:
+                out_qty, out_uom, is_weight = _format_uom_qty_for_sa(qty_per_unit, target_uom)
+                clean_name = re.sub(r"^\[[^\]]*\]\s*", "", product.display_name or product.name or "").strip()
+                sku = product.default_code or ""
+                return [
+                    {
+                        "sku": sku,
+                        "name": clean_name,
+                        "short": _sa_short_label(sku),
+                        "qty": round(out_qty, 4),
+                        "uom": out_uom,
+                        "is_weight": is_weight,
+                    }
+                ]
             return []
 
         bom_qty = bom.product_qty or 1.0
-        target_uom = uom or product.uom_id
-        if target_uom and bom.product_uom_id and target_uom.category_id == bom.product_uom_id.category_id:
-            try:
-                unit_in_bom = target_uom._compute_quantity(qty_per_unit, bom.product_uom_id, round=False)
-            except Exception:
-                unit_in_bom = qty_per_unit
-        else:
+        bom_uom = bom.product_uom_id or product.uom_id
+        # Safe conversion: ONLY convert when exact same UoM OR both are true weight units (avoids broken Tây Cát category factors like Túi 100g = 10kg!)
+        if target_uom and bom_uom and target_uom.id == bom_uom.id:
             unit_in_bom = qty_per_unit
+        else:
+            f_src = _weight_to_kg_factor(target_uom)
+            f_dst = _weight_to_kg_factor(bom_uom)
+            if f_src is not None and f_dst is not None and f_dst > 0:
+                unit_in_bom = qty_per_unit * (f_src / f_dst)
+            elif product.id in allowed_sa_pids and f_src is None and f_dst is not None:
+                # e.g. XOO0000 ordered as 'Túi 100g' while its BoM is in 'Kg' -> keep honest order UoM!
+                out_qty, out_uom, is_weight = _format_uom_qty_for_sa(qty_per_unit, target_uom)
+                clean_name = re.sub(r"^\[[^\]]*\]\s*", "", product.display_name or product.name or "").strip()
+                sku = product.default_code or ""
+                return [
+                    {
+                        "sku": sku,
+                        "name": clean_name,
+                        "short": _sa_short_label(sku),
+                        "qty": round(out_qty, 4),
+                        "uom": out_uom,
+                        "is_weight": is_weight,
+                    }
+                ]
+            else:
+                unit_in_bom = qty_per_unit
         ratio = unit_in_bom / bom_qty
 
         agg = {}
@@ -273,22 +376,33 @@ class SaleOrderPackingExt(models.Model):
             comp = line.product_id
             if not comp or comp.type == "service" or (line.product_qty or 0.0) <= 0:
                 continue
+            if self._is_product_sa_excluded(comp, sa_settings):
+                continue
             categ_name = (comp.categ_id.complete_name or "").lower()
             if "bao bì" in categ_name:
                 continue
             comp_qty = (line.product_qty or 0.0) * ratio
             comp_uom = line.product_uom_id or comp.uom_id
 
-            if "nvl" in categ_name and "btp" not in categ_name:
-                grams = self._pack_uom_to_grams(comp_qty, comp_uom, product=comp, kg_uom=kg_uom)
+            if comp.id in allowed_sa_pids and not self._has_allowed_sa_child(comp, bom_map, allowed_sa_pids, visited):
+                out_qty, out_uom, is_weight = _format_uom_qty_for_sa(comp_qty, comp_uom)
                 clean_name = re.sub(r"^\[[^\]]*\]\s*", "", comp.display_name or comp.name or "").strip()
-                key = comp.default_code or clean_name
+                sku = comp.default_code or ""
+                key = (sku or clean_name, out_uom)
                 if key not in agg:
-                    agg[key] = {"sku": comp.default_code or "", "name": clean_name, "grams": 0.0, "pieces": 0.0}
-                if grams > 0:
-                    agg[key]["grams"] += grams
-                else:
-                    agg[key]["pieces"] += comp_qty
+                    agg[key] = {
+                        "sku": sku,
+                        "name": clean_name,
+                        "short": _sa_short_label(sku),
+                        "qty": 0.0,
+                        "uom": out_uom,
+                        "is_weight": is_weight,
+                    }
+                agg[key]["qty"] += out_qty
+                continue
+
+            # Only recurse into intermediate finished/combo products — never pierce BTP Oval/Sau cắt/NVL
+            if comp.id not in allowed_sa_pids and ("btp" in categ_name or "nvl" in categ_name):
                 continue
 
             sub_parts = self._explode_sa_bom(
@@ -299,52 +413,45 @@ class SaleOrderPackingExt(models.Model):
                 visited=visited,
                 bom_map=bom_map,
                 kg_uom=kg_uom,
+                sa_settings=sa_settings,
             )
-            if not sub_parts:
-                grams = self._pack_uom_to_grams(comp_qty, comp_uom, product=comp, kg_uom=kg_uom)
-                clean_name = re.sub(r"^\[[^\]]*\]\s*", "", comp.display_name or comp.name or "").strip()
-                key = comp.default_code or clean_name
+            for p in sub_parts:
+                key = (p["sku"] or p["name"], p["uom"])
                 if key not in agg:
-                    agg[key] = {"sku": comp.default_code or "", "name": clean_name, "grams": 0.0, "pieces": 0.0}
-                if grams > 0:
-                    agg[key]["grams"] += grams
+                    agg[key] = dict(p)
                 else:
-                    agg[key]["pieces"] += comp_qty
-            else:
-                for p in sub_parts:
-                    key = p["sku"] or p["name"]
-                    if key not in agg:
-                        agg[key] = dict(p)
-                    else:
-                        agg[key]["grams"] += p["grams"]
-                        agg[key]["pieces"] += p["pieces"]
+                    agg[key]["qty"] += p["qty"]
 
         res = []
         for item in agg.values():
-            item["grams"] = round(item["grams"], 2)
-            item["pieces"] = round(item["pieces"], 3)
+            item["qty"] = round(item["qty"], 4)
             res.append(item)
         return res
 
     @api.model
-    def _get_cached_sa_info(self, product, uom, cache, bom_map=None, kg_uom=None):
+    def _get_cached_sa_info(self, product, uom, cache, bom_map=None, kg_uom=None, sa_settings=None):
         if not product:
-            return {"has_bom": False, "parts": []}
+            return {"excluded": False, "has_bom": False, "parts": []}
         key = (product.id, uom.id if uom else 0)
         if key in cache:
             return cache[key]
-        has_bom = bool(self._find_best_pack_bom(product, bom_map=bom_map)) or self._is_sa_leaf_product(
-            product, depth=0
+        if sa_settings is None:
+            sa_settings = self.env["ngminhat.taycat.pack.config"].get_sa_prep_settings()
+        excluded = self._is_product_sa_excluded(product, sa_settings)
+        parts = (
+            []
+            if excluded
+            else self._explode_sa_bom(
+                product,
+                qty_per_unit=1.0,
+                uom=uom or product.uom_id,
+                depth=0,
+                bom_map=bom_map,
+                kg_uom=kg_uom,
+                sa_settings=sa_settings,
+            )
         )
-        parts = self._explode_sa_bom(
-            product,
-            qty_per_unit=1.0,
-            uom=uom or product.uom_id,
-            depth=0,
-            bom_map=bom_map,
-            kg_uom=kg_uom,
-        )
-        info = {"has_bom": has_bom, "parts": parts}
+        info = {"excluded": excluded, "has_bom": bool(parts), "parts": parts}
         cache[key] = info
         return info
 
@@ -357,32 +464,42 @@ class SaleOrderPackingExt(models.Model):
                    COALESCE((SELECT MAX(write_date)::text FROM mrp_bom_line), '') || '|' ||
                    COALESCE((SELECT COUNT(*)::text FROM mrp_bom_line), '0') || '|' ||
                    COALESCE((SELECT MAX(write_date)::text FROM product_product), '') || '|' ||
-                   COALESCE((SELECT MAX(write_date)::text FROM product_template), '')
+                   COALESCE((SELECT MAX(write_date)::text FROM product_template), '') || '|' ||
+                   COALESCE((
+                       SELECT string_agg(key || '=' || COALESCE(value, ''), ';' ORDER BY key)
+                       FROM ir_config_parameter
+                       WHERE key LIKE 'ngminhat_taycat_packing.%'
+                   ), '')
             """
         )
         row = self.env.cr.fetchone()
         return row[0] if row else ""
 
     @api.model
-    def _resolve_sa_catalog_and_names(self, unique_pairs, unique_prod_ids, lang):
+    def _resolve_sa_catalog_and_names(self, unique_pairs, unique_prod_ids, lang, sa_settings=None):
         db_name = self.env.cr.dbname
-        stamp = self._get_sa_bom_stamp()
+        stamp = "v3|" + self._get_sa_bom_stamp()
+        unique_uom_ids = sorted({uid for _, uid in unique_pairs if uid})
         with _SA_CATALOG_LOCK:
             entry = _SA_CATALOG_CACHE.get(db_name)
             if not entry or entry.get("stamp") != stamp:
-                entry = {"stamp": stamp, "sa": {}, "names": {}}
+                entry = {"stamp": stamp, "sa": {}, "names": {}, "uoms": {}}
                 _SA_CATALOG_CACHE[db_name] = entry
             missing_pairs = [k for k in unique_pairs if k not in entry["sa"]]
             missing_names = [pid for pid in unique_prod_ids if (lang, pid) not in entry["names"]]
+            missing_uoms = [uid for uid in unique_uom_ids if (lang, uid) not in entry["uoms"]]
             sa_snapshot = {k: entry["sa"][k] for k in unique_pairs if k in entry["sa"]}
             names_snapshot = {pid: entry["names"][(lang, pid)] for pid in unique_prod_ids if (lang, pid) in entry["names"]}
+            uoms_snapshot = {uid: entry["uoms"][(lang, uid)] for uid in unique_uom_ids if (lang, uid) in entry["uoms"]}
 
-        if missing_pairs or missing_names:
+        if missing_pairs or missing_names or missing_uoms:
+            if sa_settings is None and missing_pairs:
+                sa_settings = self.env["ngminhat.taycat.pack.config"].get_sa_prep_settings()
             Product = self.env["product.product"].sudo().with_context(lang=lang)
             Uom = self.env["uom.uom"].sudo().with_context(lang=lang)
             needed_prod_ids = sorted({pid for pid, _ in missing_pairs} | set(missing_names))
-            needed_uom_ids = sorted({uid for _, uid in missing_pairs if uid})
-            prods = {p.id: p for p in Product.browse(needed_prod_ids)}
+            needed_uom_ids = sorted({uid for _, uid in missing_pairs if uid} | set(missing_uoms))
+            prods = {p.id: p for p in Product.browse(needed_prod_ids)} if needed_prod_ids else {}
             uoms = {u.id: u for u in Uom.browse(needed_uom_ids)} if needed_uom_ids else {}
             bom_map = self._build_pack_bom_map() if missing_pairs else None
             kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False) if missing_pairs else None
@@ -393,23 +510,31 @@ class SaleOrderPackingExt(models.Model):
                 raw = (p.display_name or p.name or "") if p else ""
                 computed_names[pid] = re.sub(r"^\[[^\]]*\]\s*", "", raw).strip()
 
+            computed_uoms = {uid: (uoms[uid].name or "").strip() if uoms.get(uid) else "" for uid in missing_uoms}
+
             computed_sa = {}
             for pid, uid in missing_pairs:
                 p = prods.get(pid)
                 u = uoms.get(uid) if uid else None
-                self._get_cached_sa_info(p, u, computed_sa, bom_map=bom_map, kg_uom=kg_uom)
+                self._get_cached_sa_info(p, u, computed_sa, bom_map=bom_map, kg_uom=kg_uom, sa_settings=sa_settings)
 
             with _SA_CATALOG_LOCK:
                 cur = _SA_CATALOG_CACHE.get(db_name)
                 if cur and cur.get("stamp") == stamp:
                     for pid, cname in computed_names.items():
                         cur["names"][(lang, pid)] = cname
+                    for uid, uname in computed_uoms.items():
+                        cur["uoms"][(lang, uid)] = uname
                     cur["sa"].update(computed_sa)
             names_snapshot.update(computed_names)
+            uoms_snapshot.update(computed_uoms)
             sa_snapshot.update(computed_sa)
 
-        sa_catalog = {f"{pid}:{uid}": sa_snapshot.get((pid, uid), {"has_bom": False, "parts": []}) for pid, uid in unique_pairs}
-        return sa_catalog, names_snapshot
+        sa_catalog = {
+            f"{pid}:{uid}": sa_snapshot.get((pid, uid), {"excluded": False, "has_bom": False, "parts": []})
+            for pid, uid in unique_pairs
+        }
+        return sa_catalog, names_snapshot, uoms_snapshot
 
     def _is_order_cancelled_for_packing(self):
         self.ensure_one()
@@ -460,18 +585,29 @@ class SaleOrderPackingExt(models.Model):
                 {
                     "id": l.id,
                     "order_id": self.id,
+                    "product_id": l.product_id.id,
                     "sku": l.product_id.default_code or "",
                     "name": clean_name or raw_name,
                     "qty": l.product_uom_qty,
+                    "uom": (uom.name or "").strip() if uom else "",
                     "done": 1 if l.pack_done else 0,
                     "lot": l.pack_lot or "",
+                    "sa_excluded": sa_info["excluded"],
                     "has_bom": sa_info["has_bom"],
                     "sa_parts": sa_info["parts"],
                 }
             )
+        source = self._detect_pack_source()
+        order_dt = _resolve_order_created_dt(
+            source,
+            self.shopee_create_time if "shopee_create_time" in self._fields else None,
+            self.tiktok_create_time if "tiktok_create_time" in self._fields else None,
+            self.date_order,
+            self.create_date,
+        )
         return {
             "id": self.id,
-            "source": self._detect_pack_source(),
+            "source": source,
             "label": self.name,
             "customer": partner.name if partner else "",
             "phone": phone,
@@ -482,8 +618,10 @@ class SaleOrderPackingExt(models.Model):
             "amount_total": self.amount_total or 0.0,
             "currency": self.currency_id.name if self.currency_id else "VND",
             "priority": 1 if self.pack_priority else 0,
+            "deliver_today_date": self.pack_deliver_today_date.strftime("%Y-%m-%d") if self.pack_deliver_today_date else "",
+            "deliver_today_by": self.pack_deliver_today_by or "",
             "status": self.pack_status or "open",
-            "created_at": _dt_to_ms(self.create_date or self.date_order) or 0,
+            "created_at": _dt_to_ms(order_dt) or 0,
             "done_at": _dt_to_ms(self.pack_done_at),
             "confirmed_by": self.pack_confirmed_by_id.id if self.pack_confirmed_by_id else None,
             "confirmed_by_name": self.pack_confirmed_by_id.name if self.pack_confirmed_by_id else "",
@@ -495,6 +633,8 @@ class SaleOrderPackingExt(models.Model):
             "picked_up_at": _dt_to_ms(self.pack_picked_up_at),
             "pickup_id": self.pack_pickup_id.id if self.pack_pickup_id else None,
             "pickup_seq": self.pack_pickup_seq or None,
+            "updated_at": _dt_to_ms(self.pack_updated_at),
+            "update_summary": self.pack_update_summary or "",
             "is_cancelled": is_cancelled,
             "cancel_status_label": cancel_label,
             "cancel_reason": cancel_reason,
@@ -518,9 +658,13 @@ class SaleOrderPackingExt(models.Model):
         has_order_type = "order_type" in self._fields
         has_tiktok_status = "tiktok_order_status" in self._fields
         has_shopee_status = "shopee_order_status" in self._fields
+        has_shopee_ct = "shopee_create_time" in self._fields
+        has_tiktok_ct = "tiktok_create_time" in self._fields
         has_mobile = "mobile" in self.env["res.partner"]._fields
         phone_expr = "COALESCE(NULLIF(p.mobile, ''), p.phone, '')" if has_mobile else "COALESCE(p.phone, '')"
         order_type_expr = "COALESCE(so.order_type, '')" if has_order_type else "''"
+        sp_ct_expr = "so.shopee_create_time" if has_shopee_ct else "NULL::timestamp"
+        tt_ct_expr = "so.tiktok_create_time" if has_tiktok_ct else "NULL::timestamp"
         tt_status_expr = "COALESCE(so.tiktok_order_status, '')" if has_tiktok_status else "''"
         sp_status_expr = "COALESCE(so.shopee_order_status, '')" if has_shopee_status else "''"
         tt_reason_expr = "COALESCE(so.tiktok_cancel_reason, '')" if "tiktok_cancel_reason" in self._fields else "''"
@@ -535,6 +679,26 @@ class SaleOrderPackingExt(models.Model):
                 OR
                 (so.pack_status = 'done' AND (
                     so.pack_done_at >= %s OR (so.pack_done_at IS NULL AND so.create_date >= %s)
+                ))
+            )
+        """
+        sp_dt_sql = "COALESCE(so.shopee_create_time, so.date_order, so.create_date)" if has_shopee_ct else "COALESCE(so.date_order, so.create_date)"
+        tt_dt_sql = "COALESCE(so.tiktok_create_time, so.date_order, so.create_date)" if has_tiktok_ct else "COALESCE(so.date_order, so.create_date)"
+        status_sql_sp = f"""
+            (
+                (COALESCE(so.pack_status, 'open') = 'open' AND {sp_dt_sql} >= %s)
+                OR
+                (so.pack_status = 'done' AND (
+                    so.pack_done_at >= %s OR (so.pack_done_at IS NULL AND {sp_dt_sql} >= %s)
+                ))
+            )
+        """
+        status_sql_tt = f"""
+            (
+                (COALESCE(so.pack_status, 'open') = 'open' AND {tt_dt_sql} >= %s)
+                OR
+                (so.pack_status = 'done' AND (
+                    so.pack_done_at >= %s OR (so.pack_done_at IS NULL AND {tt_dt_sql} >= %s)
                 ))
             )
         """
@@ -567,15 +731,15 @@ class SaleOrderPackingExt(models.Model):
                     (SELECT so.id FROM sale_order so
                      WHERE so.order_type = 'shopee'
                        AND {shopee_state_cond}
-                       AND {status_sql}
-                     ORDER BY COALESCE(so.pack_priority, false) DESC, so.id DESC
+                       AND {status_sql_sp}
+                     ORDER BY COALESCE(so.pack_priority, false) DESC, {sp_dt_sql} DESC, so.id DESC
                      LIMIT 200)
                     UNION ALL
                     (SELECT so.id FROM sale_order so
                      WHERE so.order_type = 'tiktok'
                        AND {tiktok_state_cond}
-                       AND {status_sql}
-                     ORDER BY COALESCE(so.pack_priority, false) DESC, so.id DESC
+                       AND {status_sql_tt}
+                     ORDER BY COALESCE(so.pack_priority, false) DESC, {tt_dt_sql} DESC, so.id DESC
                      LIMIT 250)
                 )
             """
@@ -608,6 +772,8 @@ class SaleOrderPackingExt(models.Model):
                 COALESCE(so.note, '') AS note,
                 COALESCE(so.amount_total, 0) AS amount_total,
                 COALESCE(so.pack_priority, false) AS pack_priority,
+                so.pack_deliver_today_date,
+                COALESCE(so.pack_deliver_today_by, '') AS pack_deliver_today_by,
                 COALESCE(so.pack_status, 'open') AS pack_status,
                 so.create_date,
                 so.date_order,
@@ -621,7 +787,11 @@ class SaleOrderPackingExt(models.Model):
                 so.pack_picked_up_at,
                 so.pack_pickup_id,
                 so.pack_pickup_seq,
+                so.pack_updated_at,
+                COALESCE(so.pack_update_summary, '') AS pack_update_summary,
                 {order_type_expr} AS order_type,
+                {sp_ct_expr} AS shopee_create_time,
+                {tt_ct_expr} AS tiktok_create_time,
                 {tt_status_expr} AS tiktok_order_status,
                 {sp_status_expr} AS shopee_order_status,
                 {tt_reason_expr} AS tiktok_cancel_reason,
@@ -657,6 +827,7 @@ class SaleOrderPackingExt(models.Model):
         )
         order_rows = cr.dictfetchall()
 
+        sa_settings = self.env["ngminhat.taycat.pack.config"].get_sa_prep_settings()
         sa_catalog = {}
         serialized_orders = []
         if order_rows:
@@ -690,7 +861,12 @@ class SaleOrderPackingExt(models.Model):
             unique_pairs = {(lr["product_id"], lr["uom_id"]) for lr in line_rows}
             unique_prod_ids = {lr["product_id"] for lr in line_rows}
             lang = self.env.lang or "en_US"
-            sa_catalog, prod_names = self._resolve_sa_catalog_and_names(unique_pairs, unique_prod_ids, lang)
+            sa_catalog, prod_names, uom_names = self._resolve_sa_catalog_and_names(
+                unique_pairs,
+                unique_prod_ids,
+                lang,
+                sa_settings=sa_settings,
+            )
 
             lines_by_order = {}
             for lr in line_rows:
@@ -701,9 +877,11 @@ class SaleOrderPackingExt(models.Model):
                     {
                         "id": lr["id"],
                         "order_id": lr["order_id"],
+                        "product_id": pid,
                         "sku": lr["sku"],
                         "name": cname,
                         "qty": float(lr["qty"]),
+                        "uom": uom_names.get(uid, ""),
                         "done": 1 if lr["pack_done"] else 0,
                         "lot": lr["pack_lot"],
                         "sa_key": f"{pid}:{uid}",
@@ -733,6 +911,13 @@ class SaleOrderPackingExt(models.Model):
                     r["shopee_cancel_reason"],
                     r["shopee_buyer_cancel_reason"],
                 )
+                order_dt = _resolve_order_created_dt(
+                    source,
+                    r["shopee_create_time"],
+                    r["tiktok_create_time"],
+                    r["date_order"],
+                    r["create_date"],
+                )
                 serialized_orders.append(
                     {
                         "id": r["id"],
@@ -747,8 +932,10 @@ class SaleOrderPackingExt(models.Model):
                         "amount_total": float(r["amount_total"] or 0.0),
                         "currency": r["currency"] or "VND",
                         "priority": 1 if r["pack_priority"] else 0,
+                        "deliver_today_date": r["pack_deliver_today_date"].strftime("%Y-%m-%d") if r["pack_deliver_today_date"] else "",
+                        "deliver_today_by": r["pack_deliver_today_by"] or "",
                         "status": r["pack_status"] or "open",
-                        "created_at": _dt_to_ms(r["create_date"] or r["date_order"]) or 0,
+                        "created_at": _dt_to_ms(order_dt) or 0,
                         "done_at": _dt_to_ms(r["pack_done_at"]),
                         "confirmed_by": r["pack_confirmed_by_id"] or None,
                         "confirmed_by_name": r["confirmed_by_name"],
@@ -760,6 +947,8 @@ class SaleOrderPackingExt(models.Model):
                         "picked_up_at": _dt_to_ms(r["pack_picked_up_at"]),
                         "pickup_id": r["pack_pickup_id"] or None,
                         "pickup_seq": r["pack_pickup_seq"] or None,
+                        "updated_at": _dt_to_ms(r["pack_updated_at"]),
+                        "update_summary": r["pack_update_summary"] or "",
                         "is_cancelled": is_cancelled,
                         "cancel_status_label": cancel_label,
                         "cancel_reason": cancel_reason,
@@ -781,6 +970,11 @@ class SaleOrderPackingExt(models.Model):
             "today": today_vn,
             "orders": serialized_orders,
             "sa_catalog": sa_catalog,
+            "pack_settings": {
+                "excluded_sku_tokens": sa_settings["excluded_sku_tokens"],
+                "excluded_product_ids": sorted(sa_settings["excluded_product_ids"]),
+                "excluded_label": ", ".join(sa_settings["excluded_sku_tokens"]) or "ngoại lệ",
+            },
             "pickups": [p.to_pwa_dict() for p in pickups],
         }
 
@@ -833,6 +1027,26 @@ class SaleOrderPackingExt(models.Model):
         self.sudo().write({"pack_priority": bool(priority)})
         return True
 
+    def packing_set_deliver_today(self, enabled=True):
+        self._check_packing_access()
+        valid = self.sudo().filtered(lambda s: not s._is_order_cancelled_for_packing())
+        if len(self) == 1 and not valid:
+            raise UserError(_("Đơn hàng đã bị hủy, không thể đánh dấu giao trong hôm nay."))
+        if enabled:
+            today_vn = fields.Date.context_today(self.with_context(tz="Asia/Ho_Chi_Minh"))
+            by_name = self.env.user.name
+            valid.write({"pack_deliver_today_date": today_vn, "pack_deliver_today_by": by_name})
+            date_str = today_vn.strftime("%Y-%m-%d")
+        else:
+            valid.write({"pack_deliver_today_date": False, "pack_deliver_today_by": ""})
+            date_str = ""
+            by_name = ""
+        return {
+            "count": len(valid),
+            "deliver_today_date": date_str,
+            "deliver_today_by": by_name,
+        }
+
     def packing_save_note(self, note):
         self.ensure_one()
         self._check_packing_access()
@@ -869,6 +1083,8 @@ class SaleOrderPackingExt(models.Model):
                     "pack_status": "done",
                     "pack_done_at": now_dt,
                     "pack_confirmed_by_id": self.env.user.id,
+                    "pack_updated_at": False,
+                    "pack_update_summary": False,
                 }
             )
         return {
@@ -884,6 +1100,12 @@ class SaleOrderPackingExt(models.Model):
             raise AccessError(_("Chỉ tài khoản Admin mới có quyền ẩn đơn khỏi màn hình đóng hàng."))
         self.sudo().write({"pack_status": "hidden"})
         return {"count": len(self)}
+
+    def packing_ack_update(self):
+        self.ensure_one()
+        self._check_packing_access()
+        self.sudo().write({"pack_updated_at": False, "pack_update_summary": False})
+        return {"ok": True}
 
     def packing_dismiss_cancelled(self):
         """Allow any packing user to confirm discarding cancelled orders from the board."""
@@ -937,11 +1159,169 @@ class SaleOrderPackingExt(models.Model):
         return {"count": cnt}
 
 
+def _fmt_pack_qty(val):
+    num = float(val or 0.0)
+    if abs(num - round(num)) < 1e-6:
+        return str(int(round(num)))
+    return f"{num:.2f}".rstrip("0").rstrip(".")
+
+
 class SaleOrderLinePackingExt(models.Model):
     _inherit = "sale.order.line"
 
     pack_done = fields.Boolean(string="Đã đóng", default=False, copy=False)
     pack_lot = fields.Char(string="Mã lô đóng hàng", default="", copy=False)
+
+    _PACK_TRACKED_FIELDS = frozenset({"product_id", "product_uom_qty", "product_uom", "display_type", "order_id"})
+
+    def _packing_should_track(self):
+        ctx = self.env.context
+        if ctx.get("skip_pack_change_check") or ctx.get("install_mode") or ctx.get("module"):
+            return False
+        if "ngminhat.taycat.pack.notification" not in self.env:
+            return False
+        return True
+
+    @api.model
+    def _packing_snapshot_order_lines(self, order):
+        """Return dict keyed by product_id -> {name, qty, uom} for packable lines of a sale.order."""
+        snap = {}
+        for line in order.order_line:
+            if line.display_type or not line.product_id or line.product_id.type == "service":
+                continue
+            qty = float(line.product_uom_qty or 0.0)
+            if qty <= 0:
+                continue
+            pid = line.product_id.id
+            clean_name = re.sub(r"^\[[^\]]*\]\s*", "", line.product_id.display_name or line.product_id.name or "").strip()
+            uom_name = (line.product_uom.name or "").strip() if line.product_uom else ""
+            if pid in snap:
+                snap[pid]["qty"] += qty
+            else:
+                snap[pid] = {
+                    "name": clean_name or line.product_id.name or "",
+                    "qty": qty,
+                    "uom": uom_name,
+                }
+        return snap
+
+    @api.model
+    def _packing_diff_summary(self, before_map, after_map):
+        """Build a concise Vietnamese diff summary for added/removed/changed order lines."""
+        parts = []
+        all_pids = list(dict.fromkeys(list(before_map.keys()) + list(after_map.keys())))
+        for pid in all_pids:
+            b = before_map.get(pid)
+            a = after_map.get(pid)
+            if not b and a:
+                parts.append(f"Thêm {_fmt_pack_qty(a['qty'])} {a['uom']} {a['name']}".replace("  ", " "))
+            elif b and not a:
+                parts.append(f"Bớt {_fmt_pack_qty(b['qty'])} {b['uom']} {b['name']}".replace("  ", " "))
+            elif b and a and abs(b["qty"] - a["qty"]) > 1e-6:
+                parts.append(f"Sửa {a['name']}: {_fmt_pack_qty(b['qty'])} → {_fmt_pack_qty(a['qty'])}")
+        if not parts:
+            return ""
+        if len(parts) > 4:
+            return "; ".join(parts[:4]) + f" và {len(parts) - 4} SP khác"
+        return "; ".join(parts)
+
+    @api.model
+    def _packing_capture_orders(self, order_ids):
+        if not order_ids or not self._packing_should_track():
+            return
+        store = self.env.cr.precommit.data.setdefault("taycat_pack_before_lines", {})
+        SaleOrder = self.env["sale.order"].sudo()
+        unique_ids = {int(oid) for oid in order_ids if oid and int(oid) not in store}
+        if not unique_ids:
+            return
+        for order in SaleOrder.browse(list(unique_ids)).exists():
+            if order._detect_pack_source() != "odoo":
+                continue
+            store[order.id] = self._packing_snapshot_order_lines(order)
+        if store and not self.env.cr.precommit.data.get("taycat_pack_flush_registered"):
+            self.env.cr.precommit.data["taycat_pack_flush_registered"] = True
+            self.env.cr.precommit.add(self._packing_flush_line_changes)
+
+    @api.model
+    def _packing_flush_line_changes(self):
+        cr = self.env.cr
+        if cr.closed:
+            return
+        store = cr.precommit.data.pop("taycat_pack_before_lines", None) or {}
+        cr.precommit.data.pop("taycat_pack_flush_registered", None)
+        if not store:
+            return
+        try:
+            ICP = self.env["ir.config_parameter"].sudo()
+            states_raw = ICP.get_param("ngminhat_taycat_packing.states", "draft,sent")
+            odoo_states_raw = ICP.get_param("ngminhat_taycat_packing.odoo_states", states_raw)
+            odoo_states = {s.strip() for s in odoo_states_raw.split(",") if s.strip()} or {"draft", "sent"}
+
+            SaleOrder = self.env["sale.order"].sudo().with_context(skip_pack_change_check=True)
+            PackNotif = self.env["ngminhat.taycat.pack.notification"].sudo()
+            now_dt = fields.Datetime.now()
+
+            for order_id, before_map in store.items():
+                # Skip brand-new orders (they trigger "new order" alert instead of "updated").
+                if not before_map:
+                    continue
+                order = SaleOrder.browse(order_id).exists()
+                if not order:
+                    continue
+                if order._detect_pack_source() != "odoo":
+                    continue
+                if order.pack_status == "hidden" or order._is_order_cancelled_for_packing():
+                    continue
+                if order.state not in odoo_states:
+                    continue
+
+                after_map = self._packing_snapshot_order_lines(order)
+                summary = self._packing_diff_summary(before_map, after_map)
+                if not summary:
+                    continue
+
+                order.write(
+                    {
+                        "pack_updated_at": now_dt,
+                        "pack_update_summary": summary[:250],
+                    }
+                )
+                customer_name = order.partner_id.name or "Khách lẻ"
+                PackNotif.create(
+                    {
+                        "notif_type": "order_updated",
+                        "sale_order_id": order.id,
+                        "order_label": order.name,
+                        "customer": customer_name,
+                        "manager_id": self.env.user.id,
+                        "manager_name": self.env.user.name,
+                        "message": f"Đơn {customer_name} ({order.name}) vừa cập nhật: {summary}",
+                        "created_at_dt": now_dt,
+                    }
+                )
+        except Exception as exc:
+            _logger.warning("Failed to record packing order line update notification: %s", exc)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if self._packing_should_track():
+            oids = [v.get("order_id") for v in vals_list if v.get("order_id")]
+            if oids:
+                self._packing_capture_orders(oids)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if self._packing_should_track() and (self._PACK_TRACKED_FIELDS & set(vals.keys())):
+            oids = self.mapped("order_id").ids
+            if vals.get("order_id"):
+                oids.append(vals["order_id"])
+            self._packing_capture_orders(oids)
+        return super().write(vals)
+
+    def unlink(self):
+        if self._packing_should_track():
+            self._packing_capture_orders(self.mapped("order_id").ids)
+        return super().unlink()
 
 
 class NgminhatTaycatPackMixLot(models.Model):
@@ -1082,13 +1462,110 @@ class NgminhatTaycatPackNotification(models.Model):
     _order = "id desc"
 
     notif_type = fields.Char(string="Loại", default="reminder")
-    sale_order_id = fields.Many2one("sale.order", string="Đơn hàng", ondelete="set null")
+    sale_order_id = fields.Many2one("sale.order", string="Đơn hàng", ondelete="set null", index=True)
     order_label = fields.Char(string="Mã đơn")
     customer = fields.Char(string="Khách hàng")
     manager_id = fields.Many2one("res.users", string="Người nhắc")
     manager_name = fields.Char(string="Tên người nhắc")
     message = fields.Char(string="Nội dung", required=True)
     created_at_dt = fields.Datetime(string="Thời gian", default=fields.Datetime.now, index=True)
+
+    @api.model
+    def send_test_notification(self):
+        user = self.env.user
+        if not (user.has_group("base.group_system") or user.has_group("ngminhat_taycat_packing.group_packing_admin")):
+            raise AccessError(_("Chỉ tài khoản Admin mới có quyền gửi thông báo kiểm tra."))
+        now_dt = fields.Datetime.now()
+        now_vn = fields.Datetime.context_timestamp(self.with_context(tz="Asia/Ho_Chi_Minh"), now_dt)
+        time_str = now_vn.strftime("%H:%M:%S")
+        msg = f"Thông báo test từ {user.name} lúc {time_str}. Test thông báo, giọng đọc"
+        rec = self.sudo().create(
+            {
+                "notif_type": "test_broadcast",
+                "order_label": "TEST",
+                "customer": "Kiểm tra hệ thống",
+                "manager_id": user.id,
+                "manager_name": user.name,
+                "message": msg,
+                "created_at_dt": now_dt,
+            }
+        )
+        return {"id": rec.id, "message": msg}
+
+    @api.model
+    def get_alert_poll_state(self, since_ms=0):
+        """Lightweight global poll endpoint for packing alerts across all Odoo screens."""
+        user = self.env.user
+        allowed = (
+            user.has_group("base.group_system")
+            or user.has_group("ngminhat_taycat_packing.group_packing_admin")
+            or user.has_group("ngminhat_taycat_packing.group_packing_manager")
+            or user.has_group("ngminhat_taycat_packing.group_packing_user")
+        )
+        if not allowed:
+            return {"allowed": False, "user_id": user.id, "open_orders": [], "notifications": []}
+
+        ICP = self.env["ir.config_parameter"].sudo()
+        states_raw = ICP.get_param("ngminhat_taycat_packing.states", "draft,sent")
+        states = [s.strip() for s in states_raw.split(",") if s.strip()] or ["draft", "sent"]
+        odoo_states_raw = ICP.get_param("ngminhat_taycat_packing.odoo_states", states_raw)
+        odoo_states = [s.strip() for s in odoo_states_raw.split(",") if s.strip()] or states
+        open_days = int(ICP.get_param("ngminhat_taycat_packing.open_days", "30") or 30)
+        open_since = fields.Datetime.now() - timedelta(days=open_days)
+
+        SaleOrder = self.env["sale.order"]
+        has_order_type = "order_type" in SaleOrder._fields
+        has_shopee_ct = "shopee_create_time" in SaleOrder._fields
+        has_tiktok_ct = "tiktok_create_time" in SaleOrder._fields
+        has_shopee_status = "shopee_order_status" in SaleOrder._fields
+        has_tiktok_status = "tiktok_order_status" in SaleOrder._fields
+
+        sp_dt = "COALESCE(so.shopee_create_time, so.date_order, so.create_date)" if has_shopee_ct else "COALESCE(so.date_order, so.create_date)"
+        tt_dt = "COALESCE(so.tiktok_create_time, so.date_order, so.create_date)" if has_tiktok_ct else "COALESCE(so.date_order, so.create_date)"
+        sp_cancel = "AND COALESCE(so.shopee_order_status, '') NOT IN ('CANCELLED', 'IN_CANCEL')" if has_shopee_status else ""
+        tt_cancel = "AND COALESCE(so.tiktok_order_status, '') <> 'CANCELLED'" if has_tiktok_status else ""
+
+        cr = self.env.cr
+        if has_order_type:
+            cr.execute(
+                f"""
+                SELECT so.id, so.name, COALESCE(p.name, '') AS customer, COALESCE(so.order_type, 'odoo') AS source
+                FROM sale_order so
+                LEFT JOIN res_partner p ON p.id = so.partner_id
+                WHERE COALESCE(so.pack_status, 'open') = 'open'
+                  AND so.state <> 'cancel'
+                  AND (
+                    ((so.order_type = 'odoo' OR so.order_type IS NULL) AND so.state = ANY(%s) AND so.create_date >= %s)
+                    OR (so.order_type = 'shopee' AND so.state = ANY(%s) {sp_cancel} AND {sp_dt} >= %s)
+                    OR (so.order_type = 'tiktok' AND so.state = ANY(%s) {tt_cancel} AND {tt_dt} >= %s)
+                  )
+                ORDER BY so.id DESC
+                LIMIT 300
+                """,
+                (odoo_states, open_since, states, open_since, states, open_since),
+            )
+        else:
+            cr.execute(
+                """
+                SELECT so.id, so.name, COALESCE(p.name, '') AS customer, 'odoo' AS source
+                FROM sale_order so
+                LEFT JOIN res_partner p ON p.id = so.partner_id
+                WHERE COALESCE(so.pack_status, 'open') = 'open'
+                  AND so.state = ANY(%s)
+                  AND so.create_date >= %s
+                ORDER BY so.id DESC
+                LIMIT 300
+                """,
+                (states, open_since),
+            )
+        open_orders = cr.dictfetchall()
+        notifications = self.get_recent_notifications(since_ms=since_ms)
+        return {
+            "allowed": True,
+            "user_id": user.id,
+            "open_orders": open_orders,
+            "notifications": notifications,
+        }
 
     @api.model
     def get_recent_notifications(self, since_ms=0):

@@ -16,6 +16,7 @@
         "views/plan_stock_views.xml",
         "wizard/select_orders_wizard_views.xml",
         "views/production_plan_views.xml",
+        "views/mrp_unbuild_views.xml",
         "views/menus.xml",
     ],
     "assets": {

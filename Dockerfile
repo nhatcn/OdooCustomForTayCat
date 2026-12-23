@@ -5,10 +5,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     ODOO_HOME=/opt/odoo \
     ODOO_DATA_DIR=/var/lib/odoo
 
-# System & build dependencies for Odoo 18 + wkhtmltopdf + PostgreSQL client
+# System & build dependencies for Odoo 18 + wkhtmltopdf + PostgreSQL 16 client
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
+    gnupg \
     fonts-dejavu-core \
     fonts-liberation2 \
     gcc \
@@ -24,10 +25,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libwebp-dev \
     libxml2-dev \
     libxslt1-dev \
-    postgresql-client \
     xfonts-75dpi \
     xfonts-base \
     zlib1g-dev \
+    && curl -fsSL "https://www.postgresql.org/media/keys/ACCC4CF8.asc" | gpg --dearmor -o /usr/share/keyrings/postgresql-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/postgresql-keyring.gpg] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends postgresql-client-16 \
     && curl -fsSL "https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.bookworm_amd64.deb" -o /tmp/wkhtmltox.deb \
     && apt-get install -y --no-install-recommends /tmp/wkhtmltox.deb \
     && rm -f /tmp/wkhtmltox.deb \

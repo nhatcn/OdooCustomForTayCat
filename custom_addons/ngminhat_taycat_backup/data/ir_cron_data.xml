@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_ngminhat_taycat_cloud_backup" model="ir.cron">
+        <field name="name">Tây Cát: Tự động sao lưu Cloud (Google Drive / OneDrive)</field>
+        <field name="model_id" ref="ngminhat_taycat_backup.model_ngminhat_taycat_backup_config"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_run_scheduled_backups()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">10</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

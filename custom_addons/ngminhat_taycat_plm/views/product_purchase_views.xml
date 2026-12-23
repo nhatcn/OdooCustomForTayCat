@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend vendor list inside Product -> Mua hàng tab to show real PO unit prices -->
+    <record id="view_product_supplierinfo_tree_auto_price" model="ir.ui.view">
+        <field name="name">product.supplierinfo.tree.ngminhat.taycat.auto.price</field>
+        <field name="model">product.supplierinfo</field>
+        <field name="inherit_id" ref="purchase.product_supplierinfo_tree_view2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='price']" position="after">
+                <field name="last_po_unit_price" string="Giá mua gần nhất / 1 ĐVT" optional="show"/>
+                <field name="avg_po_unit_price" string="Giá TB / 1 ĐVT" optional="show"/>
+                <field name="last_po_date" string="Ngày mua gần nhất" optional="show"/>
+                <field name="last_po_id" string="Đơn mua gần nhất" optional="show"/>
+                <field name="po_buy_count" string="Số lần mua" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add Sync button + embedded Chart.js price history widget under Mua hàng tab -->
+    <record id="view_product_template_purchase_price_chart" model="ir.ui.view">
+        <field name="name">product.template.purchase.price.chart</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="purchase.view_product_supplier_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='seller_ids']" position="before">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <span class="text-muted small">
+                        Cột <b>Giá mua gần nhất / 1 ĐVT</b> &amp; <b>Giá TB / 1 ĐVT</b> tự động tính trên 1 ĐVT chuẩn từ các đơn mua đã xác nhận (đã trừ chiết khấu, loại trừ dòng 0đ).
+                    </span>
+                    <button
+                        name="action_sync_supplier_prices_from_po"
+                        type="object"
+                        string="Đồng bộ giá từ đơn mua"
+                        icon="fa-refresh"
+                        class="btn btn-secondary btn-sm"
+                        groups="purchase.group_purchase_user"
+                    />
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='variant_seller_ids']" position="after">
+                <div class="mt-3 mb-2" groups="purchase.group_purchase_user">
+                    <widget name="ngminhat_taycat_purchase_price_chart"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

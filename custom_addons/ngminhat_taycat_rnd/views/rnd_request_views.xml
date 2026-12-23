@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- REQUEST KANBAN -->
+    <record id="view_ngminhat_taycat_rnd_request_kanban" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.request.kanban</field>
+        <field name="model">ngminhat.taycat.rnd.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1" class="o_kanban_small_column">
+                <field name="state"/>
+                <field name="code"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id"/>
+                <field name="latest_sample_name"/>
+                <field name="latest_qa_result"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <field name="code" class="fw-bold text-primary small"/>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <field name="name" class="fw-semibold fs-6 mb-1"/>
+                        <div class="text-muted small mb-1">
+                            <i class="fa fa-user me-1" title="Khách hàng"/><field name="partner_id"/>
+                        </div>
+                        <div class="text-muted small mb-1" t-if="record.sale_order_id.raw_value">
+                            <i class="fa fa-shopping-cart me-1" title="Đơn hàng"/><field name="sale_order_id"/>
+                        </div>
+                        <div class="mb-2 d-flex flex-wrap gap-1">
+                            <span t-if="record.latest_sample_name.raw_value" class="badge text-bg-light border">
+                                <t t-esc="record.latest_sample_name.raw_value"/>
+                            </span>
+                            <field name="latest_qa_result" widget="badge"
+                                   invisible="not latest_sample_name"
+                                   decoration-success="latest_qa_result == 'pass'"
+                                   decoration-warning="latest_qa_result == 'conditional'"
+                                   decoration-danger="latest_qa_result == 'fail'"
+                                   decoration-info="latest_qa_result == 'pending'"/>
+                        </div>
+                        <footer class="pt-1 border-top d-flex justify-content-between align-items-center">
+                            <field name="deadline_date" class="small text-muted"/>
+                            <div class="d-flex align-items-center gap-1">
+                                <field name="activity_ids" widget="kanban_activity"/>
+                                <field name="rnd_user_id" widget="many2one_avatar_user"/>
+                            </div>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- REQUEST LIST -->
+    <record id="view_ngminhat_taycat_rnd_request_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.request.list</field>
+        <field name="model">ngminhat.taycat.rnd.request</field>
+        <field name="arch" type="xml">
+            <list string="Phiếu yêu cầu Mẫu thử R&amp;D"
+                  decoration-success="state in ('approved', 'done')"
+                  decoration-danger="latest_qa_result == 'fail' and state == 'in_progress'"
+                  decoration-muted="state == 'cancel'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="product_tmpl_id" optional="show"/>
+                <field name="market_country_id" optional="show"/>
+                <field name="latest_sample_name" optional="show"/>
+                <field name="latest_qa_result" widget="badge" optional="show"
+                       decoration-success="latest_qa_result == 'pass'"
+                       decoration-warning="latest_qa_result == 'conditional'"
+                       decoration-danger="latest_qa_result == 'fail'"
+                       decoration-info="latest_qa_result == 'pending'"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('rnd_pending', 'in_progress', 'waiting_qa')"
+                       decoration-warning="state == 'waiting_customer'"
+                       decoration-success="state in ('qa_passed', 'approved', 'done')"
+                       decoration-muted="state == 'cancel'"/>
+                <field name="deadline_date" optional="show"/>
+                <field name="salesperson_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="rnd_user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="qa_user_id" widget="many2one_avatar_user" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- REQUEST FORM -->
+    <record id="view_ngminhat_taycat_rnd_request_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.request.form</field>
+        <field name="model">ngminhat.taycat.rnd.request</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu yêu cầu Mẫu thử R&amp;D">
+                <header>
+                    <button name="action_submit_to_rnd"
+                            type="object"
+                            string="Gửi R&amp;D"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_rnd_accept_and_create_sample"
+                            type="object"
+                            string="Tiếp nhận &amp; Tạo Mẫu #1"
+                            class="btn-primary"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                            invisible="state != 'rnd_pending' or sample_count > 0"/>
+                    <button name="action_create_next_sample"
+                            type="object"
+                            string="Tạo vòng mẫu mới"
+                            class="btn-secondary"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                            invisible="state in ('draft', 'done', 'cancel')"/>
+                    <button name="action_mark_waiting_customer"
+                            type="object"
+                            string="Gửi mẫu khách duyệt"
+                            class="btn-primary"
+                            invisible="state != 'qa_passed'"/>
+                    <button name="action_create_customer_bom"
+                            type="object"
+                            string="Tạo BoM riêng cho khách"
+                            class="btn-success"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                            invisible="state != 'approved' or has_result_bom"
+                            confirm="Tạo một BoM riêng gắn khách hàng này từ mẫu đã chốt (không ghi đè BoM chuẩn)?"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Hủy phiếu"
+                            class="btn-outline-danger"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_reset_draft"
+                            type="object"
+                            string="Mở lại"
+                            class="btn-secondary"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,rnd_pending,in_progress,waiting_qa,qa_passed,waiting_customer,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_samples" type="object" class="oe_stat_button" icon="fa-flask">
+                            <field name="sample_count" widget="statinfo" string="Vòng mẫu"/>
+                        </button>
+                        <button name="action_open_result_bom"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-sitemap"
+                                groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                                invisible="not result_bom_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">BoM riêng</span>
+                                <span class="o_stat_value">Đã tạo</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Đã tạo BoM khách" bg_color="text-bg-success" invisible="state != 'done'"/>
+                    <widget name="web_ribbon" title="Đã chốt mẫu" bg_color="text-bg-info" invisible="state != 'approved'"/>
+                    <widget name="web_ribbon" title="Đã hủy" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+
+                    <div class="oe_title">
+                        <span class="text-muted small"><field name="code" readonly="1"/></span>
+                        <h1 class="d-flex align-items-center gap-2">
+                            <field name="priority" widget="priority"/>
+                            <field name="name" placeholder="VD: Xoài cuộn giảm 20% đường xuất Mỹ"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Khách hàng &amp; Đơn hàng">
+                            <field name="partner_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="sale_order_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="salesperson_id" widget="many2one_avatar_user"/>
+                            <field name="request_type"/>
+                            <field name="market_country_id"/>
+                            <field name="market_note" placeholder="VD: TJX - Mỹ, siêu thị Nhật..."/>
+                            <field name="deadline_date"/>
+                        </group>
+                        <group string="Sản phẩm &amp; Phân công">
+                            <field name="is_rnd_or_qa" invisible="1"/>
+                            <field name="product_tmpl_id" readonly="state == 'done'"/>
+                            <field name="new_product_name" invisible="product_tmpl_id" placeholder="Điền nếu là SP hoàn toàn mới"/>
+                            <field name="rnd_user_id" widget="many2one_avatar_user" readonly="not is_rnd_or_qa"/>
+                            <field name="qa_user_id" widget="many2one_avatar_user" readonly="not is_rnd_or_qa"/>
+                            <field name="approved_sample_id" readonly="1" invisible="not approved_sample_id"/>
+                            <field name="approved_date" readonly="1" invisible="not approved_date"/>
+                            <field name="suggested_bom_ids"
+                                   widget="many2many_tags"
+                                   readonly="1"
+                                   invisible="not suggested_bom_ids"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="source_bom_id"
+                                   readonly="state == 'done'"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="target_bom_product_tmpl_id"
+                                   readonly="state == 'done'"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="result_bom_id"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                                   invisible="not result_bom_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Yêu cầu của khách (Brief)" name="brief">
+                            <field name="requirement_note" placeholder="Ghi rõ mong muốn của khách: độ ngọt/chua, màu sắc, kết cấu, phụ gia hạn chế theo thị trường, quy cách đóng gói..."/>
+                            <separator string="Phản hồi của khách hàng sau khi thử mẫu"/>
+                            <field name="customer_feedback" placeholder="Lưu lại ý kiến duyệt/chỉnh sửa của khách hàng..."/>
+                        </page>
+                        <page string="Các vòng thử mẫu" name="samples">
+                            <field name="sample_ids" readonly="1">
+                                <list string="Vòng thử mẫu"
+                                      decoration-success="is_approved_sample"
+                                      decoration-danger="qa_result == 'fail'">
+                                    <field name="name"/>
+                                    <field name="sample_date"/>
+                                    <field name="maker_id" widget="many2one_avatar_user"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'waiting_qa'"
+                                           decoration-success="state in ('qa_pass', 'approved')"
+                                           decoration-warning="state == 'qa_conditional'"
+                                           decoration-danger="state == 'qa_fail'"/>
+                                    <field name="qa_result" widget="badge"
+                                           decoration-success="qa_result == 'pass'"
+                                           decoration-warning="qa_result == 'conditional'"
+                                           decoration-danger="qa_result == 'fail'"
+                                           decoration-info="qa_result == 'pending'"/>
+                                    <field name="qa_user_id" widget="many2one_avatar_user" optional="show"/>
+                                    <field name="qa_date" optional="show"/>
+                                    <field name="qa_customer_note" optional="show"/>
+                                    <field name="is_approved_sample" string="Đã chốt"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- REQUEST SEARCH -->
+    <record id="view_ngminhat_taycat_rnd_request_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.request.search</field>
+        <field name="model">ngminhat.taycat.rnd.request</field>
+        <field name="arch" type="xml">
+            <search string="Tìm phiếu R&amp;D">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="salesperson_id"/>
+                <field name="rnd_user_id"/>
+                <field name="qa_user_id"/>
+                <filter string="Chờ R&amp;D" name="f_rnd_pending" domain="[('state', '=', 'rnd_pending')]"/>
+                <filter string="Đang làm mẫu" name="f_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Chờ QA" name="f_waiting_qa" domain="[('state', '=', 'waiting_qa')]"/>
+                <filter string="Chờ khách duyệt" name="f_waiting_cust" domain="[('state', 'in', ('qa_passed', 'waiting_customer'))]"/>
+                <filter string="Đã chốt / Tạo BoM" name="f_done" domain="[('state', 'in', ('approved', 'done'))]"/>
+                <separator/>
+                <filter string="Của tôi (Sale/R&amp;D/QA)" name="f_mine" domain="['|', '|', ('salesperson_id', '=', uid), ('rnd_user_id', '=', uid), ('qa_user_id', '=', uid)]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Trạng thái" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Khách hàng" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Đơn hàng" name="group_order" context="{'group_by': 'sale_order_id'}"/>
+                    <filter string="Sản phẩm" name="group_product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter string="Phụ trách R&amp;D" name="group_rnd" context="{'group_by': 'rnd_user_id'}"/>
+                    <filter string="Phụ trách QA" name="group_qa" context="{'group_by': 'qa_user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTIONS -->
+    <record id="action_ngminhat_taycat_rnd_request" model="ir.actions.act_window">
+        <field name="name">Phiếu yêu cầu R&amp;D</field>
+        <field name="res_model">ngminhat.taycat.rnd.request</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_rnd_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có phiếu yêu cầu Mẫu thử R&amp;D nào!
+            </p>
+            <p>
+                Sale có thể tạo trực tiếp từ Đơn bán hàng (nút <strong>Tạo yêu cầu R&amp;D</strong>) hoặc bấm <strong>Mới</strong> tại đây.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_rnd_customer_boms" model="ir.actions.act_window">
+        <field name="name">BoM riêng khách hàng</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_customer_rnd_bom', '=', True)]</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- APP MENUS -->
+    <menuitem id="menu_ngminhat_taycat_rnd_root"
+              name="Mẫu thử R&amp;D"
+              web_icon="ngminhat_taycat_rnd,static/description/icon.png"
+              sequence="49"
+              groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_sale,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+
+    <menuitem id="menu_ngminhat_taycat_rnd_requests"
+              name="Phiếu yêu cầu R&amp;D"
+              parent="menu_ngminhat_taycat_rnd_root"
+              action="action_ngminhat_taycat_rnd_request"
+              sequence="10"/>
+
+    <menuitem id="menu_ngminhat_taycat_rnd_customer_boms"
+              name="BoM riêng khách hàng"
+              parent="menu_ngminhat_taycat_rnd_root"
+              action="action_ngminhat_taycat_rnd_customer_boms"
+              sequence="30"
+              groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+</odoo>

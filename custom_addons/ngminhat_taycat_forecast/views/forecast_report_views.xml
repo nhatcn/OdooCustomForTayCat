@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_forecast_report_pivot" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.report.pivot</field>
+        <field name="model">ngminhat.taycat.forecast.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích &amp; Dự báo bán hàng" sample="1">
+                <field name="partner_id" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="year_month" type="col"/>
+                <field name="actual_qty" type="measure"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="forecast_qty" type="measure"/>
+                <field name="forecast_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_forecast_report_graph" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.report.graph</field>
+        <field name="model">ngminhat.taycat.forecast.report</field>
+        <field name="arch" type="xml">
+            <graph string="Biểu đồ Thực tế &amp; Dự báo bán hàng" type="bar" sample="1">
+                <field name="year_month"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="forecast_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_forecast_report_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.report.list</field>
+        <field name="model">ngminhat.taycat.forecast.report</field>
+        <field name="arch" type="xml">
+            <list string="Chi tiết Thực tế &amp; Dự báo" create="false" edit="false" delete="false"
+                  decoration-success="record_kind == 'forecast'"
+                  decoration-muted="order_group == 'quotation'">
+                <field name="record_kind" widget="badge"
+                       decoration-primary="record_kind == 'actual'"
+                       decoration-success="record_kind == 'forecast'"/>
+                <field name="year_month"/>
+                <field name="create_date_vn" optional="show"/>
+                <field name="order_id" optional="show"/>
+                <field name="state" optional="show"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="event_id" optional="show"/>
+                <field name="event_type" optional="hide"/>
+                <field name="product_uom" optional="show"/>
+                <field name="actual_qty" sum="Tổng SL TT"/>
+                <field name="actual_amount" sum="Tổng DT TT"/>
+                <field name="forecast_qty" sum="Tổng SL DB"/>
+                <field name="forecast_amount" sum="Tổng DT DB"/>
+                <field name="uplift_percent" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_forecast_report_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.report.search</field>
+        <field name="model">ngminhat.taycat.forecast.report</field>
+        <field name="arch" type="xml">
+            <search string="Lọc phân tích &amp; dự báo">
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="user_id"/>
+                <field name="team_id"/>
+                <field name="order_id"/>
+                <field name="event_id"/>
+                <field name="year"/>
+                <field name="year_month"/>
+
+                <filter string="Chỉ Thực tế" name="filter_actual" domain="[('record_kind', '=', 'actual')]"/>
+                <filter string="Chỉ Dự báo (12 tháng tới)" name="filter_forecast" domain="[('record_kind', '=', 'forecast')]"/>
+                <separator/>
+                <filter string="Đơn đã chốt (sale/done)" name="filter_confirmed" domain="[('order_group', '=', 'confirmed')]"/>
+                <filter string="Báo giá (chưa chốt)" name="filter_quotation" domain="[('order_group', '=', 'quotation')]"/>
+                <separator/>
+                <filter string="Dịp Lễ / Tết / Đặc biệt" name="filter_is_event" domain="[('is_event', '=', True)]"/>
+                <filter string="Tết Nguyên Đán" name="filter_tet" domain="[('event_type', '=', 'tet')]"/>
+                <filter string="Lễ lớn" name="filter_holiday" domain="[('event_type', '=', 'holiday')]"/>
+                <filter string="Dịp đặc biệt / Mùa vụ" name="filter_special" domain="[('event_type', '=', 'special')]"/>
+                <filter string="Ngày thường" name="filter_normal" domain="[('event_type', '=', 'normal')]"/>
+                <separator/>
+                <filter string="Theo ngày tạo đơn" name="filter_create_date" date="create_date_vn"/>
+
+                <group expand="0" string="Nhóm theo">
+                    <filter name="group_kind" string="Loại (TT / DB)" context="{'group_by': 'record_kind'}"/>
+                    <filter name="group_partner" string="Khách hàng" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_commercial_partner" string="Khách hàng gốc" context="{'group_by': 'commercial_partner_id'}"/>
+                    <filter name="group_product" string="Sản phẩm" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_categ" string="Nhóm sản phẩm" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_user" string="Nhân viên KD" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_team" string="Đội kinh doanh" context="{'group_by': 'team_id'}"/>
+                    <filter name="group_event" string="Dịp Lễ / Tết" context="{'group_by': 'event_id'}"/>
+                    <filter name="group_event_type" string="Loại dịp" context="{'group_by': 'event_type'}"/>
+                    <filter name="group_order_group" string="Trạng thái đơn" context="{'group_by': 'order_group'}"/>
+                    <separator/>
+                    <filter name="group_year" string="Năm" context="{'group_by': 'year'}"/>
+                    <filter name="group_quarter" string="Quý" context="{'group_by': 'quarter'}"/>
+                    <filter name="group_year_month" string="Tháng/Năm" context="{'group_by': 'year_month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_forecast_pivot" model="ir.actions.act_window">
+        <field name="name">Phân tích Dự báo (Pivot / Biểu đồ)</field>
+        <field name="res_model">ngminhat.taycat.forecast.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_forecast_report_search"/>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_ngminhat_taycat_forecast_board" model="ir.actions.client">
+        <field name="name">Dự báo bán hàng (Ma trận T1–T12)</field>
+        <field name="tag">ngminhat_taycat_forecast.board</field>
+    </record>
+</odoo>

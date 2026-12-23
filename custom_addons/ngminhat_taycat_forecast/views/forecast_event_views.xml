@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_forecast_event_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.event.list</field>
+        <field name="model">ngminhat.taycat.forecast.event</field>
+        <field name="arch" type="xml">
+            <list string="Dịp Lễ, Tết &amp; Sự kiện đặc biệt" editable="bottom"
+                  decoration-danger="event_type == 'tet'"
+                  decoration-warning="event_type == 'holiday'"
+                  decoration-info="event_type == 'special'">
+                <field name="name"/>
+                <field name="event_type"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration_days" optional="show"/>
+                <field name="year" optional="hide"/>
+                <field name="uplift_percent"/>
+                <field name="priority" optional="show"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+                <field name="notes" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_forecast_event_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.event.form</field>
+        <field name="model">ngminhat.taycat.forecast.event</field>
+        <field name="arch" type="xml">
+            <form string="Dịp Lễ, Tết &amp; Sự kiện đặc biệt">
+                <sheet>
+                    <widget name="web_ribbon" title="Đã lưu trữ" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ví dụ: Tết Nguyên Đán 2028"/></h1>
+                    </div>
+                    <group>
+                        <group string="Thông tin thời gian">
+                            <field name="event_type"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration_days" readonly="1"/>
+                            <field name="year" readonly="1"/>
+                        </group>
+                        <group string="Thiết lập dự báo">
+                            <field name="code"/>
+                            <field name="uplift_percent"/>
+                            <field name="priority"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Ghi chú">
+                        <field name="notes" nolabel="1" placeholder="Ghi chú mùa vụ, sản phẩm chủ lực hoặc ngày Âm lịch..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_forecast_event_calendar" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.event.calendar</field>
+        <field name="model">ngminhat.taycat.forecast.event</field>
+        <field name="arch" type="xml">
+            <calendar string="Lịch Lễ, Tết &amp; Sự kiện" date_start="date_start" date_stop="date_end" color="event_type" mode="year">
+                <field name="name"/>
+                <field name="event_type"/>
+                <field name="uplift_percent"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_forecast_event_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.forecast.event.search</field>
+        <field name="model">ngminhat.taycat.forecast.event</field>
+        <field name="arch" type="xml">
+            <search string="Tìm dịp Lễ, Tết &amp; Sự kiện">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="year"/>
+                <filter string="Tết Nguyên Đán" name="filter_tet" domain="[('event_type', '=', 'tet')]"/>
+                <filter string="Lễ lớn" name="filter_holiday" domain="[('event_type', '=', 'holiday')]"/>
+                <filter string="Dịp đặc biệt / Mùa vụ" name="filter_special" domain="[('event_type', '=', 'special')]"/>
+                <separator/>
+                <filter string="Đã lưu trữ" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter name="group_year" string="Năm" context="{'group_by': 'year'}"/>
+                    <filter name="group_type" string="Phân loại" context="{'group_by': 'event_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_forecast_event" model="ir.actions.act_window">
+        <field name="name">Dịp Lễ, Tết &amp; Sự kiện</field>
+        <field name="res_model">ngminhat.taycat.forecast.event</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_forecast_event_search"/>
+        <field name="context">{'search_default_group_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Thêm dịp Lễ, Tết hoặc mùa vụ khuyến mãi đặc biệt
+            </p>
+            <p>
+                Các dịp này được tự động gắn nhãn vào báo cáo Thực tế &amp; Dự báo bán hàng
+                (theo ngày tạo đơn) và áp dụng hệ số tăng/giảm khi dự báo.
+            </p>
+        </field>
+    </record>
+</odoo>

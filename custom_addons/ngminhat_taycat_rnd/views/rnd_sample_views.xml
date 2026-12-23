@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SAMPLE LIST -->
+    <record id="view_ngminhat_taycat_rnd_sample_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.sample.list</field>
+        <field name="model">ngminhat.taycat.rnd.sample</field>
+        <field name="arch" type="xml">
+            <list string="Các vòng thử mẫu R&amp;D"
+                  decoration-success="is_approved_sample"
+                  decoration-danger="qa_result == 'fail'">
+                <field name="request_id"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="product_tmpl_id" optional="show"/>
+                <field name="sample_date"/>
+                <field name="maker_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'waiting_qa'"
+                       decoration-success="state in ('qa_pass', 'approved')"
+                       decoration-warning="state == 'qa_conditional'"
+                       decoration-danger="state == 'qa_fail'"/>
+                <field name="qa_result" widget="badge"
+                       decoration-success="qa_result == 'pass'"
+                       decoration-warning="qa_result == 'conditional'"
+                       decoration-danger="qa_result == 'fail'"
+                       decoration-info="qa_result == 'pending'"/>
+                <field name="qa_user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="is_approved_sample" string="Đã chốt"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SAMPLE FORM -->
+    <record id="view_ngminhat_taycat_rnd_sample_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.sample.form</field>
+        <field name="model">ngminhat.taycat.rnd.sample</field>
+        <field name="arch" type="xml">
+            <form string="Vòng thử mẫu R&amp;D">
+                <header>
+                    <button name="action_reload_from_source_bom"
+                            type="object"
+                            string="Nạp lại từ BoM gốc"
+                            class="btn-secondary"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                            invisible="state not in ('draft', 'qa_fail')"
+                            confirm="Thay danh sách NVL hiện tại của vòng mẫu này bằng công thức của BoM gốc đã chọn?"/>
+                    <button name="action_compute_diff"
+                            type="object"
+                            string="Tính khác biệt NVL"
+                            class="btn-secondary"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                    <button name="action_submit_to_qa"
+                            type="object"
+                            string="Gửi QA đánh giá"
+                            class="btn-primary"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"
+                            invisible="state not in ('draft', 'qa_fail')"/>
+                    <button name="action_open_qa_eval"
+                            type="object"
+                            string="Đánh giá QA"
+                            class="btn-primary"
+                            groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                    <button name="action_approve_sample_for_customer"
+                            type="object"
+                            string="Khách duyệt chốt mẫu này"
+                            class="btn-success"
+                            invisible="is_approved_sample or qa_result not in ('pass', 'conditional')"
+                            confirm="Xác nhận khách hàng đã duyệt chốt vòng mẫu này?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,waiting_qa,qa_pass,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Mẫu đã chốt" bg_color="text-bg-success" invisible="not is_approved_sample"/>
+                    <widget name="web_ribbon" title="QA Chưa đạt" bg_color="text-bg-danger" invisible="qa_result != 'fail' or is_approved_sample"/>
+
+                    <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image'}"/>
+                    <div class="oe_title">
+                        <span class="text-muted small"><field name="request_id" readonly="1"/></span>
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Thông tin chung">
+                            <field name="partner_id"/>
+                            <field name="sale_order_id"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="sample_date"/>
+                            <field name="maker_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group string="Kết quả QA">
+                            <field name="qa_result" widget="badge"
+                                   decoration-success="qa_result == 'pass'"
+                                   decoration-warning="qa_result == 'conditional'"
+                                   decoration-danger="qa_result == 'fail'"
+                                   decoration-info="qa_result == 'pending'"/>
+                            <field name="qa_user_id" widget="many2one_avatar_user"/>
+                            <field name="qa_date"/>
+                            <field name="qa_customer_note"/>
+                            <field name="batch_qty"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="batch_uom_id"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="previous_sample_id" readonly="1" invisible="not previous_sample_id"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="source_bom_id"
+                                   readonly="state not in ('draft', 'qa_fail')"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                            <field name="result_bom_id" readonly="1" invisible="not result_bom_id"
+                                   groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- STRICTLY HIDDEN FROM SALE -->
+                        <page string="Công thức thử nghiệm (R&amp;D / QA)"
+                              name="formula"
+                              groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager">
+                            <field name="formula_line_ids">
+                                <list string="Nguyên vật liệu" editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <separator string="Tóm tắt thay đổi so với vòng trước / BoM gốc"/>
+                            <field name="change_summary" placeholder="VD: Giảm đường 15%, tăng thời gian sấy thêm 20 phút..."/>
+                            <separator string="Ghi chú quy trình / Thông số kỹ thuật"/>
+                            <field name="process_note" placeholder="Nhiệt độ, thời gian cô đặc/sấy, lưu ý cắt/đóng gói..."/>
+                        </page>
+                        <page string="So sánh khác biệt NVL"
+                              name="diff"
+                              groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager">
+                            <field name="diff_line_ids" readonly="1">
+                                <list string="Khác biệt NVL"
+                                      decoration-success="change_type == 'add'"
+                                      decoration-danger="change_type == 'remove'"
+                                      decoration-warning="change_type == 'update'">
+                                    <field name="compared_with"/>
+                                    <field name="change_type" widget="badge"
+                                           decoration-success="change_type == 'add'"
+                                           decoration-danger="change_type == 'remove'"
+                                           decoration-warning="change_type == 'update'"/>
+                                    <field name="item_label"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="delta_qty"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Lịch sử đánh giá QA" name="qa_history">
+                            <field name="qa_eval_ids" readonly="1">
+                                <list string="Đánh giá QA"
+                                      decoration-success="result == 'pass'"
+                                      decoration-warning="result == 'conditional'"
+                                      decoration-danger="result == 'fail'">
+                                    <field name="eval_date"/>
+                                    <field name="result" widget="badge"
+                                           decoration-success="result == 'pass'"
+                                           decoration-warning="result == 'conditional'"
+                                           decoration-danger="result == 'fail'"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="customer_note"/>
+                                    <field name="internal_note" optional="show"
+                                           groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- QA EVAL MODAL FORM -->
+    <record id="view_ngminhat_taycat_rnd_qa_eval_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.qa.eval.form</field>
+        <field name="model">ngminhat.taycat.rnd.qa.eval</field>
+        <field name="arch" type="xml">
+            <form string="Đánh giá QA mẫu thử">
+                <group>
+                    <field name="sample_id" readonly="1"/>
+                    <field name="result" widget="radio"/>
+                    <field name="user_id"/>
+                    <field name="eval_date"/>
+                    <field name="customer_note" placeholder="Nhận xét an toàn có thể hiển thị cho Sale / gửi khách..."/>
+                    <field name="internal_note"
+                           placeholder="Ghi chú chi tiết nội bộ cho R&amp;D điều chỉnh (Sale KHÔNG thấy mục này)..."
+                           groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                    <field name="attachment_ids" widget="many2many_binary"
+                           groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Xác nhận đánh giá QA" class="btn-primary"/>
+                    <button string="Đóng" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_rnd_sample_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.sample.search</field>
+        <field name="model">ngminhat.taycat.rnd.sample</field>
+        <field name="arch" type="xml">
+            <search string="Tìm vòng mẫu">
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id"/>
+                <field name="product_tmpl_id"/>
+                <filter string="Chờ QA" name="f_waiting_qa" domain="[('state', '=', 'waiting_qa')]"/>
+                <filter string="QA Đạt" name="f_qa_pass" domain="[('qa_result', 'in', ('pass', 'conditional'))]"/>
+                <filter string="QA Chưa đạt" name="f_qa_fail" domain="[('qa_result', '=', 'fail')]"/>
+                <filter string="Đã chốt" name="f_approved" domain="[('is_approved_sample', '=', True)]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Phiếu R&amp;D" name="group_req" context="{'group_by': 'request_id'}"/>
+                    <filter string="Khách hàng" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Kết quả QA" name="group_qa_result" context="{'group_by': 'qa_result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_rnd_sample" model="ir.actions.act_window">
+        <field name="name">Các vòng mẫu thử</field>
+        <field name="res_model">ngminhat.taycat.rnd.sample</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_rnd_sample_search"/>
+    </record>
+
+    <menuitem id="menu_ngminhat_taycat_rnd_samples"
+              name="Các vòng mẫu thử"
+              parent="menu_ngminhat_taycat_rnd_root"
+              action="action_ngminhat_taycat_rnd_sample"
+              sequence="20"/>
+</odoo>

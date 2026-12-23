@@ -160,11 +160,22 @@ class SaleOrder(models.Model):
 
     @api.model
     def cron_get_daily_order_list(self):
-        """Fetch updated TikTok orders within the configured company time range for active connected shops."""
+        """Fetch updated TikTok orders since last sync watermark (capped by configured range)."""
         shops = self.env["tiktok.shop"].sudo().search(
             [("active", "=", True), ("is_active", "=", True), ("state", "=", "connect"), ("access_token", "!=", False)]
         )
+        Params = self.env["ir.config_parameter"].sudo()
         now_utc = datetime.now(timezone.utc)
+        now_naive = now_utc.replace(tzinfo=None)
+        last_sync_str = Params.get_param("ngminhat_taycat_tiktok.last_order_sync_at")
+        last_sync_dt = False
+        if last_sync_str:
+            try:
+                last_sync_dt = fields.Datetime.from_string(last_sync_str) - timedelta(minutes=30)
+            except Exception:
+                last_sync_dt = False
+
+        all_ok = True
         for shop in shops:
             try:
                 company = shop.company_id or self.env.company
@@ -178,7 +189,8 @@ class SaleOrder(models.Model):
                     delta = timedelta(days=30 * amount)
                 else:
                     delta = timedelta(days=amount)
-                since_dt = (now_utc - delta).replace(tzinfo=None)
+                max_lookback = now_naive - delta
+                since_dt = last_sync_dt if (last_sync_dt and last_sync_dt > max_lookback and last_sync_dt < now_naive) else max_lookback
                 retrieve_count = company.number_tikTok_orders_retrieve or 50
                 page_size = max(1, min(retrieve_count, 100))
 
@@ -193,8 +205,45 @@ class SaleOrder(models.Model):
                 service = shop._ensure_service()
                 op._op_import_orders(service, shop)
             except Exception as exc:
+                all_ok = False
                 _logger.warning("TikTok cron_get_daily_order_list skipped/failed for %s: %s", shop.name, exc)
+        if all_ok and shops:
+            Params.set_param("ngminhat_taycat_tiktok.last_order_sync_at", fields.Datetime.to_string(now_naive))
         _logger.info("TikTok cron_get_daily_order_list executed for %s active shop(s).", len(shops))
+        return True
+
+    @api.model
+    def _get_or_create_channel_partner(self, ref_code, display_name, company=None):
+        """Return a single consolidated res.partner for an e-commerce channel (TikTok / Shopee)."""
+        Partner = self.env["res.partner"].sudo().with_context(active_test=False)
+        partner = Partner.search([("ref", "=", ref_code)], limit=1)
+        if not partner:
+            partner = Partner.search([("name", "=", display_name)], limit=1)
+        if partner:
+            vals = {}
+            if not partner.active:
+                vals["active"] = True
+            if partner.ref != ref_code:
+                vals["ref"] = ref_code
+            if (partner.customer_rank or 0) < 1:
+                vals["customer_rank"] = 1
+            if vals:
+                partner.write(vals)
+            return partner
+        return Partner.create(
+            {
+                "name": display_name,
+                "ref": ref_code,
+                "company_type": "company",
+                "customer_rank": 1,
+                "company_id": company.id if company else False,
+            }
+        )
+
+    @api.model
+    def _ensure_channel_report_partners(self):
+        self._get_or_create_channel_partner("TAYCAT_TIKTOK_CUSTOMER", "Khách hàng TikTok Shop")
+        self._get_or_create_channel_partner("TAYCAT_SHOPEE_CUSTOMER", "Khách hàng Shopee")
         return True
 
 

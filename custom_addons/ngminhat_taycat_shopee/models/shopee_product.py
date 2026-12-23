@@ -168,6 +168,26 @@ class EcommerceProduct(models.Model):
             if rec.odoo_tmpl_id and (not rec.odoo_variant_id or rec.odoo_variant_id.product_tmpl_id != rec.odoo_tmpl_id):
                 rec.odoo_variant_id = rec.odoo_tmpl_id.product_variant_id
 
+    def write(self, vals):
+        res = super().write(vals)
+        if ("odoo_variant_id" in vals or "odoo_tmpl_id" in vals) and not self.env.context.get("skip_shopee_auto_remap"):
+            mapped_item_ids = [
+                str(x)
+                for x in self.filtered(lambda r: r.is_shopee and r.shopee_item_id and (r.odoo_variant_id or r.odoo_tmpl_id)).mapped("shopee_item_id")
+            ]
+            if mapped_item_ids:
+                orders = self.env["sale.order"].sudo().search(
+                    [
+                        ("order_type", "=", "shopee"),
+                        ("shopee_has_unlinked_product", "=", True),
+                        ("state", "in", ("draft", "sent")),
+                        ("order_line.shopee_item_id", "in", mapped_item_ids),
+                    ]
+                )
+                if orders:
+                    orders.action_remap_shopee_products()
+        return res
+
     @staticmethod
     def _parse_images_dict(raw_images):
         if not raw_images:

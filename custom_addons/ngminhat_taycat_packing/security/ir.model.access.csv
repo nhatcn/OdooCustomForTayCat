@@ -5,3 +5,4 @@ access_pack_pickup_user,pack.pickup.user,model_ngminhat_taycat_pack_pickup,group
 access_pack_pickup_manager,pack.pickup.manager,model_ngminhat_taycat_pack_pickup,group_packing_manager,1,1,1,1
 access_pack_notification_user,pack.notification.user,model_ngminhat_taycat_pack_notification,group_packing_user,1,1,1,0
 access_pack_notification_manager,pack.notification.manager,model_ngminhat_taycat_pack_notification,group_packing_manager,1,1,1,1
+access_pack_config_manager,pack.config.manager,model_ngminhat_taycat_pack_config,group_packing_manager,1,1,1,1

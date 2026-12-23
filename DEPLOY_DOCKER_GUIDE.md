@@ -74,7 +74,7 @@ docker exec taycat_odoo_db pg_dump -U odoo -Fc taycat_ce > /root/backup_taycat_$
 
 4. **Nếu thêm một module custom hoàn toàn mới (`custom_addons/<ten_module_moi>`)**
    - Cần bổ sung tên module vào biến `AUTO_UPGRADE_MODULES` trong `docker-compose.yml` **cả ở máy dev lẫn file `~/taycat/docker-compose.yml` trên server** (vì `docker compose pull` không tự cập nhật file `docker-compose.yml` trên server).
-   - Danh sách hiện tại: `ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai`.
+   - Danh sách hiện tại (12 module): `ngminhat_taycat_studio,ngminhat_taycat_tiktok,ngminhat_taycat_shopee,ngminhat_knowledge,ngminhat_taycat_ai,ngminhat_taycat_production_plan,ngminhat_taycat_packing,ngminhat_taycat_mcp,ngminhat_taycat_backup,ngminhat_taycat_plm,ngminhat_taycat_rnd,ngminhat_taycat_forecast`.
    - Nếu trên server đã chạy `pull && up -d` trước khi sửa `AUTO_UPGRADE_MODULES` (nên `/var/lib/odoo/.last_custom_addons_hash` đã lưu hash mới), sau khi sửa `docker-compose.yml` hãy chạy thêm:
      ```bash
      docker exec taycat_odoo_app rm -f /var/lib/odoo/.last_custom_addons_hash

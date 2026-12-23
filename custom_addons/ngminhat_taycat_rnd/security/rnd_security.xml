@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_ngminhat_taycat_rnd" model="ir.module.category">
+        <field name="name">Mẫu thử R&amp;D</field>
+        <field name="description">Quản lý yêu cầu công thức mẫu thử từ Sale sang R&amp;D và đánh giá QA</field>
+        <field name="sequence">39</field>
+    </record>
+
+    <!-- Sale: creates requests & tracks status/QA customer note; CANNOT read BoM or formula lines -->
+    <record id="group_ngminhat_taycat_rnd_sale" model="res.groups">
+        <field name="name">Sale (Tạo yêu cầu &amp; Theo dõi)</field>
+        <field name="category_id" ref="module_category_ngminhat_taycat_rnd"/>
+        <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+    </record>
+
+    <!-- QA: reads formulas/samples & writes QA evaluations -->
+    <record id="group_ngminhat_taycat_rnd_qa" model="res.groups">
+        <field name="name">QA (Xem công thức &amp; Đánh giá mẫu)</field>
+        <field name="category_id" ref="module_category_ngminhat_taycat_rnd"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- R&D: creates/edits sample rounds, formulas, diffs & submits to QA -->
+    <record id="group_ngminhat_taycat_rnd_user" model="res.groups">
+        <field name="name">R&amp;D (Làm mẫu &amp; Công thức)</field>
+        <field name="category_id" ref="module_category_ngminhat_taycat_rnd"/>
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <!-- Manager: full rights including creating official customer BoM & config -->
+    <record id="group_ngminhat_taycat_rnd_manager" model="res.groups">
+        <field name="name">Quản lý R&amp;D (Duyệt &amp; Tạo BoM khách)</field>
+        <field name="category_id" ref="module_category_ngminhat_taycat_rnd"/>
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_rnd_user')), (4, ref('group_ngminhat_taycat_rnd_qa')), (4, ref('mrp.group_mrp_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Auto-grant Sale R&D access to Salesmen (WITHOUT formula/BoM access!) -->
+    <record id="sales_team.group_sale_salesman" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_rnd_sale'))]"/>
+    </record>
+
+    <!-- Auto-grant R&D Manager to MRP Manager & System Admin -->
+    <record id="mrp.group_mrp_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_rnd_manager'))]"/>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_rnd_manager'))]"/>
+    </record>
+
+    <!-- Block Sale (users without QA/R&D/MRP rights) from reading customer R&D BoMs & lines -->
+    <record id="rule_mrp_bom_hide_rnd_from_sale" model="ir.rule">
+        <field name="name">Chặn Sale xem BoM riêng khách hàng (R&amp;D)</field>
+        <field name="model_id" ref="mrp.model_mrp_bom"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[] if (user.has_group('ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa') or user.has_group('ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user') or user.has_group('ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager') or user.has_group('mrp.group_mrp_user')) else [('is_customer_rnd_bom', '=', False)]</field>
+    </record>
+
+    <record id="rule_mrp_bom_line_hide_rnd_from_sale" model="ir.rule">
+        <field name="name">Chặn Sale xem dòng NVL của BoM riêng khách hàng (R&amp;D)</field>
+        <field name="model_id" ref="mrp.model_mrp_bom_line"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[] if (user.has_group('ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa') or user.has_group('ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user') or user.has_group('ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager') or user.has_group('mrp.group_mrp_user')) else [('bom_id.is_customer_rnd_bom', '=', False)]</field>
+    </record>
+</odoo>

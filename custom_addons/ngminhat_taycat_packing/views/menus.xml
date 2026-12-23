@@ -44,4 +44,21 @@
         sequence="40"
         groups="ngminhat_taycat_packing.group_packing_manager"
     />
+
+    <menuitem
+        id="menu_ngminhat_taycat_packing_config_root"
+        name="Cấu hình"
+        parent="menu_ngminhat_taycat_packing_root"
+        sequence="90"
+        groups="ngminhat_taycat_packing.group_packing_manager"
+    />
+
+    <menuitem
+        id="menu_ngminhat_taycat_packing_config_sa"
+        name="Chuẩn bị từ Sá &amp; Ngoại lệ"
+        parent="menu_ngminhat_taycat_packing_config_root"
+        action="action_ngminhat_taycat_pack_config"
+        sequence="10"
+        groups="ngminhat_taycat_packing.group_packing_manager"
+    />
 </odoo>

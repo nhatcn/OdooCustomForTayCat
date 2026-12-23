@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SALE ORDER: button + smart button -->
+    <record id="ngminhat_taycat_rnd_sale_order_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_rnd_request"
+                        type="object"
+                        string="Tạo yêu cầu R&amp;D"
+                        class="btn-secondary"
+                        groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_sale,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_rnd_requests"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-flask"
+                        invisible="rnd_request_count == 0"
+                        groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_sale,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager">
+                    <field name="rnd_request_count" widget="statinfo" string="Mẫu thử R&amp;D"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- RES PARTNER: smart button -->
+    <record id="ngminhat_taycat_rnd_partner_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_rnd_requests"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-flask"
+                        invisible="rnd_request_count == 0"
+                        groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_sale,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_qa,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_user,ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager">
+                    <field name="rnd_request_count" widget="statinfo" string="Mẫu thử R&amp;D"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- MRP BOM: customer R&D traceability -->
+    <record id="ngminhat_taycat_rnd_mrp_bom_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.mrp.bom.form</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="is_customer_rnd_bom" readonly="1" invisible="not is_customer_rnd_bom"/>
+                <field name="rnd_partner_id" readonly="1" invisible="not is_customer_rnd_bom"/>
+                <field name="rnd_sale_order_id" readonly="1" invisible="not rnd_sale_order_id"/>
+                <field name="rnd_request_id" readonly="1" invisible="not rnd_request_id"/>
+                <field name="rnd_sample_id" readonly="1" invisible="not rnd_sample_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_rnd_mrp_bom_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.mrp.bom.list</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="is_customer_rnd_bom" string="BoM khách" optional="show"/>
+                <field name="rnd_partner_id" string="Khách hàng R&amp;D" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_rnd_mrp_bom_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.mrp.bom.search</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.view_mrp_bom_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='phantom']" position="after">
+                <filter string="BoM riêng khách hàng (R&amp;D)" name="rnd_customer_bom" domain="[('is_customer_rnd_bom', '=', True)]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Khách hàng R&amp;D" name="group_rnd_partner" domain="[]" context="{'group_by': 'rnd_partner_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -3,7 +3,12 @@
     <t t-name="ngminhat_taycat_studio.HomeMenu">
         <div
             class="o_ce_home_menu h-100 w-100 overflow-auto position-relative"
-            t-att-class="{ 'o_ce_home_light': isLightBg, 'o_ce_home_studio_mode': state.studioActive }"
+            t-att-class="{
+                'o_ce_home_light': isLightBg,
+                'o_ce_home_studio_mode': state.studioActive,
+                'o_ce_home_icon_white': state.iconStyle === 'white',
+                'o_ce_home_icon_liquid': state.iconStyle !== 'white'
+            }"
             t-att-style="containerStyle"
         >
             <div class="o_ce_home_ambient" aria-hidden="true">
@@ -20,7 +25,7 @@
                         <i class="fa fa-plus me-1"/>Tạo App mới
                     </button>
                     <button type="button" class="btn btn-sm btn-light" t-on-click="() => state.showBgModal = !state.showBgModal">
-                        <i class="fa fa-image me-1"/>Đổi nền Home
+                        <i class="fa fa-image me-1"/>Nền &amp; Icon Home
                     </button>
                     <span class="small text-white-50 d-none d-md-inline ms-2">
                         <i class="fa fa-arrows me-1"/>Kéo thả icon để đổi vị trí · Bấm để sửa
@@ -34,14 +39,105 @@
             <!-- Background Picker Panel -->
             <div t-if="state.studioActive and state.showBgModal" class="o_ce_home_panel mx-auto mt-3 p-3 rounded shadow-lg">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0 fw-bold">Nền Trang Home</h6>
+                    <h6 class="mb-0 fw-bold">Nền &amp; Kiểu Icon Trang Home</h6>
                     <button type="button" class="btn-close" t-on-click="() => state.showBgModal = false"/>
                 </div>
+                <div class="small fw-semibold text-muted mb-1">Kiểu nền Icon</div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <t t-foreach="iconStyleChoices" t-as="st" t-key="st.value">
+                        <button
+                            type="button"
+                            class="btn btn-sm border o_ce_icon_style_card d-flex align-items-center gap-2 text-start"
+                            t-att-class="{ 'o_ce_wp_active': state.iconStyle === st.value }"
+                            t-on-click="() => this.selectIconStyle(st.value)"
+                        >
+                            <span
+                                class="o_ce_icon_style_preview"
+                                t-att-class="st.value === 'white' ? 'is-white' : 'is-liquid'"
+                            >
+                                <i class="fa fa-th-large"/>
+                            </span>
+                            <span class="d-flex flex-column lh-sm">
+                                <span class="fw-semibold text-dark"><t t-esc="st.label"/></span>
+                                <span class="text-muted" style="font-size: 11px;"><t t-esc="st.desc"/></span>
+                            </span>
+                        </button>
+                    </t>
+                </div>
+                <div class="o_ce_icon_sliders mb-3 p-2 rounded border bg-light bg-opacity-75">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-semibold text-muted">Tinh chỉnh hiệu ứng Icon</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" t-on-click="resetIconEffects">Mặc định</button>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0 d-flex justify-content-between">
+                                <span>Độ mờ nền (đặc)</span>
+                                <strong class="text-success"><t t-esc="state.iconOpacity"/>%</strong>
+                            </label>
+                            <input
+                                type="range"
+                                class="form-range"
+                                min="0"
+                                max="100"
+                                step="1"
+                                t-model="state.iconOpacity"
+                                t-on-change="onIconSliderChange"
+                            />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0 d-flex justify-content-between">
+                                <span>Độ nhòe kính (Blur)</span>
+                                <strong class="text-success"><t t-esc="state.iconBlur"/>px</strong>
+                            </label>
+                            <input
+                                type="range"
+                                class="form-range"
+                                min="0"
+                                max="30"
+                                step="1"
+                                t-model="state.iconBlur"
+                                t-on-change="onIconSliderChange"
+                            />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small mb-0 d-flex justify-content-between">
+                                <span>Độ bóng &amp; đổ bóng</span>
+                                <strong class="text-success"><t t-esc="state.iconGloss"/>%</strong>
+                            </label>
+                            <input
+                                type="range"
+                                class="form-range"
+                                min="0"
+                                max="100"
+                                step="1"
+                                t-model="state.iconGloss"
+                                t-on-change="onIconSliderChange"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div class="small fw-semibold text-muted mb-1">Ảnh nền có sẵn</div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <t t-foreach="presetWallpapers" t-as="wp" t-key="wp.url">
+                        <button
+                            type="button"
+                            class="btn btn-sm p-0 border o_ce_wp_thumb position-relative overflow-hidden"
+                            t-att-class="{ 'o_ce_wp_active': state.bgImage === wp.url }"
+                            t-att-style="'background-image: url(' + wp.url + ')'"
+                            t-on-click="() => this.selectPresetWallpaper(wp)"
+                        >
+                            <span class="o_ce_wp_label badge bg-dark bg-opacity-75"><t t-esc="wp.label"/></span>
+                        </button>
+                    </t>
+                </div>
+                <div class="small fw-semibold text-muted mb-1">Màu chuyển sắc (Gradient)</div>
                 <div class="d-flex flex-wrap gap-2 mb-3">
                     <t t-foreach="presetBgs" t-as="bg" t-key="bg.label">
                         <button
                             type="button"
                             class="btn btn-sm border o_ce_bg_swatch"
+                            t-att-class="{ 'o_ce_wp_active': !state.bgImage and state.bgStyle === bg.value }"
                             t-att-style="'background:' + bg.value"
                             t-on-click="() => this.selectPresetBg(bg)"
                         >
@@ -52,6 +148,7 @@
                 <div class="input-group input-group-sm">
                     <span class="input-group-text">URL ảnh nền</span>
                     <input type="text" class="form-control" placeholder="https://..." t-model="state.bgImage"/>
+                    <button t-if="state.bgImage" type="button" class="btn btn-outline-secondary" t-on-click="clearBgImage" title="Dùng lại màu nền">Xóa ảnh</button>
                     <button type="button" class="btn btn-primary" t-on-click="saveBgImage">Lưu</button>
                 </div>
             </div>
@@ -239,23 +336,36 @@
         </div>
     </t>
 
-    <!-- Patch NavBar AppsMenu to open Home App Grid -->
+    <!-- Patch NavBar: merge Logo + App Name into one Home button with slide-in back arrow -->
+    <t t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem[@t-esc='currentApp.name']" position="attributes">
+            <attribute name="t-if">!this.ui.isSmall and currentApp and isScopedApp</attribute>
+        </xpath>
+    </t>
+
     <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
         <xpath expr="//div[@t-if='!isScopedApp']" position="replace">
             <div t-if="!isScopedApp" class="o_navbar_apps_menu">
                 <button
                     type="button"
                     class="o_navbar_apps_menu_btn"
+                    t-att-class="{ 'has-app-brand': currentApp and !isHomeMenu }"
                     data-hotkey="h"
-                    title="Trang Home (Apps)"
+                    title="Về Trang Home (Apps)"
                     t-on-click="openHomeMenu"
                 >
+                    <span class="o_navbar_home_back" aria-hidden="true">
+                        <i class="fa fa-chevron-left"/>
+                    </span>
                     <img
                         src="/web/binary/company_logo"
                         alt="Trang Home"
                         class="o_navbar_apps_logo"
                         draggable="false"
                     />
+                    <span t-if="currentApp and !isHomeMenu" class="o_navbar_home_brand">
+                        <t t-esc="currentApp.name"/>
+                    </span>
                 </button>
             </div>
         </xpath>

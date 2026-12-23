@@ -1,0 +1,38 @@
+.ngminhat_taycat_plm_qty_cell {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.ngminhat_taycat_plm_qty_input {
+    width: 96px;
+    padding: 2px 6px;
+    font-size: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background-color: transparent;
+    border: 1px dashed var(--bs-border-color, #ced4da);
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        border-style: solid;
+        border-color: var(--bs-primary, #71639e);
+        background-color: var(--bs-body-bg, #ffffff);
+    }
+
+    &:focus {
+        border-style: solid;
+        border-color: var(--bs-primary, #71639e);
+        background-color: var(--bs-body-bg, #ffffff);
+        box-shadow: 0 0 0 2px rgba(113, 99, 158, 0.18);
+    }
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    -moz-appearance: textfield;
+}

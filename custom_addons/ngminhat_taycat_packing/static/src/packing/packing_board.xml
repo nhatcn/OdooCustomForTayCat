@@ -11,7 +11,7 @@
                             <button
                                 type="button"
                                 class="btn tc_tab_btn"
-                                t-att-class="state.tab === 'open' ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-class="state.tab === 'open' ? 'btn-primary' : 'btn-secondary'"
                                 t-on-click="() => state.tab = 'open'"
                             >
                                 Đang làm
@@ -22,7 +22,7 @@
                             <button
                                 type="button"
                                 class="btn tc_tab_btn"
-                                t-att-class="state.tab === 'done' ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-class="state.tab === 'done' ? 'btn-primary' : 'btn-secondary'"
                                 t-on-click="() => state.tab = 'done'"
                             >
                                 Đã xong
@@ -46,8 +46,8 @@
                         <button
                             t-if="filteredOrders.length > 0"
                             type="button"
-                            class="btn btn-xs tc_selall_btn"
-                            t-att-class="allVisibleSelected ? 'btn-dark' : 'btn-outline-primary'"
+                            class="btn btn-sm tc_selall_btn"
+                            t-att-class="allVisibleSelected ? 'btn-primary' : 'btn-secondary'"
                             t-on-click="toggleSelectAllVisible"
                             title="Chọn tất cả đơn đang hiển thị"
                         >
@@ -57,8 +57,8 @@
                         </button>
                         <button
                             type="button"
-                            class="btn btn-xs d-md-none"
-                            t-att-class="(state.mobileSearchOpen || state.q) ? 'btn-dark' : 'btn-light border'"
+                            class="btn btn-sm d-md-none"
+                            t-att-class="(state.mobileSearchOpen || state.q) ? 'btn-primary' : 'btn-secondary'"
                             t-on-click="() => state.mobileSearchOpen = !state.mobileSearchOpen"
                             title="Tìm kiếm"
                         >
@@ -72,8 +72,41 @@
                                 <i class="fa fa-truck me-1"/>Shipper
                                 <span t-if="todayPickupCount > 0" class="badge text-bg-warning ms-1"><t t-esc="todayPickupCount"/></span>
                             </button>
+                            <button t-if="isManagerOrAdmin" type="button" class="btn btn-secondary" t-on-click="openPackConfig" title="Cài đặt BoM Sá &amp; Mã ngoại lệ">
+                                <i class="fa fa-cog"/>
+                            </button>
                         </div>
-                        <button type="button" class="btn btn-xs btn-primary" t-att-disabled="state.refreshing" t-on-click="() => this.loadData(false)" title="Làm mới">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Thông báo và âm thanh">
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="(packAlerts.state.pushEnabled and packAlerts.state.notifPermission === 'granted') ? 'btn-success' : 'btn-secondary'"
+                                t-on-click="togglePushAlerts"
+                                t-att-title="(packAlerts.state.pushEnabled and packAlerts.state.notifPermission === 'granted') ? 'Thông báo đẩy: Đang bật trên mọi màn hình Odoo (bấm để tắt)' : 'Bấm để bật thông báo đẩy trình duyệt'"
+                            >
+                                <i class="fa" t-att-class="(packAlerts.state.pushEnabled and packAlerts.state.notifPermission === 'granted') ? 'fa-bell' : 'fa-bell-slash-o'"/>
+                            </button>
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="packAlerts.state.voiceEnabled ? 'btn-success' : 'btn-secondary'"
+                                t-on-click="toggleVoiceAlerts"
+                                t-att-title="packAlerts.state.voiceEnabled ? 'Âm thanh đọc: Đang bật trên mọi màn hình Odoo (bấm để tắt)' : 'Bấm để bật âm thanh đọc tiếng Việt'"
+                            >
+                                <i class="fa" t-att-class="packAlerts.state.voiceEnabled ? 'fa-volume-up' : 'fa-volume-off'"/>
+                            </button>
+                        </div>
+                        <button
+                            t-if="isAdmin"
+                            type="button"
+                            class="btn btn-sm btn-warning"
+                            t-on-click="sendTestNotification"
+                            title="Gửi thông báo test tới tất cả thiết bị đang mở Đóng hàng (chỉ Admin)"
+                        >
+                            <i class="fa fa-bullhorn"/>
+                            <span class="d-none d-xl-inline ms-1">Test TB</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-primary" t-att-disabled="state.refreshing" t-on-click="() => this.loadData(false)" title="Làm mới">
                             <i class="fa fa-refresh" t-att-class="state.refreshing ? 'fa-spin' : ''"/>
                             <span class="d-none d-md-inline ms-1">Làm mới</span>
                         </button>
@@ -99,27 +132,37 @@
                 <!-- Compact Filter Chips -->
                 <div class="d-flex align-items-center gap-1 mt-1 tc_filter_strip">
                     <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                        <button type="button" class="btn btn-xs tc_chip" t-att-class="state.filter === 'all' ? 'btn-primary' : 'btn-light border'" t-on-click="() => state.filter = 'all'">
+                        <button type="button" class="btn btn-sm tc_chip" t-att-class="state.filter === 'all' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.filter = 'all'">
                             Tất cả (<t t-esc="sourceCounts.all"/>)
                         </button>
-                        <button type="button" class="btn btn-xs tc_chip" t-att-class="state.filter === 'odoo' ? 'btn-primary' : 'btn-light border'" t-on-click="() => state.filter = 'odoo'">
+                        <button type="button" class="btn btn-sm tc_chip" t-att-class="state.filter === 'odoo' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.filter = 'odoo'">
                             Odoo (<t t-esc="sourceCounts.odoo"/>)
                         </button>
-                        <button type="button" class="btn btn-xs tc_chip" t-att-class="state.filter === 'shopee' ? 'btn-primary' : 'btn-light border'" t-on-click="() => state.filter = 'shopee'">
+                        <button type="button" class="btn btn-sm tc_chip" t-att-class="state.filter === 'shopee' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.filter = 'shopee'">
                             Shopee (<t t-esc="sourceCounts.shopee"/>)
                         </button>
-                        <button type="button" class="btn btn-xs tc_chip" t-att-class="state.filter === 'tiktok' ? 'btn-primary' : 'btn-light border'" t-on-click="() => state.filter = 'tiktok'">
+                        <button type="button" class="btn btn-sm tc_chip" t-att-class="state.filter === 'tiktok' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.filter = 'tiktok'">
                             TikTok (<t t-esc="sourceCounts.tiktok"/>)
                         </button>
                     </div>
                     <span class="vr d-none d-sm-inline-block"/>
                     <div class="d-flex align-items-center gap-1 flex-shrink-0">
                         <t t-foreach="[['all', 'Tất cả ngày'], ['today', 'Hôm nay'], ['yesterday', 'Hôm qua'], ['7d', '7 ngày']]" t-as="df" t-key="df[0]">
-                            <button type="button" class="btn btn-xs tc_chip" t-att-class="state.dateFilter === df[0] ? 'btn-dark' : 'btn-light border'" t-on-click="() => state.dateFilter = df[0]">
+                            <button type="button" class="btn btn-sm tc_chip" t-att-class="state.dateFilter === df[0] ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.dateFilter = df[0]">
                                 <t t-esc="df[1]"/>
                             </button>
                         </t>
                     </div>
+                    <span class="vr d-none d-sm-inline-block"/>
+                    <button
+                        type="button"
+                        class="btn btn-sm tc_chip flex-shrink-0"
+                        t-att-class="state.deliverTodayOnly ? 'btn-info text-white' : 'btn-secondary'"
+                        t-on-click="() => state.deliverTodayOnly = !state.deliverTodayOnly"
+                        title="Chỉ xem các đơn được đánh dấu giao trong hôm nay"
+                    >
+                        <i class="fa fa-bolt me-1"/>Giao hôm nay (<t t-esc="deliverTodayCount"/>)
+                    </button>
                 </div>
             </div>
 
@@ -140,27 +183,29 @@
                         </button>
                     </div>
 
-                    <div class="p-2 border-bottom d-flex gap-1 bg-white">
-                        <button
-                            type="button"
-                            class="btn btn-sm flex-fill"
-                            t-att-class="state.prepMode === 'sa' ? 'btn-primary' : 'btn-outline-secondary'"
-                            t-on-click="() => state.prepMode = 'sa'"
-                        >
-                            Theo Sá
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-sm flex-fill"
-                            t-att-class="state.prepMode === 'product' ? 'btn-primary' : 'btn-outline-secondary'"
-                            t-on-click="() => state.prepMode = 'product'"
-                        >
-                            Theo sản phẩm
-                        </button>
+                    <div class="p-2 border-bottom bg-white">
+                        <div class="btn-group btn-group-sm w-100" role="group">
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="state.prepMode === 'sa' ? 'btn-primary' : 'btn-secondary'"
+                                t-on-click="() => state.prepMode = 'sa'"
+                            >
+                                Theo Sá
+                            </button>
+                            <button
+                                type="button"
+                                class="btn"
+                                t-att-class="state.prepMode === 'product' ? 'btn-primary' : 'btn-secondary'"
+                                t-on-click="() => state.prepMode = 'product'"
+                            >
+                                Theo sản phẩm
+                            </button>
+                        </div>
                     </div>
 
                     <div class="flex-grow-1 overflow-auto">
-                        <t t-if="prepSummary.mainRows.length === 0 and prepSummary.otherRows.length === 0">
+                        <t t-if="prepSummary.mainRows.length === 0 and prepSummary.otherRows.length === 0 and prepSummary.nonSaRows.length === 0">
                             <div class="text-center text-muted py-5 px-3">
                                 <i class="fa fa-check-circle fa-2x mb-2 text-success"/>
                                 <div>Không còn gì cần chuẩn bị</div>
@@ -178,8 +223,7 @@
                                             <div class="fw-semibold text-900 text-break"><t t-esc="row.name"/></div>
                                             <div class="small text-muted">
                                                 <t t-esc="row.orderCount"/> đơn
-                                                <t t-if="row.short"> · viết tắt: <b><t t-esc="row.short"/></b></t>
-                                                <t t-elif="row.sku"> · <t t-esc="row.sku"/></t>
+                                                <t t-if="row.sku"> · <t t-esc="row.sku"/></t>
                                             </div>
                                         </div>
                                         <span class="badge rounded-pill text-bg-success fs-6 px-2 py-1 flex-shrink-0">
@@ -189,16 +233,38 @@
                                 </t>
                             </t>
                             <t t-if="prepSummary.otherRows.length > 0">
-                                <div class="list-group-item bg-light fw-bold small text-uppercase text-muted py-1 px-3">
-                                    Vật tư &amp; Thùng carton (đuôi 0200/0201)
+                                <div class="list-group-item bg-warning-subtle fw-bold small text-uppercase text-warning-emphasis py-1 px-3 d-flex justify-content-between">
+                                    <span>Ngoại lệ Sá (<t t-esc="prepSummary.excludedLabel"/>)</span>
+                                    <span><t t-esc="prepSummary.otherRows.length"/> loại</span>
                                 </div>
                                 <t t-foreach="prepSummary.otherRows" t-as="orow" t-key="orow.id">
                                     <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
                                         <div class="me-2 flex-grow-1" style="min-width:0">
                                             <div class="text-break"><t t-esc="orow.name"/></div>
-                                            <div class="small text-muted"><t t-esc="orow.orderCount"/> đơn</div>
+                                            <div class="small text-muted">
+                                                <t t-esc="orow.orderCount"/> đơn
+                                                <t t-if="orow.sku"> · <t t-esc="orow.sku"/></t>
+                                            </div>
                                         </div>
                                         <span class="badge text-bg-secondary fs-6 flex-shrink-0"><t t-esc="orow.amountText"/></span>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-if="prepSummary.nonSaRows.length > 0">
+                                <div class="list-group-item bg-light fw-bold small text-uppercase text-muted py-1 px-3 d-flex justify-content-between">
+                                    <span>SP khác (không thuộc BoM Sá)</span>
+                                    <span><t t-esc="prepSummary.nonSaRows.length"/> loại</span>
+                                </div>
+                                <t t-foreach="prepSummary.nonSaRows" t-as="nrow" t-key="nrow.id">
+                                    <div class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
+                                        <div class="me-2 flex-grow-1" style="min-width:0">
+                                            <div class="text-break"><t t-esc="nrow.name"/></div>
+                                            <div class="small text-muted">
+                                                <t t-esc="nrow.orderCount"/> đơn
+                                                <t t-if="nrow.sku"> · <t t-esc="nrow.sku"/></t>
+                                            </div>
+                                        </div>
+                                        <span class="badge text-bg-light border text-dark fs-6 flex-shrink-0"><t t-esc="nrow.amountText"/></span>
                                     </div>
                                 </t>
                             </t>
@@ -229,7 +295,7 @@
                                 <i class="fa fa-exclamation-triangle me-1"/>
                                 Có <b><t t-esc="visibleCancelledOrders.length"/></b> đơn đã bị hủy (không tính vào phần chuẩn bị). Vui lòng xác nhận bỏ đơn.
                             </div>
-                            <button type="button" class="btn btn-xs btn-danger fw-bold" t-on-click="() => this.batchDismissCancelled(visibleCancelledOrders)">
+                            <button type="button" class="btn btn-sm btn-danger" t-on-click="() => this.batchDismissCancelled(visibleCancelledOrders)">
                                 <i class="fa fa-trash me-1"/>Xác nhận bỏ tất cả (<t t-esc="visibleCancelledOrders.length"/>)
                             </button>
                         </div>
@@ -241,7 +307,9 @@
                                     class="o_kanban_record tc_order_card card shadow-sm"
                                     t-att-class="{
                                         'tc_cancelled': o.is_cancelled,
-                                        'tc_pri': o.priority and !o.is_cancelled,
+                                        'tc_updated': o.update_summary and !o.is_cancelled,
+                                        'tc_deliver_today': isDeliverToday(o) and !o.is_cancelled,
+                                        'tc_pri': o.priority and !o.is_cancelled and !isDeliverToday(o),
                                         'tc_reminded': o.reminded_at and !o.is_cancelled,
                                         'tc_done': o.status === 'done' and !o.is_cancelled,
                                         'tc_selected': isSelected(o.id)
@@ -253,7 +321,7 @@
                                             <button
                                                 type="button"
                                                 class="btn btn-sm p-0 tc_chk_btn flex-shrink-0"
-                                                t-att-class="isSelected(o.id) ? 'btn-primary' : 'btn-outline-secondary'"
+                                                t-att-class="isSelected(o.id) ? 'btn-primary' : 'btn-secondary'"
                                                 t-on-click="(ev) => this.toggleSelect(o.id, ev)"
                                             >
                                                 <i class="fa fa-check" t-if="isSelected(o.id)"/>
@@ -276,16 +344,35 @@
                                                     <span t-if="o.amount_total > 0" class="small fw-semibold ms-1" t-att-class="o.is_cancelled ? 'text-decoration-line-through text-danger' : 'text-dark'">
                                                         · <t t-esc="fmtCurrencyText(o)"/>
                                                     </span>
+                                                    <span t-if="isDeliverToday(o) and !o.is_cancelled" class="badge text-bg-info text-white">
+                                                        <i class="fa fa-bolt me-1"/>Giao hôm nay
+                                                    </span>
+                                                    <span t-elif="isOverdueDeliverDate(o)" class="badge text-bg-warning">
+                                                        <i class="fa fa-clock-o me-1"/>Hẹn giao <t t-esc="fmtDateKeyText(o.deliver_today_date)"/>
+                                                    </span>
+                                                    <span t-if="o.update_summary and !o.is_cancelled" class="badge text-bg-warning text-dark">
+                                                        <i class="fa fa-pencil-square-o me-1"/>Vừa cập nhật
+                                                    </span>
                                                     <span t-if="o.reminded_at and !o.is_cancelled" class="badge text-bg-danger">Nhắc nhở</span>
                                                     <span t-if="o.pickup_seq and !o.is_cancelled" class="badge text-bg-info">Đợt #<t t-esc="o.pickup_seq"/></span>
                                                 </div>
                                             </div>
                                             <div class="d-flex align-items-center gap-1 flex-shrink-0">
                                                 <button
+                                                    t-if="!o.is_cancelled and o.status === 'open'"
+                                                    type="button"
+                                                    class="btn btn-sm tc_icon_btn"
+                                                    t-att-class="isDeliverToday(o) ? 'btn-info text-white' : 'btn-secondary'"
+                                                    t-on-click="(ev) => this.toggleDeliverToday(o, ev)"
+                                                    title="Giao trong hôm nay"
+                                                >
+                                                    <i class="fa fa-bolt"/>
+                                                </button>
+                                                <button
                                                     t-if="!o.is_cancelled"
                                                     type="button"
                                                     class="btn btn-sm tc_icon_btn"
-                                                    t-att-class="o.priority ? 'btn-warning' : 'btn-light border'"
+                                                    t-att-class="o.priority ? 'btn-warning' : 'btn-secondary'"
                                                     t-on-click="(ev) => this.togglePriority(o, ev)"
                                                     title="Ưu tiên"
                                                 >
@@ -294,7 +381,7 @@
                                                 <button
                                                     t-if="isAdmin and !o.is_cancelled"
                                                     type="button"
-                                                    class="btn btn-sm btn-light border text-muted tc_icon_btn"
+                                                    class="btn btn-sm btn-secondary text-muted tc_icon_btn"
                                                     t-on-click="(ev) => this.hideSingleOrder(o, ev)"
                                                     title="Ẩn khỏi Đóng hàng"
                                                 >
@@ -303,6 +390,14 @@
                                             </div>
                                         </div>
 
+                                        <div t-if="o.update_summary and !o.is_cancelled" class="tc_card_note text-dark bg-warning-subtle border border-warning rounded px-2 py-1 d-flex align-items-start justify-content-between gap-2">
+                                            <span class="text-break">
+                                                <i class="fa fa-pencil-square-o text-warning me-1"/><b>Cập nhật:</b> <t t-esc="o.update_summary"/>
+                                            </span>
+                                            <button type="button" class="btn btn-sm btn-outline-dark py-0 px-1 flex-shrink-0" t-on-click="(ev) => this.ackOrderUpdate(o, ev)">
+                                                Đã xem
+                                            </button>
+                                        </div>
                                         <div t-if="o.is_cancelled and o.cancel_reason" class="tc_card_note text-danger fw-semibold text-break bg-danger-subtle rounded px-2">
                                             <i class="fa fa-ban me-1"/>Lý do hủy: <t t-esc="o.cancel_reason"/>
                                         </div>
@@ -323,7 +418,9 @@
                                                         <i class="fa me-1" t-att-class="o.is_cancelled ? 'fa-ban text-danger' : (it.done ? 'fa-check-square text-success' : 'fa-square-o text-muted')"/>
                                                         <t t-esc="it.name"/>
                                                     </span>
-                                                    <span class="fw-bold flex-shrink-0">×<t t-esc="fmtQtyText(it.qty)"/></span>
+                                                    <span class="fw-bold flex-shrink-0">
+                                                        ×<t t-esc="fmtQtyText(it.qty)"/><t t-if="it.uom"> <small class="fw-normal text-muted"><t t-esc="it.uom"/></small></t>
+                                                    </span>
                                                 </div>
                                             </t>
                                             <div t-if="(o.items || []).length > 4" class="small text-muted fst-italic">
@@ -333,7 +430,7 @@
 
                                         <div t-if="o.is_cancelled" class="mt-auto pt-1 border-top border-danger-subtle d-flex align-items-center justify-content-between gap-2">
                                             <span class="small fw-bold text-danger">Đơn đã hủy — không đóng gói</span>
-                                            <button type="button" class="btn btn-xs btn-danger fw-bold flex-shrink-0" t-on-click="(ev) => this.dismissCancelledOrder(o, ev)">
+                                            <button type="button" class="btn btn-sm btn-danger flex-shrink-0" t-on-click="(ev) => this.dismissCancelledOrder(o, ev)">
                                                 <i class="fa fa-check me-1"/>Xác nhận bỏ đơn
                                             </button>
                                         </div>
@@ -363,13 +460,16 @@
                     <button type="button" class="btn btn-sm btn-link text-warning p-0" t-on-click="clearSelection">Bỏ chọn</button>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <button t-if="selectedCancelledOrders.length > 0" type="button" class="btn btn-sm btn-danger fw-bold" t-on-click="() => this.batchDismissCancelled()">
+                    <button t-if="selectedCancelledOrders.length > 0" type="button" class="btn btn-sm btn-danger" t-on-click="() => this.batchDismissCancelled()">
                         <i class="fa fa-trash me-1"/>Bỏ đơn hủy (<t t-esc="selectedCancelledOrders.length"/>)
                     </button>
-                    <button t-if="selectedPackableCount > 0" type="button" class="btn btn-sm btn-light" t-on-click="openBatchLotModal">
+                    <button t-if="state.tab === 'open' and selectedPackableCount > 0" type="button" class="btn btn-sm btn-info text-white" t-on-click="batchDeliverTodaySelected">
+                        <i class="fa fa-bolt me-1"/>Giao hôm nay
+                    </button>
+                    <button t-if="selectedPackableCount > 0" type="button" class="btn btn-sm btn-secondary" t-on-click="openBatchLotModal">
                         <i class="fa fa-barcode me-1"/>Mã lô
                     </button>
-                    <button t-if="state.tab === 'open' and selectedPackableCount > 0" type="button" class="btn btn-sm btn-success" t-on-click="batchCompleteSelected">
+                    <button t-if="state.tab === 'open' and selectedPackableCount > 0" type="button" class="btn btn-sm btn-primary" t-on-click="batchCompleteSelected">
                         <i class="fa fa-check me-1"/>Hoàn tất
                     </button>
                     <button t-if="isAdmin" type="button" class="btn btn-sm btn-secondary" t-on-click="batchHideSelected" title="Ẩn khỏi Đóng hàng">
@@ -403,16 +503,16 @@
                 <t t-set="oo" t-value="openOrder"/>
                 <t t-set="oprog" t-value="getOrderProgress(oo)"/>
                 <div class="tc_modal_backdrop" t-on-click="closeOrderDetail">
-                    <div class="tc_modal_sheet card shadow-lg" t-on-click.stop="">
-                        <div class="card-header bg-white d-flex align-items-center gap-2 py-2 px-3">
-                            <button type="button" class="btn btn-sm btn-light border" t-on-click="closeOrderDetail">
+                    <div class="tc_modal_sheet modal-content shadow-lg" t-on-click.stop="">
+                        <div class="modal-header py-2 px-3 gap-2">
+                            <button type="button" class="btn btn-sm btn-secondary" t-on-click="closeOrderDetail">
                                 <i class="fa fa-arrow-left me-1"/>Đóng
                             </button>
                             <div class="flex-grow-1" style="min-width:0">
                                 <div class="d-flex align-items-center flex-wrap gap-2">
-                                    <span class="fw-bold fs-5 text-break" t-att-class="oo.is_cancelled ? 'text-danger' : ''">
+                                    <h5 class="modal-title fw-bold text-break mb-0" t-att-class="oo.is_cancelled ? 'text-danger' : ''">
                                         <t t-esc="oo.label"/>
-                                    </span>
+                                    </h5>
                                     <span t-if="oo.is_cancelled" class="badge text-bg-danger">
                                         <i class="fa fa-ban me-1"/><t t-esc="oo.cancel_status_label || 'Đã hủy'"/>
                                     </span>
@@ -421,10 +521,10 @@
                                     <t t-esc="oo.customer"/>
                                 </div>
                             </div>
-                            <button t-if="!oo.is_cancelled" type="button" class="btn btn-sm" t-att-class="oo.priority ? 'btn-warning' : 'btn-outline-secondary'" t-on-click="() => this.togglePriority(oo)">
+                            <button t-if="!oo.is_cancelled" type="button" class="btn btn-sm" t-att-class="oo.priority ? 'btn-warning' : 'btn-secondary'" t-on-click="() => this.togglePriority(oo)" title="Ưu tiên">
                                 <i class="fa fa-flag"/>
                             </button>
-                            <button t-if="!oo.is_cancelled and oo.status === 'open' and !oo.reminded_at" type="button" class="btn btn-sm btn-outline-warning" t-on-click="() => this.remindOrder(oo)">
+                            <button t-if="!oo.is_cancelled and oo.status === 'open' and !oo.reminded_at" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.remindOrder(oo)" title="Nhắc nhở">
                                 <i class="fa fa-bell"/>
                             </button>
                             <button t-if="oo.reminded_at and isManagerOrAdmin and !oo.is_cancelled" type="button" class="btn btn-sm btn-danger" t-on-click="() => this.unremindOrder(oo)">
@@ -432,7 +532,15 @@
                             </button>
                         </div>
 
-                        <div class="card-body p-0 overflow-auto flex-grow-1">
+                        <div class="modal-body p-0 overflow-auto flex-grow-1">
+                            <div t-if="oo.update_summary and !oo.is_cancelled" class="alert alert-warning rounded-0 border-0 border-bottom border-warning-subtle mb-0 py-2 px-3 d-flex align-items-center justify-content-between gap-2">
+                                <div class="small">
+                                    <i class="fa fa-pencil-square-o me-1"/><b>Đơn vừa cập nhật thêm/bớt SP:</b> <t t-esc="oo.update_summary"/>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-dark flex-shrink-0" t-on-click="(ev) => this.ackOrderUpdate(oo, ev)">
+                                    Đã xem
+                                </button>
+                            </div>
                             <div t-if="oo.is_cancelled" class="alert alert-danger rounded-0 border-0 border-bottom border-danger-subtle mb-0 py-2 px-3">
                                 <div class="fw-bold">
                                     <i class="fa fa-ban me-1"/>Đơn hàng này đã bị hủy — không đóng gói và không cộng vào phần chuẩn bị.
@@ -470,7 +578,7 @@
                                 <span class="fw-bold small text-uppercase text-muted">
                                     Sản phẩm cần đóng (<t t-esc="oprog.done"/>/<t t-esc="oprog.total"/>)
                                 </span>
-                                <button t-if="!oo.is_cancelled" type="button" class="btn btn-xs btn-outline-primary" t-on-click="() => this.toggleAllItems(oo)">
+                                <button t-if="!oo.is_cancelled" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.toggleAllItems(oo)">
                                     Tick / Bỏ tất cả
                                 </button>
                             </div>
@@ -497,14 +605,14 @@
                                                 <div t-if="item.sku" class="small text-muted"><t t-esc="item.sku"/></div>
                                             </div>
                                             <span
-                                                class="badge fs-5 px-2 py-1 flex-shrink-0"
+                                                class="badge fs-6 px-2 py-1 flex-shrink-0"
                                                 t-att-class="oo.is_cancelled ? 'text-bg-danger text-decoration-line-through' : 'text-bg-dark'"
                                             >
-                                                ×<t t-esc="fmtQtyText(item.qty)"/>
+                                                ×<t t-esc="fmtQtyText(item.qty)"/><t t-if="item.uom"> <t t-esc="item.uom"/></t>
                                             </span>
                                         </div>
 
-                                        <div t-if="!oo.is_cancelled and isEligibleLot(item.sku)" class="mt-2 ps-5">
+                                        <div t-if="!oo.is_cancelled and isEligibleLot(item)" class="mt-2 ps-5">
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text">Lô</span>
                                                 <input
@@ -520,7 +628,7 @@
                                             </div>
                                             <div class="d-flex flex-wrap gap-1 mt-1" t-if="getLotSuggestions(item.sku, item.lot).length > 0">
                                                 <t t-foreach="getLotSuggestions(item.sku, item.lot)" t-as="sugg" t-key="sugg">
-                                                    <button type="button" class="btn btn-xs btn-light border" t-on-click="() => this.updateItemLot(item, sugg)">
+                                                    <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.updateItemLot(item, sugg)">
                                                         <t t-esc="sugg"/>
                                                     </button>
                                                 </t>
@@ -539,7 +647,7 @@
                                     <button
                                         t-if="!state.noteEditing"
                                         type="button"
-                                        class="btn btn-xs btn-outline-primary"
+                                        class="btn btn-sm btn-secondary"
                                         t-on-click="() => this.openNoteEditor(oo)"
                                     >
                                         <i class="fa fa-pencil me-1"/>
@@ -557,16 +665,16 @@
                                     <div class="input-group input-group-sm">
                                         <input type="text" class="form-control" placeholder="Nhập ghi chú kho..." t-model="state.packerNoteDraft"/>
                                         <button type="button" class="btn btn-primary" t-on-click="() => this.savePackerNote(oo)">Lưu</button>
-                                        <button type="button" class="btn btn-outline-secondary" t-on-click="() => this.cancelNoteEditor(oo)">Hủy</button>
+                                        <button type="button" class="btn btn-secondary" t-on-click="() => this.cancelNoteEditor(oo)">Hủy</button>
                                     </div>
                                     <div class="d-flex gap-1 flex-wrap align-items-center mt-2">
                                         <span class="small text-muted me-1">Chọn nhanh:</span>
                                         <t t-foreach="['Hẹn giao ngày mai', 'Chờ sản xuất thêm', 'Đã đóng xong chờ giao']" t-as="preset" t-key="preset">
-                                            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill" t-on-click="() => this.applyNotePreset(preset)">
+                                            <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.applyNotePreset(preset)">
                                                 <t t-esc="preset"/>
                                             </button>
                                         </t>
-                                        <button t-if="oo.packer_note" type="button" class="btn btn-xs btn-outline-danger ms-auto" t-on-click="() => this.savePackerNote(oo, '')">
+                                        <button t-if="oo.packer_note" type="button" class="btn btn-sm btn-outline-danger ms-auto" t-on-click="() => this.savePackerNote(oo, '')">
                                             Xóa ghi chú
                                         </button>
                                     </div>
@@ -574,7 +682,7 @@
                             </div>
                         </div>
 
-                        <div class="card-footer bg-white d-flex align-items-center gap-3 py-2 px-3">
+                        <div class="modal-footer justify-content-between gap-3 py-2 px-3">
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between small fw-bold mb-1">
                                     <span>Tiến độ</span>
@@ -591,19 +699,30 @@
                             <button
                                 t-if="oo.is_cancelled"
                                 type="button"
-                                class="btn btn-danger btn-lg fw-bold px-4"
+                                class="btn btn-danger"
                                 t-on-click="() => this.dismissCancelledOrder(oo)"
                             >
                                 <i class="fa fa-check-circle me-1"/>Xác nhận bỏ đơn
                             </button>
-                            <button
-                                t-elif="oo.status === 'open'"
-                                type="button"
-                                class="btn btn-primary btn-lg fw-bold px-4"
-                                t-on-click="() => this.completeOpenOrder(oo)"
-                            >
-                                <i class="fa fa-check-circle me-1"/>Hoàn tất đơn
-                            </button>
+                            <div t-elif="oo.status === 'open'" class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <button
+                                    type="button"
+                                    class="btn"
+                                    t-att-class="isDeliverToday(oo) ? 'btn-info text-white' : 'btn-secondary'"
+                                    t-on-click="() => this.toggleDeliverToday(oo)"
+                                >
+                                    <i class="fa fa-bolt me-1"/>
+                                    <span class="d-none d-sm-inline"><t t-esc="isDeliverToday(oo) ? 'Đã hẹn hôm nay' : 'Giao trong hôm nay'"/></span>
+                                    <span class="d-sm-none"><t t-esc="isDeliverToday(oo) ? 'Hôm nay ✓' : 'Giao nay'"/></span>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    t-on-click="() => this.completeOpenOrder(oo)"
+                                >
+                                    <i class="fa fa-check-circle me-1"/>Hoàn tất đơn
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -611,15 +730,15 @@
 
             <!-- ================= MIX 8 VỊ MODAL ================= -->
             <div t-if="state.mixOpen" class="tc_modal_backdrop" t-on-click="() => state.mixOpen = false">
-                <div class="tc_modal_sheet card shadow-lg" t-on-click.stop="">
-                    <div class="card-header bg-white d-flex align-items-center justify-content-between py-2 px-3">
-                        <div class="fw-bold fs-5">Mã lô MIX 8 Vị</div>
+                <div class="tc_modal_sheet modal-content shadow-lg" t-on-click.stop="">
+                    <div class="modal-header py-2 px-3">
+                        <h5 class="modal-title fw-bold mb-0">Mã lô MIX 8 Vị</h5>
                         <div class="d-flex align-items-center gap-2">
                             <input type="date" class="form-control form-control-sm" t-att-value="state.mixDate" t-on-change="(ev) => this.openMixModal(ev.target.value)"/>
                             <button type="button" class="btn-close" t-on-click="() => state.mixOpen = false"/>
                         </div>
                     </div>
-                    <div class="card-body overflow-auto flex-grow-1 p-3">
+                    <div class="modal-body overflow-auto flex-grow-1 p-3">
                         <div class="row g-2">
                             <t t-foreach="mixFlavors" t-as="fl" t-key="fl.id">
                                 <div class="col-6 col-md-3">
@@ -640,14 +759,14 @@
                                         <div class="small text-muted text-truncate"><t t-esc="formatMixHistoryStr(h.lots) || '(Trống)'"/></div>
                                     </div>
                                     <div class="d-flex gap-1 flex-shrink-0">
-                                        <button type="button" class="btn btn-xs btn-outline-secondary" t-on-click="() => this.openMixModal(h.date)">Xem</button>
-                                        <button type="button" class="btn btn-xs btn-outline-primary" t-on-click="() => this.copyMixHistoryIntoForm(h)">Chép vào</button>
+                                        <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.openMixModal(h.date)">Xem</button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" t-on-click="() => this.copyMixHistoryIntoForm(h)">Chép vào</button>
                                     </div>
                                 </div>
                             </t>
                         </div>
                     </div>
-                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                    <div class="modal-footer justify-content-end gap-2">
                         <button type="button" class="btn btn-secondary" t-on-click="() => state.mixOpen = false">Đóng</button>
                         <button type="button" class="btn btn-primary" t-on-click="saveMixLots">Lưu mã lô</button>
                     </div>
@@ -656,16 +775,16 @@
 
             <!-- ================= SHIPPER PICKUP MODAL ================= -->
             <div t-if="state.pickupOpen" class="tc_modal_backdrop" t-on-click="() => state.pickupOpen = false">
-                <div class="tc_modal_sheet card shadow-lg" t-on-click.stop="">
-                    <div class="card-header bg-white d-flex align-items-center justify-content-between py-2 px-3">
-                        <div class="fw-bold fs-5">Shipper lấy hàng</div>
+                <div class="tc_modal_sheet modal-content shadow-lg" t-on-click.stop="">
+                    <div class="modal-header py-2 px-3">
+                        <h5 class="modal-title fw-bold mb-0">Shipper lấy hàng</h5>
                         <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn" t-att-class="state.pickupTab === 'create' ? 'btn-primary' : 'btn-outline-secondary'" t-on-click="() => state.pickupTab = 'create'">Tạo đợt mới</button>
-                            <button type="button" class="btn" t-att-class="state.pickupTab === 'history' ? 'btn-primary' : 'btn-outline-secondary'" t-on-click="() => state.pickupTab = 'history'">Lịch sử (<t t-esc="state.pickups.length"/>)</button>
+                            <button type="button" class="btn" t-att-class="state.pickupTab === 'create' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.pickupTab = 'create'">Tạo đợt mới</button>
+                            <button type="button" class="btn" t-att-class="state.pickupTab === 'history' ? 'btn-primary' : 'btn-secondary'" t-on-click="() => state.pickupTab = 'history'">Lịch sử (<t t-esc="state.pickups.length"/>)</button>
                         </div>
                         <button type="button" class="btn-close" t-on-click="() => state.pickupOpen = false"/>
                     </div>
-                    <div class="card-body overflow-auto flex-grow-1 p-3">
+                    <div class="modal-body overflow-auto flex-grow-1 p-3">
                         <t t-if="state.pickupTab === 'create'">
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
@@ -687,7 +806,7 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="small fw-bold text-muted">Đơn đã đóng xong chưa giao (<t t-esc="pickupCandidates.length"/>)</span>
-                                <button type="button" class="btn btn-xs btn-link p-0" t-on-click="selectAllPickupCandidates">Chọn tất cả</button>
+                                <button type="button" class="btn btn-sm btn-link p-0" t-on-click="selectAllPickupCandidates">Chọn tất cả</button>
                             </div>
                             <div class="list-group">
                                 <t t-foreach="pickupCandidates" t-as="po" t-key="po.id">
@@ -709,7 +828,7 @@
                                                 <span class="badge text-bg-primary me-1">Đợt #<t t-esc="pk.seq_no"/></span>
                                                 <b><t t-esc="fmtDateKeyText(pk.pickup_date)"/></b> · <t t-esc="pk.order_count"/> đơn
                                             </div>
-                                            <button t-if="isAdmin" type="button" class="btn btn-xs btn-outline-danger" t-on-click="() => this.deletePickup(pk.id)">Xóa</button>
+                                            <button t-if="isAdmin" type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.deletePickup(pk.id)">Xóa</button>
                                         </div>
                                         <div t-if="pk.note" class="small text-muted mt-1"><t t-esc="pk.note"/></div>
                                         <div class="small mt-1 text-primary"><t t-esc="(pk.order_labels || []).join(', ')"/></div>
@@ -718,7 +837,7 @@
                             </div>
                         </t>
                     </div>
-                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                    <div class="modal-footer justify-content-end gap-2">
                         <button type="button" class="btn btn-secondary" t-on-click="() => state.pickupOpen = false">Đóng</button>
                         <button t-if="state.pickupTab === 'create'" type="button" class="btn btn-primary" t-on-click="createPickup">
                             Xác nhận bàn giao (<t t-esc="state.pickupOrderIds.length"/> đơn)
@@ -729,16 +848,16 @@
 
             <!-- ================= BATCH LOT MODAL ================= -->
             <div t-if="state.batchLotOpen" class="tc_modal_backdrop" t-on-click="() => state.batchLotOpen = false">
-                <div class="tc_modal_sheet card shadow-lg" t-on-click.stop="">
-                    <div class="card-header bg-white d-flex align-items-center justify-content-between">
-                        <div class="fw-bold fs-5">Nhập mã lô hàng loạt</div>
+                <div class="tc_modal_sheet modal-content shadow-lg" t-on-click.stop="">
+                    <div class="modal-header py-2 px-3">
+                        <h5 class="modal-title fw-bold mb-0">Nhập mã lô hàng loạt</h5>
                         <button type="button" class="btn-close" t-on-click="() => state.batchLotOpen = false"/>
                     </div>
-                    <div class="card-body overflow-auto flex-grow-1 p-3">
+                    <div class="modal-body overflow-auto flex-grow-1 p-3">
                         <div class="input-group input-group-sm mb-3">
                             <span class="input-group-text">Áp nhanh chung</span>
                             <input type="text" class="form-control" placeholder="Nhập mã lô rồi bấm Áp dụng..."/>
-                            <button type="button" class="btn btn-outline-primary" t-on-click="(ev) => this.applySameBatchLot(ev.target.previousElementSibling.value)">Áp dụng tất cả</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="(ev) => this.applySameBatchLot(ev.target.previousElementSibling.value)">Áp dụng tất cả</button>
                         </div>
                         <div class="list-group">
                             <t t-foreach="batchLotItems" t-as="bit" t-key="bit.id">
@@ -752,7 +871,7 @@
                             </t>
                         </div>
                     </div>
-                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                    <div class="modal-footer justify-content-end gap-2">
                         <button type="button" class="btn btn-secondary" t-on-click="() => state.batchLotOpen = false">Hủy</button>
                         <button type="button" class="btn btn-primary" t-on-click="saveBatchLotModal">Lưu mã lô</button>
                     </div>

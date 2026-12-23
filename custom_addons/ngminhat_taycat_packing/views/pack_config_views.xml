@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_pack_config_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.pack.config.form</field>
+        <field name="model">ngminhat.taycat.pack.config</field>
+        <field name="arch" type="xml">
+            <form string="Cài đặt Cần chuẩn bị từ Sá &amp; Ngoại lệ" delete="0">
+                <header>
+                    <button name="action_select_all_categ_boms"
+                            type="object"
+                            string="Nạp tất cả BoM trong danh mục Sá"
+                            class="btn-secondary"
+                            invisible="sa_bom_mode != 'selected_only'"/>
+                </header>
+                <sheet>
+                    <div class="oe_title mb-3">
+                        <h1>Cấu hình Cần chuẩn bị từ Sá &amp; Mã ngoại lệ</h1>
+                        <p class="text-muted mb-0">
+                            Phần <b>Cần chuẩn bị từ Sá</b> sẽ quy đổi định lượng dựa theo các BoM thuộc danh mục <b>Thành phẩm / Sá</b> bên dưới và bỏ qua các mã ngoại lệ (như <code>0200, 0201</code>).
+                        </p>
+                    </div>
+
+                    <group string="1. Chọn BoM chuẩn bị từ Sá (Danh mục Thành phẩm / Sá)">
+                        <field name="sa_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="sa_bom_mode" widget="radio"/>
+                        <field name="excluded_sa_bom_ids"
+                               widget="many2many_tags"
+                               invisible="sa_bom_mode != 'all_in_categ'"
+                               options="{'no_create': True}"/>
+                        <field name="selected_sa_bom_ids"
+                               invisible="sa_bom_mode != 'selected_only'"
+                               options="{'no_create': True}">
+                            <list string="Các BoM trong danh mục Sá">
+                                <field name="product_tmpl_id" string="Sản phẩm Sá"/>
+                                <field name="code" string="Tham chiếu BoM" optional="show"/>
+                                <field name="product_qty" string="Sản lượng"/>
+                                <field name="product_uom_id" string="ĐVT"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="2. Ngoại lệ không quy đổi Sá (0200 / 0201...)">
+                        <field name="excluded_sku_codes" placeholder="VD: 0200, 0201"/>
+                        <field name="excluded_product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_pack_config" model="ir.actions.act_window">
+        <field name="name">Cài đặt Chuẩn bị từ Sá &amp; Ngoại lệ</field>
+        <field name="res_model">ngminhat.taycat.pack.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

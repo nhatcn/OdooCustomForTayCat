@@ -760,6 +760,21 @@ class NgminhatTaycatStudioController(http.Controller):
         ICP = request.env["ir.config_parameter"].sudo()
         bg_style = ICP.get_param("ngminhat_taycat_studio.home_bg_style", "linear-gradient(135deg, #2b2640 0%, #4b3b6b 50%, #714b67 100%)")
         bg_image = ICP.get_param("ngminhat_taycat_studio.home_bg_image", "")
+        icon_style = ICP.get_param("ngminhat_taycat_studio.home_icon_style", "liquid")
+        if icon_style not in ("liquid", "white"):
+            icon_style = "liquid"
+        def _clamp_int(key, default, lo, hi):
+            try:
+                val = int(float(ICP.get_param(key, default)))
+            except (TypeError, ValueError):
+                val = default
+            return max(lo, min(hi, val))
+
+        default_op = 100 if icon_style == "white" else 26
+        default_blur = 0 if icon_style == "white" else 12
+        icon_opacity = _clamp_int("ngminhat_taycat_studio.home_icon_opacity", default_op, 0, 100)
+        icon_blur = _clamp_int("ngminhat_taycat_studio.home_icon_blur", default_blur, 0, 30)
+        icon_gloss = _clamp_int("ngminhat_taycat_studio.home_icon_gloss", 65, 0, 100)
 
         apps = []
         if is_system:
@@ -808,14 +823,31 @@ class NgminhatTaycatStudioController(http.Controller):
             "apps": apps,
             "bg_style": bg_style,
             "bg_image": bg_image,
+            "icon_style": icon_style,
+            "icon_opacity": icon_opacity,
+            "icon_blur": icon_blur,
+            "icon_gloss": icon_gloss,
         }
 
     @http.route("/ngminhat_taycat_studio/save_home_bg", type="json", auth="user")
-    def save_home_bg(self, bg_style="", bg_image=""):
+    def save_home_bg(self, bg_style="", bg_image="", icon_style=None, icon_opacity=None, icon_blur=None, icon_gloss=None):
         self._check_system()
         ICP = request.env["ir.config_parameter"].sudo()
         ICP.set_param("ngminhat_taycat_studio.home_bg_style", bg_style or "")
         ICP.set_param("ngminhat_taycat_studio.home_bg_image", bg_image or "")
+        if icon_style in ("liquid", "white"):
+            ICP.set_param("ngminhat_taycat_studio.home_icon_style", icon_style)
+        for key, val, lo, hi in (
+            ("ngminhat_taycat_studio.home_icon_opacity", icon_opacity, 0, 100),
+            ("ngminhat_taycat_studio.home_icon_blur", icon_blur, 0, 30),
+            ("ngminhat_taycat_studio.home_icon_gloss", icon_gloss, 0, 100),
+        ):
+            if val is not None:
+                try:
+                    clamped = max(lo, min(hi, int(float(val))))
+                    ICP.set_param(key, str(clamped))
+                except (TypeError, ValueError):
+                    pass
         return {"ok": True}
 
     @http.route("/ngminhat_taycat_studio/update_app_menu", type="json", auth="user")

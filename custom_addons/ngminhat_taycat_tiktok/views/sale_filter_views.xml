@@ -12,4 +12,54 @@
     <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
         <field name="domain">['|', ('order_type', '=', 'odoo'), ('order_type', '=', False)]</field>
     </record>
+
+    <!-- Ensure single reporting partners exist for TikTok and Shopee in sale.report -->
+    <function model="sale.order" name="_ensure_channel_report_partners"/>
+
+    <!-- Distinguish TikTok & Shopee buyers in Contacts / Customers without merging contacts -->
+    <record id="ngminhat_taycat_res_partner_list_channel" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.res.partner.list.channel</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="ecommerce_channel" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <delete model="ir.ui.view" search="[('name', '=', 'ngminhat.taycat.res.partner.kanban.channel')]"/>
+
+    <record id="ngminhat_taycat_res_partner_form_channel" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.res.partner.form.channel</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="ecommerce_channel" readonly="1" invisible="not ecommerce_channel"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_res_partner_search_channel" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.res.partner.search.channel</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='type_company']" position="after">
+                <separator/>
+                <filter string="Khách TikTok Shop" name="filter_ecommerce_tiktok" domain="[('ecommerce_channel', 'in', ('tiktok', 'both'))]"/>
+                <filter string="Khách Shopee" name="filter_ecommerce_shopee" domain="[('ecommerce_channel', 'in', ('shopee', 'both'))]"/>
+                <filter string="Khách ngoài sàn (Ẩn TikTok/Shopee)" name="filter_non_ecommerce" domain="[('ecommerce_channel', '=', False)]"/>
+            </xpath>
+            <xpath expr="//group[@name='group_by']" position="inside">
+                <filter name="group_ecommerce_channel" string="Kênh TMĐT" domain="[]" context="{'group_by': 'ecommerce_channel'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <function model="res.partner" name="_backfill_ecommerce_channel_partners"/>
 </odoo>

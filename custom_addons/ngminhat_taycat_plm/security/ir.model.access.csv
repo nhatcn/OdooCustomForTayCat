@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_plm_stage_user,ngminhat.taycat.plm.stage user,model_ngminhat_taycat_plm_stage,group_ngminhat_taycat_plm_user,1,0,0,0
+access_plm_stage_manager,ngminhat.taycat.plm.stage manager,model_ngminhat_taycat_plm_stage,group_ngminhat_taycat_plm_manager,1,1,1,1
+access_plm_eco_type_user,ngminhat.taycat.plm.eco.type user,model_ngminhat_taycat_plm_eco_type,group_ngminhat_taycat_plm_user,1,0,0,0
+access_plm_eco_type_manager,ngminhat.taycat.plm.eco.type manager,model_ngminhat_taycat_plm_eco_type,group_ngminhat_taycat_plm_manager,1,1,1,1
+access_plm_eco_user,ngminhat.taycat.plm.eco user,model_ngminhat_taycat_plm_eco,group_ngminhat_taycat_plm_user,1,1,1,0
+access_plm_eco_manager,ngminhat.taycat.plm.eco manager,model_ngminhat_taycat_plm_eco,group_ngminhat_taycat_plm_manager,1,1,1,1
+access_plm_eco_change_user,ngminhat.taycat.plm.eco.change user,model_ngminhat_taycat_plm_eco_change,group_ngminhat_taycat_plm_user,1,1,1,1
+access_plm_eco_change_manager,ngminhat.taycat.plm.eco.change manager,model_ngminhat_taycat_plm_eco_change,group_ngminhat_taycat_plm_manager,1,1,1,1
+access_plm_bom_history_user,ngminhat.taycat.plm.bom.history user,model_ngminhat_taycat_plm_bom_history,group_ngminhat_taycat_plm_user,1,0,1,0
+access_plm_bom_history_manager,ngminhat.taycat.plm.bom.history manager,model_ngminhat_taycat_plm_bom_history,group_ngminhat_taycat_plm_manager,1,1,1,1

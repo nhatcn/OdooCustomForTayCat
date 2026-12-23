@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ngminhat_taycat_forecast_event_salesman,ngminhat.taycat.forecast.event.salesman,model_ngminhat_taycat_forecast_event,sales_team.group_sale_salesman,1,0,0,0
+access_ngminhat_taycat_forecast_event_manager,ngminhat.taycat.forecast.event.manager,model_ngminhat_taycat_forecast_event,sales_team.group_sale_manager,1,1,1,1
+access_ngminhat_taycat_forecast_report_salesman,ngminhat.taycat.forecast.report.salesman,model_ngminhat_taycat_forecast_report,sales_team.group_sale_salesman,1,0,0,0
+access_ngminhat_taycat_forecast_report_manager,ngminhat.taycat.forecast.report.manager,model_ngminhat_taycat_forecast_report,sales_team.group_sale_manager,1,0,0,0

@@ -72,8 +72,8 @@ class TiktokQueueOrder(models.Model):
     _order = "id desc"
 
     name = fields.Char("Name")
-    tiktok_shop_id = fields.Many2one("tiktok.shop", string="Shop", ondelete="set null")
-    sale_id = fields.Many2one("sale.order", string="Sale Order", ondelete="set null")
+    tiktok_shop_id = fields.Many2one("tiktok.shop", string="Shop", ondelete="set null", index=True)
+    sale_id = fields.Many2one("sale.order", string="Sale Order", ondelete="set null", index=True)
     state_create = fields.Char("State", default="pending")
     order_id = fields.Char("TikTok Order ID", index=True)
     error = fields.Char("Error")
@@ -95,10 +95,11 @@ class TiktokQueueOrder(models.Model):
             domain = [("name", "=", name), "|", ("phone", "=", phone), ("phone", "=", False)]
         partner = Partner.search(domain, limit=1)
         if partner:
+            partner._mark_ecommerce_channel("tiktok")
             return partner
 
         country = self.env["res.country"].sudo().search([("code", "=", region_code.upper())], limit=1)
-        return Partner.create(
+        partner = Partner.create(
             {
                 "name": name,
                 "phone": phone or False,
@@ -109,6 +110,8 @@ class TiktokQueueOrder(models.Model):
                 "company_id": shop.company_id.id if shop.company_id else self.env.company.id,
             }
         )
+        partner._mark_ecommerce_channel("tiktok")
+        return partner
 
     def _resolve_odoo_product(self, shop, item):
         sku_id = str(item.get("sku_id") or "")
@@ -251,9 +254,11 @@ class TiktokQueueOrder(models.Model):
                     continue
                 orig_price = _to_float(item.get("original_price"))
                 seller_disc = _to_float(item.get("seller_discount"))
-                unit_price = orig_price - seller_disc
-                if unit_price <= 0:
-                    unit_price = _to_float(item.get("sale_price")) + _to_float(item.get("platform_discount"))
+                plat_disc = _to_float(item.get("platform_discount"))
+                if orig_price > 0:
+                    unit_price = max(0.0, orig_price - seller_disc - plat_disc)
+                else:
+                    unit_price = max(0.0, _to_float(item.get("sale_price")))
                 sku_label = item.get("product_name") or product.display_name
                 if item.get("sku_name") and item.get("sku_name") != "Mặc định":
                     sku_label = f"{sku_label} ({item.get('sku_name')})"
@@ -335,13 +340,60 @@ class TiktokQueueOrder(models.Model):
 
     @api.model
     def auto_delele_log(self):
-        """Clean up processed queue records older than 30 days."""
-        cutoff = fields.Datetime.now() - timedelta(days=30)
-        old_done = self.search([("state_create", "=", "done"), ("create_date", "<", cutoff)], limit=500)
-        count = len(old_done)
-        if old_done:
-            old_done.unlink()
-        return count
+        """Clean up processed queue records and old TikTok API/webhook logs."""
+        return self._cron_cleanup_tiktok_logs(days=7)
+
+    @api.model
+    def _upsert_order_queue(self, shop, order_dict, default_name="Order data tiktok"):
+        """Create or reuse queue row by (tiktok_shop_id, order_id) to prevent million-row duplication."""
+        oid = str(order_dict.get("id") or "").strip()
+        payload = json.dumps(order_dict, ensure_ascii=False)
+        if oid:
+            existing = self.search(
+                [("order_id", "=", oid), ("tiktok_shop_id", "=", shop.id)],
+                order="id desc",
+                limit=1,
+            )
+            if existing:
+                old_payload = existing.order_data or ""
+                if existing.state_create == "done" and old_payload == payload:
+                    return self.browse()
+                existing.write({"order_data": payload, "state_create": "pending", "error": False})
+                return existing
+        return self.create(
+            {
+                "name": default_name,
+                "tiktok_shop_id": shop.id,
+                "order_id": oid,
+                "state_create": "pending",
+                "order_data": payload,
+            }
+        )
+
+    @api.model
+    def _cron_cleanup_tiktok_logs(self, days=7):
+        """Prune old TikTok API logs, done webhooks, and processed/duplicate queue rows."""
+        cutoff = fields.Datetime.now() - timedelta(days=max(1, int(days or 7)))
+        queue_cutoff = fields.Datetime.now() - timedelta(days=max(7, int(days or 7) * 2))
+        self.env.cr.execute("DELETE FROM tiktok_api_request WHERE create_date < %s", (cutoff,))
+        api_del = self.env.cr.rowcount
+        self.env.cr.execute(
+            "DELETE FROM tiktok_webhook WHERE state = 'done' AND create_date < %s",
+            (queue_cutoff,),
+        )
+        wh_del = self.env.cr.rowcount
+        self.env.cr.execute(
+            "DELETE FROM tiktok_queue_order WHERE state_create = 'done' AND write_date < %s",
+            (queue_cutoff,),
+        )
+        q_del = self.env.cr.rowcount
+        _logger.info(
+            "TikTok log cleanup removed %s api_request, %s webhook, %s queue_order rows.",
+            api_del,
+            wh_del,
+            q_del,
+        )
+        return True
 
 
 class TiktokWebhook(models.Model):
@@ -416,17 +468,11 @@ class TiktokWebhook(models.Model):
                     log_name="TikTok Webhook Get Order Detail",
                 )
                 orders = (res.get("data") or {}).get("orders") or []
+                Queue = self.env["tiktok.queue.order"].sudo()
                 for od in orders:
-                    q = self.env["tiktok.queue.order"].sudo().create(
-                        {
-                            "name": "Webhook Order",
-                            "tiktok_shop_id": shop.id,
-                            "order_id": str(od.get("id") or ext_order_id),
-                            "state_create": "pending",
-                            "order_data": json.dumps(od, ensure_ascii=False),
-                        }
-                    )
-                    q.action_create_sale_order()
+                    q = Queue._upsert_order_queue(shop, od, default_name="Webhook Order")
+                    if q:
+                        q.action_create_sale_order()
                 ev.write({"state": "done", "message": f"Synced order {ext_order_id}"})
             except Exception as exc:
                 ev.write({"state": "error", "message": str(exc)[:500]})
@@ -716,17 +762,9 @@ class TiktokImportExportOperation(models.Model):
             )
             orders = (res.get("data") or {}).get("orders") or []
             for od in orders:
-                oid = str(od.get("id") or "")
-                q = Queue.create(
-                    {
-                        "name": "Order data tiktok",
-                        "tiktok_shop_id": shop.id,
-                        "order_id": oid,
-                        "state_create": "pending",
-                        "order_data": json.dumps(od, ensure_ascii=False),
-                    }
-                )
-                created_queues |= q
+                q = Queue._upsert_order_queue(shop, od, default_name="Order data tiktok")
+                if q:
+                    created_queues |= q
         if created_queues:
             created_queues.action_create_sale_order()
         return len(created_queues)

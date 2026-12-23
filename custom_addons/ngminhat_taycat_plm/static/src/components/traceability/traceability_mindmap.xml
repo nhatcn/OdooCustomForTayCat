@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_plm.TraceabilityReportMindmap" t-inherit="stock.TraceabilityReport" t-inherit-mode="extension">
+        <!-- Add native Odoo view switcher in ControlPanel top-right -->
+        <xpath expr="//t[@t-set-slot='layout-buttons']" position="after">
+            <t t-set-slot="control-panel-navigation-additional">
+                <nav class="o_cp_switch_buttons d-print-none d-inline-flex btn-group" role="toolbar" aria-label="Chế độ xem truy xuất">
+                    <button
+                        type="button"
+                        class="btn btn-secondary o_switch_view"
+                        t-att-class="{ active: mmState.viewMode === 'mindmap' }"
+                        title="Cây Mind Map trực quan"
+                        t-on-click="() => this.setTraceViewMode('mindmap')"
+                    >
+                        <i class="fa fa-sitemap"/>
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-secondary o_switch_view"
+                        t-att-class="{ active: mmState.viewMode === 'table' }"
+                        title="Bảng truy xuất chuẩn"
+                        t-on-click="() => this.setTraceViewMode('table')"
+                    >
+                        <i class="fa fa-table"/>
+                    </button>
+                </nav>
+            </t>
+        </xpath>
+
+        <!-- Wrap body: show Mind Map or classic Table -->
+        <xpath expr="//div[hasclass('o_stock_reports_page')]" position="replace">
+            <t t-if="mmState.viewMode === 'mindmap'">
+                <div class="ngminhat_taycat_mm_wrapper d-flex flex-column h-100 w-100 overflow-hidden bg-100">
+                    <!-- Mind Map Toolbar -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 bg-view border-bottom flex-shrink-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="small fw-semibold text-muted text-nowrap">Mở cấp:</span>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <t t-foreach="[1, 2, 3, 4, 5]" t-as="lvl" t-key="lvl">
+                                    <button
+                                        type="button"
+                                        class="btn btn-secondary"
+                                        t-att-class="{ active: mmState.depth === lvl }"
+                                        t-on-click="() => this.loadMindmap(lvl)"
+                                        t-esc="lvl"
+                                    />
+                                </t>
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary text-nowrap"
+                                    t-att-class="{ active: mmState.depth === 0 }"
+                                    t-on-click="() => this.loadMindmap(0)"
+                                >
+                                    Toàn bộ
+                                </button>
+                            </div>
+
+                            <div class="input-group input-group-sm ngminhat_taycat_mm_depth_input">
+                                <span class="input-group-text">Cấp N</span>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    max="12"
+                                    class="form-control text-center"
+                                    t-model="mmState.customDepth"
+                                    t-on-keydown="onCustomDepthKeydown"
+                                />
+                                <button type="button" class="btn btn-secondary" t-on-click="applyCustomDepth">Mở</button>
+                            </div>
+
+                            <button type="button" class="btn btn-sm btn-secondary" t-on-click="collapseAllMm" title="Thu gọn về cấp 1">
+                                <i class="fa fa-compress me-1"/>Thu gọn
+                            </button>
+                            <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.loadMindmap(mmState.depth)" title="Tải lại">
+                                <i class="fa fa-refresh" t-att-class="{ 'fa-spin': mmState.loading }"/>
+                            </button>
+                        </div>
+
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-secondary" t-on-click="() => this.zoomMm(-0.15)" title="Thu nhỏ">
+                                    <i class="fa fa-search-minus"/>
+                                </button>
+                                <button type="button" class="btn btn-secondary ngminhat_taycat_mm_zoom_lbl" t-on-click="resetMmView" title="100%">
+                                    <t t-esc="mmZoomLabel"/>
+                                </button>
+                                <button type="button" class="btn btn-secondary" t-on-click="() => this.zoomMm(0.15)" title="Phóng to">
+                                    <i class="fa fa-search-plus"/>
+                                </button>
+                                <button type="button" class="btn btn-secondary text-nowrap" t-on-click="() => this.fitMmToView(0.35)" title="Vừa khung hình">
+                                    Vừa khung
+                                </button>
+                            </div>
+                            <span class="badge text-bg-light border text-nowrap">
+                                <t t-esc="mmState.stats.total_nodes"/> nút · <t t-esc="mmState.stats.max_depth_seen"/> cấp
+                            </span>
+                            <span t-if="mmState.stats.truncated" class="badge text-bg-warning text-nowrap" title="Đạt giới hạn hiển thị an toàn 250 nút — bấm + ở từng nhánh để mở thêm">
+                                Giới hạn 250 nút
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Color Legend -->
+                    <div class="d-flex flex-wrap align-items-center gap-3 px-3 py-1 bg-view border-bottom small text-muted flex-shrink-0">
+                        <span><i class="fa fa-circle me-1 mm_dot_sale_order"/>Đơn bán</span>
+                        <span><i class="fa fa-circle me-1 mm_dot_delivery"/>Phiếu giao</span>
+                        <span><i class="fa fa-circle me-1 mm_dot_mo"/>Lệnh SX</span>
+                        <span><i class="fa fa-circle me-1 mm_dot_receipt"/>Phiếu nhập</span>
+                        <span><i class="fa fa-circle me-1 mm_dot_internal"/>Điều chuyển</span>
+                        <span><i class="fa fa-circle me-1 mm_dot_adjustment"/>Kiểm kê</span>
+                        <span class="ms-auto d-none d-md-inline">Kéo nền để di chuyển · Ctrl+Cuộn để zoom · Bấm +/− để mở/thu từng nhánh</span>
+                    </div>
+
+                    <!-- Interactive Canvas -->
+                    <div
+                        t-ref="mmViewport"
+                        class="ngminhat_taycat_mm_viewport flex-grow-1 position-relative overflow-auto"
+                        t-att-class="{ 'is_dragging': mmState.dragging }"
+                        t-on-wheel="onMmWheel"
+                        t-on-pointerdown="onMmPointerDown"
+                        t-on-pointermove="onMmPointerMove"
+                        t-on-pointerup="onMmPointerUp"
+                        t-on-pointerleave="onMmPointerUp"
+                    >
+                        <div t-if="mmState.loading" class="ngminhat_taycat_mm_loading">
+                            <i class="fa fa-spinner fa-spin me-2"/>Đang tải cây truy xuất...
+                        </div>
+
+                        <t t-if="mmState.root">
+                            <t t-set="lay" t-value="mmLayout"/>
+                            <div class="ngminhat_taycat_mm_stage position-relative" t-att-style="mmTransformStyle">
+                                <!-- SVG Bezier Connectors -->
+                                <svg class="ngminhat_taycat_mm_svg" t-att-width="lay.width" t-att-height="lay.height">
+                                    <t t-foreach="lay.edges" t-as="e" t-key="e.key">
+                                        <path t-att-d="e.d" t-att-stroke="e.stroke" fill="none" stroke-width="2" stroke-opacity="0.75"/>
+                                    </t>
+                                </svg>
+
+                                <!-- Compact Nodes -->
+                                <t t-foreach="lay.nodes" t-as="n" t-key="n.key">
+                                    <div
+                                        class="ngminhat_taycat_mm_node card shadow-sm"
+                                        t-att-class="'mm_kind_' + n.kind"
+                                        t-att-style="mmNodeStyle(n)"
+                                        t-att-title="mmNodeTooltip(n)"
+                                    >
+                                        <div class="card-body px-2 py-1 d-flex flex-column justify-content-center gap-1 h-100">
+                                            <div class="d-flex align-items-center gap-1 mm_row_top">
+                                                <span class="badge mm_badge flex-shrink-0" t-att-class="'mm_bg_' + n.kind" t-esc="n.badge"/>
+                                                <a href="#" class="text-decoration-none text-reset fw-bold text-truncate mm_title flex-grow-1" t-on-click.prevent="() => this.openMmRecord(n)" t-esc="n.title"/>
+                                                <span class="mm_qty fw-semibold text-nowrap flex-shrink-0" t-esc="n.qty"/>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between gap-1 mm_row_sub">
+                                                <span class="text-truncate text-muted mm_subtitle" t-esc="n.subtitle"/>
+                                                <a
+                                                    t-if="n.lot_name"
+                                                    href="#"
+                                                    class="badge text-bg-light border text-decoration-none text-truncate mm_lot_chip flex-shrink-0"
+                                                    t-on-click.prevent="() => this.openMmLotTrace(n)"
+                                                    t-att-title="'Truy xuất lô ' + n.lot_name"
+                                                    t-esc="n.lot_name"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Expand / Collapse Port Button -->
+                                        <button
+                                            t-if="mmNodeHasToggle(n)"
+                                            type="button"
+                                            class="ngminhat_taycat_mm_toggle btn btn-light btn-sm rounded-circle shadow-sm"
+                                            t-on-click.stop="() => this.toggleMmNode(n)"
+                                            t-att-title="n.is_expanded ? 'Thu gọn nhánh' : 'Mở rộng nhánh'"
+                                        >
+                                            <i class="fa" t-att-class="n.is_expanded ? 'fa-minus' : 'fa-plus'"/>
+                                        </button>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <div t-else="" class="text-center text-muted py-5">
+                            <i class="fa fa-sitemap fa-3x mb-3 opacity-25"/>
+                            <div>Chưa có dữ liệu xuất/nhập hoặc lô hàng để dựng cây truy xuất.</div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <div t-else="" class="container-fluid o_stock_reports_page o_stock_reports_no_print">
+                <t t-if="state.lines.length">
+                    <h1 class="o_report_heading text-start">Traceability Report</h1>
+                    <div class="o_stock_reports_table table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr class="o_report_header">
+                                    <th class="o_report_line_header">Reference</th>
+                                    <th class="o_report_line_header">Product</th>
+                                    <th class="o_report_line_header">Date</th>
+                                    <th class="o_report_line_header">Lot/Serial #</th>
+                                    <th class="o_report_line_header">From</th>
+                                    <th class="o_report_line_header">To</th>
+                                    <th class="o_report_line_header">Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-call="stock.ReportMRPLines">
+                                    <t t-set="lines" t-value="state.lines"/>
+                                    <t t-set="hasUpDown" t-value="true"/>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+                <h1 t-else="" class="text-center">No operation made on this lot.</h1>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -10,6 +10,7 @@
             <xpath expr="//list" position="attributes">
                 <attribute name="string">Đơn hàng Shopee</attribute>
                 <attribute name="default_order">create_date desc</attribute>
+                <attribute name="decoration-warning">shopee_has_unlinked_product</attribute>
             </xpath>
             <xpath expr="//field[@name='name']" position="after">
                 <field name="order_number" string="Mã đơn Shopee" optional="show"/>
@@ -20,6 +21,7 @@
                        decoration-primary="shopee_order_status in ('SHIPPED', 'TO_CONFIRM_RECEIVE')"
                        decoration-success="shopee_order_status == 'COMPLETED'"
                        decoration-danger="shopee_order_status == 'CANCELLED'"/>
+                <field name="shopee_has_unlinked_product" string="Có SP chưa map" optional="show"/>
                 <field name="shopee_tracking_no" string="Mã vận đơn" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='date_order']" position="after">
@@ -44,6 +46,10 @@
                 <field name="shopee_id" string="Cửa hàng Shopee"/>
                 <field name="shopee_order_status" string="Trạng thái Shopee"/>
             </xpath>
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <separator/>
+                <filter string="Đơn có SP chưa map" name="shopee_unlinked_products" domain="[('shopee_has_unlinked_product', '=', True)]"/>
+            </xpath>
             <xpath expr="//group" position="inside">
                 <filter string="Cửa hàng Shopee" name="group_shopee_shop" domain="[]" context="{'group_by': 'shopee_id'}"/>
                 <filter string="Trạng thái Shopee" name="group_shopee_status" domain="[]" context="{'group_by': 'shopee_order_status'}"/>
@@ -56,8 +62,18 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_remap_shopee_products"
+                        type="object"
+                        string="Cập nhật lại SP Shopee"
+                        class="btn-warning"
+                        invisible="order_type != 'shopee' or not shopee_has_unlinked_product or state not in ('draft', 'sent')"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page name="shopee_info" string="Shopee" invisible="order_type != 'shopee'">
+                    <div class="alert alert-warning mb-3" role="alert" invisible="not shopee_has_unlinked_product">
+                        <strong>Cảnh báo:</strong> Đơn hàng này có sản phẩm chưa liên kết với sản phẩm Odoo. Hãy map sản phẩm trong <em>Shopee → Sản phẩm</em> rồi bấm <strong>Cập nhật lại SP Shopee</strong>.
+                    </div>
                     <group>
                         <group string="Thông tin đơn hàng Shopee">
                             <field name="order_type" readonly="1"/>
@@ -94,6 +110,8 @@
                     </group>
                     <group>
                         <group string="Ghi chú &amp; Hủy đơn">
+                            <field name="shopee_has_unlinked_product"/>
+                            <field name="shopee_unlinked_product_msg" readonly="1" invisible="not shopee_unlinked_product_msg"/>
                             <field name="shopee_message_to_seller"/>
                             <field name="shopee_note"/>
                             <field name="shopee_message"/>
@@ -135,6 +153,18 @@
         <field name="name">Partners</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">kanban,list,form</field>
+        <field name="domain">['|', ('ecommerce_channel', 'in', ('shopee', 'both')), ('sale_order_ids.order_type', '=', 'shopee')]</field>
         <field name="context">{'search_default_customer': 1, 'res_partner_search_mode': 'customer', 'default_customer_rank': 1}</field>
     </record>
+
+    <record id="action_server_remap_shopee_products" model="ir.actions.server">
+        <field name="name">Cập nhật lại SP Shopee đã map</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_remap_shopee_products()</field>
+    </record>
+
+    <function model="shopee.queue.order" name="_reprocess_unmapped_error_queues"/>
 </odoo>

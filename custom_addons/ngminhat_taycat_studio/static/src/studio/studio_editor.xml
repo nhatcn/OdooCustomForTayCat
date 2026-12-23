@@ -576,9 +576,10 @@
                                                 <t t-set="flags" t-value="nodeBadgeFlags(col)"/>
                                                 <t t-set="isSelCol" t-value="state.selectedNode?.xpath === col.xpath"/>
                                                 <t t-set="isHiddenCol" t-value="isNodeHiddenInPreview(col)"/>
+                                                <t t-set="isSortedCol" t-value="state.viewForm.sort_field and state.viewForm.sort_field === col.attrs?.name"/>
                                                 <th
                                                     class="o_ngminhat_taycat_studio_col_th"
-                                                    t-att-class="{ 'o_ce_col_sel_th': isSelCol, 'o_ce_hidden_elem': isHiddenCol, 'text-end': isNumericField(col) }"
+                                                    t-att-class="{ 'o_ce_col_sel_th': isSelCol, 'o_ce_col_sorted_th': isSortedCol, 'o_ce_hidden_elem': isHiddenCol, 'text-end': isNumericField(col) }"
                                                     draggable="true"
                                                     t-on-dragstart="(ev) => this.onDragStartNode(col, ev)"
                                                     t-on-dragover="onDragOver"
@@ -586,11 +587,11 @@
                                                     t-on-click="(ev) => this.onNodeClick(col, ev)"
                                                 >
                                                     <div class="d-flex align-items-center gap-1" t-att-class="{ 'justify-content-end': isNumericField(col) }">
-                                                        <span class="text-truncate">
+                                                        <span class="text-truncate" t-att-class="{ 'fw-bold': isSortedCol }">
                                                             <t t-esc="col.attrs?.string || col.field_info?.string || col.attrs?.name || col.tag"/>
                                                         </span>
-                                                        <i t-if="state.viewForm.sort_field === col.attrs?.name"
-                                                           t-att-class="'fa ms-1 ' + (state.viewForm.sort_dir === 'desc' ? 'fa-chevron-down' : 'fa-chevron-up')"/>
+                                                        <i t-if="isSortedCol"
+                                                           t-att-class="'fa fa-lg ms-auto ' + (state.viewForm.sort_dir === 'desc' ? 'fa-angle-down' : 'fa-angle-up')"/>
                                                         <i t-if="flags.readonly" class="fa fa-lock text-warning small" title="Chỉ đọc"/>
                                                         <i t-if="isHiddenCol" class="fa fa-eye-slash text-secondary small" title="Ẩn"/>
                                                     </div>

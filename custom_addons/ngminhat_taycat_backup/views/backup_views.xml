@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_backup_config_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.backup.config.list</field>
+        <field name="model">ngminhat.taycat.backup.config</field>
+        <field name="arch" type="xml">
+            <list string="Cấu hình Sao lưu Đám mây">
+                <field name="name"/>
+                <field name="provider" widget="badge"/>
+                <field name="backup_format"/>
+                <field name="include_filestore"/>
+                <field name="auto_backup"/>
+                <field name="interval_days"/>
+                <field name="keep_count"/>
+                <field name="account_label"/>
+                <field name="last_backup_date"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'connected'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'error'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_backup_config_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.backup.config.form</field>
+        <field name="model">ngminhat.taycat.backup.config</field>
+        <field name="arch" type="xml">
+            <form string="Cấu hình Sao lưu Đám mây">
+                <header>
+                    <button name="action_connect_oauth"
+                            type="object"
+                            string="Kết nối tài khoản Cloud"
+                            class="btn-primary"
+                            invisible="state == 'connected'"/>
+                    <button name="action_connect_oauth"
+                            type="object"
+                            string="Kết nối lại OAuth"
+                            class="btn-secondary"
+                            invisible="state != 'connected'"/>
+                    <button name="action_test_connection"
+                            type="object"
+                            string="Kiểm tra kết nối"
+                            class="btn-secondary"
+                            invisible="state == 'draft'"/>
+                    <button name="action_run_backup"
+                            type="object"
+                            string="Chạy sao lưu ngay"
+                            class="btn-success"
+                            invisible="state != 'connected'"/>
+                    <button name="action_disconnect_oauth"
+                            type="object"
+                            string="Ngắt kết nối"
+                            class="btn-outline-danger"
+                            invisible="state == 'draft'"
+                            confirm="Bạn có chắc muốn xóa token kết nối của cấu hình này?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,connected"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger mb-3" role="alert" invisible="not last_error">
+                        <strong>Lỗi:</strong> <field name="last_error" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="VD: Sao lưu Google Drive hằng ngày"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Thiết lập chung">
+                            <field name="provider" widget="radio"/>
+                            <field name="db_name" readonly="1"/>
+                            <field name="backup_format"/>
+                            <field name="include_filestore"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Lịch chạy &amp; Lưu giữ">
+                            <field name="auto_backup"/>
+                            <field name="interval_days" invisible="not auto_backup"/>
+                            <field name="keep_count"/>
+                            <field name="account_label" readonly="1"/>
+                            <field name="last_backup_date" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Cấu hình Google Drive (OAuth 2.0 Web)" invisible="provider != 'google_drive'">
+                        <group>
+                            <field name="google_client_id" placeholder="xxxx.apps.googleusercontent.com"/>
+                            <field name="google_client_secret" password="True"/>
+                            <field name="google_folder_id" placeholder="VD: 1sAsfPpfW1IsSSiqJ_XcG3-RDBWKHEbLZ (để trống = My Drive gốc)"/>
+                        </group>
+                        <group>
+                            <field name="google_redirect_uri" widget="CopyClipboardChar" readonly="1"/>
+                            <div colspan="2" class="text-muted small">
+                                <p class="mb-1"><strong>Cách lấy Google Client ID &amp; Secret:</strong></p>
+                                <ol class="ps-3 mb-0">
+                                    <li>Vào Google Cloud Console → bật <strong>Google Drive API</strong>.</li>
+                                    <li>Vào <em>APIs &amp; Services → Credentials → Create OAuth client ID</em> (chọn loại <strong>Web application</strong>).</li>
+                                    <li>Dán đúng <strong>Google Redirect URI</strong> ở trên vào mục <em>Authorized redirect URIs</em>.</li>
+                                    <li>Copy <em>Client ID</em> và <em>Client Secret</em> dán vào đây → bấm <strong>Lưu</strong> → bấm <strong>Kết nối tài khoản Cloud</strong>.</li>
+                                </ol>
+                            </div>
+                        </group>
+                    </group>
+
+                    <group string="Cấu hình Microsoft OneDrive (Graph API OAuth 2.0)" invisible="provider != 'onedrive'">
+                        <group>
+                            <field name="onedrive_client_id" placeholder="Application (client) ID"/>
+                            <field name="onedrive_client_secret" password="True"/>
+                            <field name="onedrive_tenant_id" placeholder="common"/>
+                            <field name="onedrive_folder_path" placeholder="/TayCat_Backups"/>
+                        </group>
+                        <group>
+                            <field name="onedrive_redirect_uri" widget="CopyClipboardChar" readonly="1"/>
+                            <div colspan="2" class="text-muted small">
+                                <p class="mb-1"><strong>Cách lấy OneDrive Client ID &amp; Secret:</strong></p>
+                                <ol class="ps-3 mb-0">
+                                    <li>Vào <em>Microsoft Entra admin center (portal.azure.com) → App registrations → New registration</em>.</li>
+                                    <li>Supported account types: chọn <em>Multitenant and personal Microsoft accounts</em> (nếu dùng <code>common</code>).</li>
+                                    <li>Redirect URI (Web): dán đúng <strong>OneDrive Redirect URI</strong> ở trên.</li>
+                                    <li>Vào <em>Certificates &amp; secrets → New client secret</em> (copy <strong>Value</strong>); mục <em>API permissions</em> bật quyền <code>Files.ReadWrite</code>, <code>User.Read</code>, <code>offline_access</code>.</li>
+                                    <li>Dán Client ID &amp; Secret vào đây → bấm <strong>Lưu</strong> → bấm <strong>Kết nối tài khoản Cloud</strong>.</li>
+                                </ol>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Lịch sử sao lưu" name="backup_logs">
+                            <field name="log_ids" readonly="1">
+                                <list string="Nhật ký sao lưu"
+                                      decoration-success="state == 'success'"
+                                      decoration-danger="state == 'error'"
+                                      decoration-muted="remote_deleted">
+                                    <field name="create_date" string="Thời gian"/>
+                                    <field name="file_name"/>
+                                    <field name="file_size_display"/>
+                                    <field name="duration_seconds"/>
+                                    <field name="remote_deleted"/>
+                                    <field name="remote_url" widget="url" text="Mở trên Cloud" optional="show"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'success'"
+                                           decoration-danger="state == 'error'"/>
+                                    <field name="error_message" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_backup_log_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.backup.log.list</field>
+        <field name="model">ngminhat.taycat.backup.log</field>
+        <field name="arch" type="xml">
+            <list string="Nhật ký Sao lưu Đám mây" create="0" edit="0"
+                  decoration-success="state == 'success'"
+                  decoration-danger="state == 'error'"
+                  decoration-muted="remote_deleted">
+                <field name="create_date" string="Thời gian"/>
+                <field name="config_id"/>
+                <field name="provider" widget="badge"/>
+                <field name="file_name"/>
+                <field name="file_size_display"/>
+                <field name="duration_seconds"/>
+                <field name="remote_deleted"/>
+                <field name="remote_url" widget="url" text="Mở trên Cloud" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'success'"
+                       decoration-danger="state == 'error'"/>
+                <field name="error_message" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_backup_config" model="ir.actions.act_window">
+        <field name="name">Sao lưu Google Drive / OneDrive</field>
+        <field name="res_model">ngminhat.taycat.backup.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ngminhat_taycat_backup_log" model="ir.actions.act_window">
+        <field name="name">Nhật ký sao lưu</field>
+        <field name="res_model">ngminhat.taycat.backup.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_ngminhat_taycat_backup_root"
+              name="Sao lưu Đám mây"
+              parent="base.menu_administration"
+              sequence="60"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_ngminhat_taycat_backup_config"
+              name="Cấu hình Google Drive / OneDrive"
+              parent="menu_ngminhat_taycat_backup_root"
+              action="action_ngminhat_taycat_backup_config"
+              sequence="10"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_ngminhat_taycat_backup_log"
+              name="Nhật ký sao lưu"
+              parent="menu_ngminhat_taycat_backup_root"
+              action="action_ngminhat_taycat_backup_log"
+              sequence="20"
+              groups="base.group_system"/>
+</odoo>

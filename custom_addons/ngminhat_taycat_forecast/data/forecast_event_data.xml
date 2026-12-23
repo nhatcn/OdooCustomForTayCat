@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- ===================== 2025 ===================== -->
+    <record id="event_2025_new_year" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Dương lịch 2025</field>
+        <field name="code">NEW_YEAR_2025</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2025-01-01</field>
+        <field name="date_end">2025-01-02</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">20</field>
+        <field name="color">4</field>
+        <field name="notes">Kỳ nghỉ đầu năm dương lịch.</field>
+    </record>
+    <record id="event_2025_tet" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Nguyên Đán Ất Tỵ 2025</field>
+        <field name="code">TET_2025</field>
+        <field name="event_type">tet</field>
+        <field name="date_start">2025-01-06</field>
+        <field name="date_end">2025-02-02</field>
+        <field name="uplift_percent">40</field>
+        <field name="priority">100</field>
+        <field name="color">1</field>
+        <field name="notes">Cao điểm đặt hàng cận Tết Nguyên Đán (Mùng 1: 29/01/2025).</field>
+    </record>
+    <record id="event_2025_valentine" model="ngminhat.taycat.forecast.event">
+        <field name="name">Lễ Tình nhân 14/2 (2025)</field>
+        <field name="code">VALENTINE_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-02-10</field>
+        <field name="date_end">2025-02-14</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">15</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2025_women_8_3" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc tế Phụ nữ 8/3 (2025)</field>
+        <field name="code">WOMEN_8_3_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-03-01</field>
+        <field name="date_end">2025-03-08</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2025_hung_kings" model="ngminhat.taycat.forecast.event">
+        <field name="name">Giỗ Tổ Hùng Vương 2025 (10/3 ÂL)</field>
+        <field name="code">HUNG_KINGS_2025</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2025-04-05</field>
+        <field name="date_end">2025-04-07</field>
+        <field name="uplift_percent">5</field>
+        <field name="priority">25</field>
+        <field name="color">3</field>
+    </record>
+    <record id="event_2025_reunification" model="ngminhat.taycat.forecast.event">
+        <field name="name">Lễ 30/4 - 1/5 (2025)</field>
+        <field name="code">MAY_HOLIDAY_2025</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2025-04-28</field>
+        <field name="date_end">2025-05-02</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="event_2025_children" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc tế Thiếu nhi 1/6 (2025)</field>
+        <field name="code">CHILDREN_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-05-26</field>
+        <field name="date_end">2025-06-01</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">15</field>
+        <field name="color">5</field>
+    </record>
+    <record id="event_2025_national_day" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc khánh 2/9 (2025)</field>
+        <field name="code">NATIONAL_DAY_2025</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2025-08-30</field>
+        <field name="date_end">2025-09-02</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="event_2025_mid_autumn" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Trung Thu 2025 (15/8 ÂL)</field>
+        <field name="code">MID_AUTUMN_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-09-15</field>
+        <field name="date_end">2025-10-06</field>
+        <field name="uplift_percent">25</field>
+        <field name="priority">60</field>
+        <field name="color">3</field>
+        <field name="notes">Cao điểm mùa Trung Thu (Rằm tháng 8: 06/10/2025).</field>
+    </record>
+    <record id="event_2025_vn_women" model="ngminhat.taycat.forecast.event">
+        <field name="name">Phụ nữ Việt Nam 20/10 (2025)</field>
+        <field name="code">VN_WOMEN_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-10-13</field>
+        <field name="date_end">2025-10-20</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2025_teachers" model="ngminhat.taycat.forecast.event">
+        <field name="name">Nhà giáo Việt Nam 20/11 (2025)</field>
+        <field name="code">TEACHERS_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-11-13</field>
+        <field name="date_end">2025-11-20</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">7</field>
+    </record>
+    <record id="event_2025_christmas" model="ngminhat.taycat.forecast.event">
+        <field name="name">Giáng sinh &amp; Cuối năm 2025</field>
+        <field name="code">XMAS_2025</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2025-12-18</field>
+        <field name="date_end">2025-12-31</field>
+        <field name="uplift_percent">20</field>
+        <field name="priority">30</field>
+        <field name="color">10</field>
+    </record>
+
+    <!-- ===================== 2026 ===================== -->
+    <record id="event_2026_new_year" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Dương lịch 2026</field>
+        <field name="code">NEW_YEAR_2026</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2026-01-01</field>
+        <field name="date_end">2026-01-02</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">20</field>
+        <field name="color">4</field>
+    </record>
+    <record id="event_2026_tet" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Nguyên Đán Bính Ngọ 2026</field>
+        <field name="code">TET_2026</field>
+        <field name="event_type">tet</field>
+        <field name="date_start">2026-01-24</field>
+        <field name="date_end">2026-02-22</field>
+        <field name="uplift_percent">40</field>
+        <field name="priority">100</field>
+        <field name="color">1</field>
+        <field name="notes">Cao điểm đặt hàng cận Tết Nguyên Đán (Mùng 1: 17/02/2026).</field>
+    </record>
+    <record id="event_2026_women_8_3" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc tế Phụ nữ 8/3 (2026)</field>
+        <field name="code">WOMEN_8_3_2026</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2026-03-01</field>
+        <field name="date_end">2026-03-08</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2026_hung_kings" model="ngminhat.taycat.forecast.event">
+        <field name="name">Giỗ Tổ Hùng Vương 2026 (10/3 ÂL)</field>
+        <field name="code">HUNG_KINGS_2026</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2026-04-24</field>
+        <field name="date_end">2026-04-26</field>
+        <field name="uplift_percent">5</field>
+        <field name="priority">25</field>
+        <field name="color">3</field>
+    </record>
+    <record id="event_2026_reunification" model="ngminhat.taycat.forecast.event">
+        <field name="name">Lễ 30/4 - 1/5 (2026)</field>
+        <field name="code">MAY_HOLIDAY_2026</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2026-04-28</field>
+        <field name="date_end">2026-05-02</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="event_2026_children" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc tế Thiếu nhi 1/6 (2026)</field>
+        <field name="code">CHILDREN_2026</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2026-05-26</field>
+        <field name="date_end">2026-06-01</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">15</field>
+        <field name="color">5</field>
+    </record>
+    <record id="event_2026_national_day" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc khánh 2/9 (2026)</field>
+        <field name="code">NATIONAL_DAY_2026</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2026-08-30</field>
+        <field name="date_end">2026-09-02</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="event_2026_mid_autumn" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Trung Thu 2026 (15/8 ÂL)</field>
+        <field name="code">MID_AUTUMN_2026</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2026-09-05</field>
+        <field name="date_end">2026-09-25</field>
+        <field name="uplift_percent">25</field>
+        <field name="priority">60</field>
+        <field name="color">3</field>
+        <field name="notes">Cao điểm mùa Trung Thu (Rằm tháng 8: 25/09/2026).</field>
+    </record>
+    <record id="event_2026_vn_women" model="ngminhat.taycat.forecast.event">
+        <field name="name">Phụ nữ Việt Nam 20/10 (2026)</field>
+        <field name="code">VN_WOMEN_2026</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2026-10-13</field>
+        <field name="date_end">2026-10-20</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2026_teachers" model="ngminhat.taycat.forecast.event">
+        <field name="name">Nhà giáo Việt Nam 20/11 (2026)</field>
+        <field name="code">TEACHERS_2026</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2026-11-13</field>
+        <field name="date_end">2026-11-20</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">7</field>
+    </record>
+    <record id="event_2026_christmas" model="ngminhat.taycat.forecast.event">
+        <field name="name">Giáng sinh &amp; Cuối năm 2026</field>
+        <field name="code">XMAS_2026</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2026-12-18</field>
+        <field name="date_end">2026-12-31</field>
+        <field name="uplift_percent">20</field>
+        <field name="priority">30</field>
+        <field name="color">10</field>
+    </record>
+
+    <!-- ===================== 2027 ===================== -->
+    <record id="event_2027_new_year" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Dương lịch 2027</field>
+        <field name="code">NEW_YEAR_2027</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2027-01-01</field>
+        <field name="date_end">2027-01-02</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">20</field>
+        <field name="color">4</field>
+    </record>
+    <record id="event_2027_tet" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Nguyên Đán Đinh Mùi 2027</field>
+        <field name="code">TET_2027</field>
+        <field name="event_type">tet</field>
+        <field name="date_start">2027-01-12</field>
+        <field name="date_end">2027-02-11</field>
+        <field name="uplift_percent">40</field>
+        <field name="priority">100</field>
+        <field name="color">1</field>
+        <field name="notes">Cao điểm đặt hàng cận Tết Nguyên Đán (Mùng 1: 06/02/2027).</field>
+    </record>
+    <record id="event_2027_valentine" model="ngminhat.taycat.forecast.event">
+        <field name="name">Lễ Tình nhân 14/2 (2027)</field>
+        <field name="code">VALENTINE_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-02-12</field>
+        <field name="date_end">2027-02-14</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">15</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2027_women_8_3" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc tế Phụ nữ 8/3 (2027)</field>
+        <field name="code">WOMEN_8_3_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-03-01</field>
+        <field name="date_end">2027-03-08</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2027_hung_kings" model="ngminhat.taycat.forecast.event">
+        <field name="name">Giỗ Tổ Hùng Vương 2027 (10/3 ÂL)</field>
+        <field name="code">HUNG_KINGS_2027</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2027-04-14</field>
+        <field name="date_end">2027-04-16</field>
+        <field name="uplift_percent">5</field>
+        <field name="priority">25</field>
+        <field name="color">3</field>
+    </record>
+    <record id="event_2027_reunification" model="ngminhat.taycat.forecast.event">
+        <field name="name">Lễ 30/4 - 1/5 (2027)</field>
+        <field name="code">MAY_HOLIDAY_2027</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2027-04-28</field>
+        <field name="date_end">2027-05-02</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="event_2027_children" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc tế Thiếu nhi 1/6 (2027)</field>
+        <field name="code">CHILDREN_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-05-26</field>
+        <field name="date_end">2027-06-01</field>
+        <field name="uplift_percent">10</field>
+        <field name="priority">15</field>
+        <field name="color">5</field>
+    </record>
+    <record id="event_2027_mid_autumn" model="ngminhat.taycat.forecast.event">
+        <field name="name">Tết Trung Thu 2027 (15/8 ÂL)</field>
+        <field name="code">MID_AUTUMN_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-08-25</field>
+        <field name="date_end">2027-09-15</field>
+        <field name="uplift_percent">25</field>
+        <field name="priority">60</field>
+        <field name="color">3</field>
+        <field name="notes">Cao điểm mùa Trung Thu (Rằm tháng 8: 15/09/2027).</field>
+    </record>
+    <record id="event_2027_national_day" model="ngminhat.taycat.forecast.event">
+        <field name="name">Quốc khánh 2/9 (2027)</field>
+        <field name="code">NATIONAL_DAY_2027</field>
+        <field name="event_type">holiday</field>
+        <field name="date_start">2027-08-30</field>
+        <field name="date_end">2027-09-02</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">30</field>
+        <field name="color">2</field>
+    </record>
+    <record id="event_2027_vn_women" model="ngminhat.taycat.forecast.event">
+        <field name="name">Phụ nữ Việt Nam 20/10 (2027)</field>
+        <field name="code">VN_WOMEN_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-10-13</field>
+        <field name="date_end">2027-10-20</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">9</field>
+    </record>
+    <record id="event_2027_teachers" model="ngminhat.taycat.forecast.event">
+        <field name="name">Nhà giáo Việt Nam 20/11 (2027)</field>
+        <field name="code">TEACHERS_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-11-13</field>
+        <field name="date_end">2027-11-20</field>
+        <field name="uplift_percent">15</field>
+        <field name="priority">20</field>
+        <field name="color">7</field>
+    </record>
+    <record id="event_2027_christmas" model="ngminhat.taycat.forecast.event">
+        <field name="name">Giáng sinh &amp; Cuối năm 2027</field>
+        <field name="code">XMAS_2027</field>
+        <field name="event_type">special</field>
+        <field name="date_start">2027-12-18</field>
+        <field name="date_end">2027-12-31</field>
+        <field name="uplift_percent">20</field>
+        <field name="priority">30</field>
+        <field name="color">10</field>
+    </record>
+</odoo>

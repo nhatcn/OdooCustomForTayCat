@@ -18,8 +18,8 @@ class ShopeeQueueOrder(models.Model):
 
     name = fields.Char("Queue Name", index=True)
     order_id = fields.Char("Shopee Order SN", index=True)
-    shopee_shop_id = fields.Many2one("shopee.shop", string="Shopee Shop", ondelete="set null")
-    sale_id = fields.Many2one("sale.order", string="Sale Order", ondelete="set null")
+    shopee_shop_id = fields.Many2one("shopee.shop", string="Shopee Shop", ondelete="set null", index=True)
+    sale_id = fields.Many2one("sale.order", string="Sale Order", ondelete="set null", index=True)
     state_create = fields.Selection(
         [
             ("waiting", "Waiting"),
@@ -64,9 +64,10 @@ class ShopeeQueueOrder(models.Model):
         if not partner:
             partner = Partner.search([("name", "=", buyer_name), ("customer_rank", ">", 0)], limit=1)
         if partner:
+            partner._mark_ecommerce_channel("shopee")
             return partner
         country = self.env["res.country"].sudo().search([("code", "=", order_info.get("region") or "VN")], limit=1)
-        return Partner.create(
+        partner = Partner.create(
             {
                 "name": buyer_name,
                 "phone": phone,
@@ -76,12 +77,61 @@ class ShopeeQueueOrder(models.Model):
                 "customer_rank": 1,
             }
         )
+        partner._mark_ecommerce_channel("shopee")
+        return partner
+
+    @api.model
+    def _get_or_create_unmapped_shopee_product(self):
+        Product = self.env["product.product"].sudo().with_context(active_test=False)
+        prod = Product.search([("default_code", "=", "SHOPEE_UNMAPPED")], limit=1)
+        if prod:
+            if not prod.active:
+                prod.write({"active": True})
+            return prod
+        return Product.create(
+            {
+                "name": "Sản phẩm Shopee chưa map",
+                "default_code": "SHOPEE_UNMAPPED",
+                "type": "service",
+                "sale_ok": True,
+                "purchase_ok": False,
+                "list_price": 0.0,
+                "invoice_policy": "order",
+            }
+        )
+
+    @api.model
+    def _resolve_shopee_product_parts(self, item_id, model_id, sku, display_label=""):
+        EcomProd = self.env["ecommerce.product"].sudo()
+        Product = self.env["product.product"].sudo()
+        ep = False
+        if model_id and model_id != "0":
+            ep = EcomProd.search([("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", model_id)], limit=1)
+        if not ep and item_id and (not model_id or model_id == "0"):
+            ep = EcomProd.search([("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", False)], limit=1)
+        if not ep and item_id and (not model_id or model_id == "0"):
+            ep = EcomProd.search([("shopee_item_id", "=", item_id)], limit=1)
+
+        variant = ep.odoo_variant_id if ep and ep.odoo_variant_id else False
+        if not variant and ep and ep.odoo_tmpl_id:
+            variant = ep.odoo_tmpl_id.product_variant_id
+        if not variant and sku:
+            variant = Product.search([("default_code", "=", sku)], limit=1)
+            if variant and ep and not ep.odoo_variant_id:
+                ep.with_context(skip_shopee_auto_remap=True).write(
+                    {"odoo_variant_id": variant.id, "odoo_tmpl_id": variant.product_tmpl_id.id}
+                )
+        if variant:
+            return variant, False, ""
+
+        fallback = self._get_or_create_unmapped_shopee_product()
+        label = display_label or sku or item_id or "Shopee Product"
+        msg = f"- {label} (item_id: {item_id or 'trống'}, model_id: {model_id or '0'}, SKU: {sku or 'trống'})"
+        return fallback, True, msg
 
     def _create_or_update_sale_order(self):
         """Convert queued Shopee order JSON into a Shopee sale.order."""
         SaleOrder = self.env["sale.order"].sudo()
-        EcomProd = self.env["ecommerce.product"].sudo()
-        Product = self.env["product.product"].sudo()
 
         processed = 0
         for q in self:
@@ -116,54 +166,53 @@ class ShopeeQueueOrder(models.Model):
                                 "shopee_tracking_no": info.get("tracking_no") or existing.shopee_tracking_no,
                             }
                         )
+                        if existing.shopee_has_unlinked_product and existing.state in ("draft", "sent"):
+                            existing.action_remap_shopee_products()
                         q.write({"sale_id": existing.id, "state_create": "done", "message": "OK", "error": False})
                         processed += 1
                         continue
 
                     partner = q._find_or_create_partner(info)
                     line_vals = []
+                    has_unlinked = False
+                    unlinked_msgs = []
                     for item in info.get("item_list") or []:
                         item_id = str(item.get("item_id") or "")
                         model_id = str(item.get("model_id") or "")
                         sku = (item.get("model_sku") or item.get("item_sku") or "").strip()
-
-                        ep = False
-                        if model_id and model_id != "0":
-                            ep = EcomProd.search([("shopee_item_id", "=", item_id), ("shopee_variation_id", "=", model_id)], limit=1)
-                        if not ep and item_id:
-                            ep = EcomProd.search([("shopee_item_id", "=", item_id)], limit=1)
-
-                        variant = ep.odoo_variant_id if ep and ep.odoo_variant_id else False
-                        if not variant and ep and ep.odoo_tmpl_id:
-                            variant = ep.odoo_tmpl_id.product_variant_id
-                        if not variant and sku:
-                            variant = Product.search([("default_code", "=", sku)], limit=1)
-
+                        item_name = (item.get("item_name") or "").strip()
+                        model_name = (item.get("model_name") or "").strip()
+                        base_desc = (
+                            f"{item_name} ({model_name})"
+                            if item_name and model_name
+                            else (item_name or model_name or sku or item_id or "Shopee Product")
+                        )
+                        variant, is_unlinked, u_msg = self._resolve_shopee_product_parts(item_id, model_id, sku, base_desc)
                         qty = float(item.get("model_quantity_purchased") or 1)
                         price = float(item.get("model_discounted_price") or item.get("model_original_price") or 0.0)
-                        if variant:
-                            item_name = (item.get("item_name") or "").strip()
-                            model_name = (item.get("model_name") or "").strip()
-                            line_desc = (
-                                f"{item_name} ({model_name})"
-                                if item_name and model_name
-                                else (item_name or model_name or variant.display_name)
+                        line_desc = f"[Chưa map] {base_desc}" if is_unlinked else (base_desc or variant.display_name)
+                        if is_unlinked:
+                            has_unlinked = True
+                            unlinked_msgs.append(u_msg)
+                        line_vals.append(
+                            (
+                                0,
+                                0,
+                                {
+                                    "product_id": variant.id,
+                                    "name": line_desc,
+                                    "product_uom_qty": qty,
+                                    "price_unit": price,
+                                    "shopee_item_id": item_id,
+                                    "shopee_variation_id": model_id,
+                                    "shopee_sku": sku,
+                                    "shopee_is_unlinked": is_unlinked,
+                                },
                             )
-                            line_vals.append(
-                                (
-                                    0,
-                                    0,
-                                    {
-                                        "product_id": variant.id,
-                                        "name": line_desc,
-                                        "product_uom_qty": qty,
-                                        "price_unit": price,
-                                    },
-                                )
-                            )
+                        )
 
                     if not line_vals:
-                        q.write({"state_create": "error", "error": "No matching Odoo product SKU mapped"})
+                        q.write({"state_create": "error", "error": "Shopee order has no line items"})
                         continue
 
                     pkg_list = info.get("package_list") or []
@@ -189,6 +238,8 @@ class ShopeeQueueOrder(models.Model):
                         "shopee_pay_time": _to_dt(pay_ts),
                         "shopee_ship_by_date": _to_dt(ship_by_ts),
                         "date_order": _to_dt(create_ts) or fields.Datetime.now(),
+                        "shopee_has_unlinked_product": has_unlinked,
+                        "shopee_unlinked_product_msg": "\n".join(unlinked_msgs) if unlinked_msgs else False,
                         "order_line": line_vals,
                     }
                     so = SaleOrder.create(so_vals)
@@ -197,6 +248,20 @@ class ShopeeQueueOrder(models.Model):
             except Exception as exc:
                 q.write({"state_create": "error", "error": str(exc)[:250]})
         return processed
+
+    @api.model
+    def _reprocess_unmapped_error_queues(self):
+        stuck = self.sudo().search(
+            [
+                ("state_create", "=", "error"),
+                ("error", "=", "No matching Odoo product SKU mapped"),
+                ("sale_id", "=", False),
+            ]
+        )
+        if stuck:
+            stuck.write({"state_create": "waiting", "error": False})
+            stuck._create_or_update_sale_order()
+        return len(stuck)
 
     @api.model
     def _cron_shopee_run_create_orders(self):
@@ -213,16 +278,26 @@ class ShopeeQueueOrder(models.Model):
 
     @api.model
     def _cron_delete_queue_orders(self, days=30):
-        """Remove old completed Shopee queue rows to keep queue size small."""
+        """Remove old completed Shopee queue rows and stale API/webhook logs."""
         cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=max(1, int(days or 30)))
-        old_done = self.search(
-            [("state_create", "=", "done"), ("sale_id", "!=", False), ("write_date", "<", cutoff)],
-            limit=500,
+        self.env.cr.execute(
+            "DELETE FROM shopee_queue_order WHERE state_create = 'done' AND sale_id IS NOT NULL AND write_date < %s",
+            (cutoff,),
         )
-        count = len(old_done)
-        if old_done:
-            old_done.unlink()
-        _logger.info("Shopee _cron_delete_queue_orders removed %s old queue rows.", count)
+        q_count = self.env.cr.rowcount
+        self.env.cr.execute("DELETE FROM log_history_shopee WHERE create_date < %s", (cutoff,))
+        log_count = self.env.cr.rowcount
+        self.env.cr.execute(
+            "DELETE FROM ecommerce_webhook WHERE ecommerce_type = 'shopee' AND state = 'done' AND create_date < %s",
+            (cutoff,),
+        )
+        wh_count = self.env.cr.rowcount
+        _logger.info(
+            "Shopee cleanup removed %s queue_order, %s log_history_shopee, %s webhook rows.",
+            q_count,
+            log_count,
+            wh_count,
+        )
         return True
 
     def _fetch_missing_order_data(self):

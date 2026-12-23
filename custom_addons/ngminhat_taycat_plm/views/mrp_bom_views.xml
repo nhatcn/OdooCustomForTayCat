@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ngminhat_taycat_plm_mrp_bom_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.mrp.bom.form</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header invisible="context.get('parent_production_id')">
+                    <button name="action_create_eco"
+                            type="object"
+                            string="Tạo phiên bản mới (ECO)"
+                            class="btn-primary"
+                            invisible="not id or plm_state != 'active'"/>
+                    <button name="action_snapshot_version"
+                            type="object"
+                            string="Chụp mốc phiên bản"
+                            class="btn-secondary"
+                            invisible="not id"/>
+                    <field name="plm_state" widget="statusbar" statusbar_visible="draft_eco,active,obsolete"/>
+                </header>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_plm_ecos" type="object" class="oe_stat_button" icon="fa-flask" invisible="not id">
+                    <field name="eco_count" widget="statinfo" string="Phiếu ECO"/>
+                </button>
+                <button name="action_view_plm_versions" type="object" class="oe_stat_button" icon="fa-code-fork" invisible="not id">
+                    <field name="version_count" widget="statinfo" string="Phiên bản"/>
+                </button>
+                <button name="action_view_plm_history" type="object" class="oe_stat_button" icon="fa-history" invisible="not id">
+                    <field name="history_count" widget="statinfo" string="Lịch sử"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="version_label" readonly="1"/>
+                <field name="previous_bom_id" readonly="1" invisible="not previous_bom_id" context="{'active_test': False}"/>
+                <field name="version_date" readonly="1"/>
+                <field name="last_change_user_id" readonly="1" invisible="not last_change_user_id"/>
+                <field name="last_change_summary" readonly="1" invisible="not last_change_summary"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Lịch sử phiên bản" name="plm_history">
+                    <field name="history_ids" readonly="1">
+                        <list string="Lịch sử thay đổi BoM"
+                              decoration-info="source == 'eco'"
+                              decoration-warning="source == 'direct'"
+                              decoration-muted="source == 'snapshot'">
+                            <field name="change_date"/>
+                            <field name="version_label"/>
+                            <field name="source" widget="badge"
+                                   decoration-info="source == 'eco'"
+                                   decoration-warning="source == 'direct'"
+                                   decoration-success="source == 'snapshot'"/>
+                            <field name="change_type"/>
+                            <field name="summary"/>
+                            <field name="old_value" optional="show"/>
+                            <field name="new_value" optional="show"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="eco_id" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_plm_mrp_bom_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.mrp.bom.list</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="version_label" string="Phiên bản" optional="show" widget="badge"/>
+                <field name="plm_state" string="Trạng thái phiên bản" optional="show" widget="badge"
+                       decoration-success="plm_state == 'active'"
+                       decoration-warning="plm_state == 'draft_eco'"
+                       decoration-muted="plm_state == 'obsolete'"/>
+                <field name="version_date" string="Cập nhật lúc" optional="show"/>
+                <field name="last_change_user_id" string="Người sửa" optional="show" widget="many2one_avatar_user"/>
+                <field name="last_change_summary" string="Thay đổi gần nhất" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="ngminhat_taycat_plm_mrp_bom_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.mrp.bom.search</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.view_mrp_bom_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='phantom']" position="after">
+                <separator/>
+                <filter string="Đang áp dụng" name="plm_active" domain="[('plm_state', '=', 'active')]"/>
+                <filter string="Bản nháp (ECO)" name="plm_draft_eco" domain="[('plm_state', '=', 'draft_eco')]"/>
+                <filter string="Phiên bản cũ" name="plm_obsolete" domain="[('plm_state', '=', 'obsolete')]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Trạng thái phiên bản" name="group_plm_state" domain="[]" context="{'group_by': 'plm_state'}"/>
+                <filter string="Phiên bản" name="group_plm_version" domain="[]" context="{'group_by': 'version_label'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -304,10 +304,13 @@ export class NgminhatTaycatStudioEditor extends Component {
         };
     }
 
-    onSortChange() {
+    async onSortChange() {
         const sf = this.state.viewForm.sort_field;
         const sd = this.state.viewForm.sort_dir || "asc";
         this.state.viewForm.default_order = sf ? `${sf} ${sd}` : "";
+        if (this.state.viewType === "list") {
+            await this.applyViewSettings();
+        }
     }
 
     get viewBreadcrumbLabel() {
@@ -741,7 +744,7 @@ export class NgminhatTaycatStudioEditor extends Component {
         if (this.state.viewType === "list") {
             attrs.multi_edit = vf.multi_edit === "default" ? "__reset__" : vf.multi_edit;
             attrs.open_form_view = vf.open_form_view === "default" ? "__reset__" : vf.open_form_view;
-            attrs.editable = vf.editable === "default" ? "__remove__" : vf.editable;
+            attrs.editable = vf.editable === "default" ? "__reset__" : vf.editable;
             attrs.default_order = vf.default_order.trim() ? vf.default_order.trim() : "__reset__";
             attrs.default_group_by = vf.default_group_by.trim() ? vf.default_group_by.trim() : "__reset__";
         }

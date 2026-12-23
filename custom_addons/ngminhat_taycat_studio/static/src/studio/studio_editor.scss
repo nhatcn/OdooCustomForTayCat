@@ -230,6 +230,12 @@
         }
 
         /* Vertical teal selection highlight around entire column (Images 2 & 3) */
+        .o_ce_col_sorted_th {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+            font-weight: 700 !important;
+        }
+
         .o_ce_col_sel_th {
             border-top: 2px solid #00a09d !important;
             border-left: 2px solid #00a09d !important;

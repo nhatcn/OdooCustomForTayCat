@@ -9,7 +9,30 @@
     justify-content: center;
     border-radius: 8px;
     cursor: pointer;
-    transition: background-color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+    transition: background-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease;
+
+    &.has-app-brand {
+        padding-right: 14px;
+        margin-right: 4px;
+    }
+
+    .o_navbar_home_back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0;
+        opacity: 0;
+        margin-right: 0;
+        overflow: hidden;
+        font-size: 13px;
+        transform: translateX(6px);
+        transition:
+            width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            margin-right 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.18s ease,
+            transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     .o_navbar_apps_logo {
         height: 28px;
@@ -18,15 +41,42 @@
         object-fit: contain;
         border-radius: 6px;
         display: block;
+        flex-shrink: 0;
         filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .o_navbar_home_brand {
+        margin-left: 9px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        color: inherit;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     &:hover {
         background-color: rgba(255, 255, 255, 0.16);
+
+        .o_navbar_home_back {
+            width: 16px;
+            opacity: 1;
+            margin-right: 6px;
+            transform: translateX(0);
+        }
+
+        .o_navbar_apps_logo {
+            transform: translateX(1px);
+        }
+
+        .o_navbar_home_brand {
+            transform: translateX(1px);
+        }
     }
 
     &:active {
-        transform: scale(0.94);
+        transform: scale(0.95);
     }
 }
 
@@ -123,6 +173,46 @@
         }
     }
 
+    &.o_ce_home_icon_white {
+        .o_ce_app_icon_wrap {
+            background: var(--ce-icon-bg-solid, rgba(255, 255, 255, 1));
+            backdrop-filter: blur(var(--ce-icon-blur, 0px));
+            -webkit-backdrop-filter: blur(var(--ce-icon-blur, 0px));
+            border: 1px solid rgba(255, 255, 255, var(--ce-icon-border-alpha, 0.92));
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, var(--ce-icon-inset-alpha, 0.65)),
+                0 8px 20px rgba(15, 23, 42, var(--ce-icon-shadow-alpha, 0.18)),
+                0 2px 6px rgba(15, 23, 42, 0.06) !important;
+
+            &::before {
+                background: linear-gradient(180deg, rgba(255, 255, 255, var(--ce-icon-curve-alpha, 0.22)) 0%, rgba(255, 255, 255, 0) 100%);
+            }
+
+            &::after {
+                display: none;
+            }
+        }
+
+        .o_ce_app_img {
+            filter: none;
+        }
+
+        .o_ce_app_card:hover .o_ce_app_icon_wrap {
+            border-color: rgba(255, 255, 255, 0.98);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, var(--ce-icon-inset-alpha, 0.80)),
+                0 14px 28px rgba(15, 23, 42, var(--ce-icon-shadow-alpha, 0.24)),
+                0 4px 10px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        &.o_ce_home_light .o_ce_app_icon_wrap {
+            border-color: rgba(15, 23, 42, 0.10);
+            box-shadow:
+                0 6px 16px rgba(15, 23, 42, var(--ce-icon-shadow-alpha, 0.10)),
+                0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+    }
+
     .o_ce_home_studio_bar {
         background: rgba(20, 16, 30, 0.78);
         border-bottom: 1px solid rgba(255, 255, 255, 0.18);
@@ -152,6 +242,78 @@
         transition: transform 0.16s ease;
         &:hover {
             transform: translateY(-1px);
+        }
+    }
+
+    .o_ce_wp_thumb {
+        width: 118px;
+        height: 68px;
+        border-radius: 10px;
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 4px;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        &:hover {
+            transform: translateY(-1px);
+        }
+    }
+
+    .o_ce_wp_label {
+        font-size: 10px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_ce_wp_active {
+        outline: 2.5px solid #0c7c3f;
+        outline-offset: 1px;
+        box-shadow: 0 0 0 2px rgba(12, 124, 63, 0.25);
+    }
+
+    .o_ce_icon_style_card {
+        min-width: 215px;
+        padding: 8px 12px;
+        border-radius: 12px;
+        background: #f8fafc;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+
+        &:hover {
+            transform: translateY(-1px);
+            background: #ffffff;
+        }
+
+        .o_ce_icon_style_preview {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+
+            &.is-liquid {
+                color: #ffffff;
+                background:
+                    linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 100%),
+                    linear-gradient(135deg, #0c7c3f 0%, #3b82f6 100%);
+                border: 1px solid rgba(255, 255, 255, 0.72);
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+                    0 4px 10px rgba(15, 23, 42, 0.18);
+            }
+
+            &.is-white {
+                color: #0c7c3f;
+                background: #ffffff;
+                border: 1px solid rgba(15, 23, 42, 0.12);
+                box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+            }
         }
     }
 
@@ -287,17 +449,17 @@
         overflow: hidden;
         background: linear-gradient(
             148deg,
-            rgba(255, 255, 255, 0.26) 0%,
-            rgba(255, 255, 255, 0.07) 55%,
-            rgba(255, 255, 255, 0.15) 100%
+            var(--ce-icon-bg-top, rgba(255, 255, 255, 0.26)) 0%,
+            var(--ce-icon-bg-mid, rgba(255, 255, 255, 0.07)) 55%,
+            var(--ce-icon-bg-bot, rgba(255, 255, 255, 0.15)) 100%
         );
-        backdrop-filter: blur(11px) saturate(165%) brightness(1.06);
-        -webkit-backdrop-filter: blur(11px) saturate(165%) brightness(1.06);
-        border: 1px solid rgba(255, 255, 255, 0.46);
+        backdrop-filter: blur(var(--ce-icon-blur, 12px)) saturate(165%) brightness(1.06);
+        -webkit-backdrop-filter: blur(var(--ce-icon-blur, 12px)) saturate(165%) brightness(1.06);
+        border: 1px solid rgba(255, 255, 255, var(--ce-icon-border-alpha, 0.46));
         box-shadow:
-            inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+            inset 0 1.5px 0 rgba(255, 255, 255, var(--ce-icon-inset-alpha, 0.72)),
             inset 0 -1px 0 rgba(255, 255, 255, 0.16),
-            0 10px 24px rgba(10, 10, 28, 0.22) !important;
+            0 10px 24px rgba(10, 10, 28, var(--ce-icon-shadow-alpha, 0.22)) !important;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -316,7 +478,7 @@
             right: 10%;
             height: 36%;
             border-radius: 16px 16px 40% 40%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%);
+            background: linear-gradient(180deg, rgba(255, 255, 255, var(--ce-icon-curve-alpha, 0.22)) 0%, rgba(255, 255, 255, 0) 100%);
             pointer-events: none;
             z-index: 1;
         }
@@ -329,7 +491,7 @@
             left: -120%;
             width: 65%;
             height: 120%;
-            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, var(--ce-icon-sweep-alpha, 0.55)) 50%, transparent 80%);
             transform: rotate(12deg);
             transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;

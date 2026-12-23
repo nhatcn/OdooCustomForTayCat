@@ -11,12 +11,14 @@
         "security/ir.model.access.csv",
         "data/ir_cron_data.xml",
         "views/pack_order_views.xml",
+        "views/pack_config_views.xml",
         "views/menus.xml",
     ],
     "assets": {
         "web.assets_backend": [
             "ngminhat_taycat_packing/static/src/packing/packing_board.scss",
             "ngminhat_taycat_packing/static/src/packing/packing_board.xml",
+            "ngminhat_taycat_packing/static/src/packing/packing_alert_service.js",
             "ngminhat_taycat_packing/static/src/packing/packing_board.js",
         ],
     },

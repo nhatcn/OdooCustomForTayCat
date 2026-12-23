@@ -11,12 +11,6 @@
         }
     }
 
-    .btn-xs {
-        padding: 3px 9px;
-        font-size: 12px;
-        line-height: 1.35;
-    }
-
     .tc_filter_strip {
         overflow-x: auto;
         scrollbar-width: none;
@@ -40,8 +34,8 @@
 
     .tc_order_card {
         cursor: pointer;
-        border-radius: 10px;
-        border-left: 4px solid #cbd5e1;
+        border-radius: var(--bs-border-radius-lg, 0.5rem);
+        border-left: 4px solid var(--bs-border-color, #dee2e6);
         transition: box-shadow 0.14s ease, transform 0.12s ease, border-color 0.14s ease;
 
         &:hover {
@@ -50,26 +44,37 @@
         }
 
         &.tc_pri {
-            border-left-color: #f59e0b;
+            border-left-color: var(--bs-warning, #ffac00);
+        }
+
+        &.tc_updated {
+            border: 1.5px solid #f59e0b;
+            border-left: 5px solid #d97706;
+            background-color: #fffbeb;
+        }
+
+        &.tc_deliver_today {
+            border-left-color: var(--bs-info, #17a2b8);
+            background-color: var(--bs-info-bg-subtle, #ecfeff);
         }
 
         &.tc_reminded {
-            border-left-color: #dc3545;
+            border-left-color: var(--bs-danger, #dc3545);
         }
 
         &.tc_done {
-            border-left-color: #198754;
+            border-left-color: var(--bs-success, #28a745);
         }
 
         &.tc_cancelled {
-            border: 1.5px solid #dc3545;
-            border-left: 5px solid #dc3545;
-            background-color: #fef2f2;
+            border: 1.5px solid var(--bs-danger, #dc3545);
+            border-left: 5px solid var(--bs-danger, #dc3545);
+            background-color: var(--bs-danger-bg-subtle, #fef2f2);
         }
 
         &.tc_selected {
-            border-color: #0c7c3f;
-            background-color: #f0fdf4;
+            border-color: var(--bs-primary, #71639e);
+            background-color: var(--bs-primary-bg-subtle, #f3f0f8);
         }
     }
 
@@ -84,7 +89,6 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
     }
 
     .tc_icon_btn {
@@ -135,7 +139,7 @@
         inset: 0;
         background: rgba(15, 23, 42, 0.5);
         backdrop-filter: blur(4px);
-        z-index: 1055;
+        z-index: 1050;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -149,14 +153,26 @@
         max-height: 90dvh;
         display: flex;
         flex-direction: column;
-        border-radius: 14px;
         overflow: hidden;
+        color: var(--bs-body-color, #212529);
+        background-color: var(--bs-body-bg, #ffffff);
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: var(--bs-border-radius-lg, 0.5rem);
+
+        .modal-header {
+            background-color: var(--bs-body-bg, #ffffff);
+            border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+        }
+
+        .modal-footer {
+            background-color: var(--bs-body-bg, #ffffff);
+            border-top: 1px solid var(--bs-border-color, #dee2e6);
+        }
     }
 
     .tc_big_chk {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 36px;
+        height: 36px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -176,7 +192,7 @@
             gap: 2px;
             font-size: 11px;
             font-weight: 600;
-            color: #64748b;
+            color: var(--bs-secondary-color, #64748b);
             border-radius: 0;
             padding: 4px 2px;
 
@@ -185,9 +201,9 @@
             }
 
             &.active {
-                color: #0c7c3f;
-                border-top: 2px solid #0c7c3f;
-                background: #f0fdf4;
+                color: var(--bs-primary, #71639e);
+                border-top: 2px solid var(--bs-primary, #71639e);
+                background: var(--bs-primary-bg-subtle, #f3f0f8);
             }
         }
     }
@@ -235,16 +251,11 @@
         .tc_pack_cp {
             padding: 4px 8px !important;
 
-            .tc_tab_btn {
-                padding: 3px 7px;
-                font-size: 12px;
-                line-height: 1.25;
-            }
-
+            .tc_tab_btn,
             .tc_selall_btn,
-            .btn-xs {
+            .tc_chip {
                 padding: 3px 7px;
-                font-size: 11px;
+                font-size: 11.5px;
                 line-height: 1.25;
             }
         }
@@ -297,6 +308,7 @@
             height: 100dvh;
             max-height: 100%;
             max-width: 100%;
+            border: 0;
             border-radius: 0;
         }
     }

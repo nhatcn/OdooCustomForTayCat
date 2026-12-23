@@ -1551,6 +1551,7 @@ class NgminhatTaycatPlanOrder(models.Model):
         string="Đơn bán hàng",
         required=True,
         ondelete="restrict",
+        index=True,
     )
     partner_id = fields.Many2one(
         "res.partner",

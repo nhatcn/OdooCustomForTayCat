@@ -1,7 +1,8 @@
 from datetime import datetime, timedelta, timezone
 import logging
 
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -68,6 +69,60 @@ class SaleOrder(models.Model):
     shopee_update_time = fields.Datetime("Shopee Updated At")
     shopee_pay_time = fields.Datetime("Shopee Paid At")
     shopee_ship_by_date = fields.Datetime("Shopee Ship By Date")
+    shopee_has_unlinked_product = fields.Boolean("Đơn có SP chưa map", default=False, index=True, copy=False)
+    shopee_unlinked_product_msg = fields.Text("Chi tiết SP chưa map", copy=False)
+
+    def action_remap_shopee_products(self):
+        """Re-resolve unmapped Shopee lines against ecommerce.product / SKU while preserving Shopee prices."""
+        Queue = self.env["shopee.queue.order"].sudo()
+        for order in self:
+            if order.order_type != "shopee":
+                continue
+            unlinked_lines = order.order_line.filtered(
+                lambda l: not l.display_type and (l.shopee_is_unlinked or l.product_id.default_code == "SHOPEE_UNMAPPED")
+            )
+            if not unlinked_lines:
+                if order.shopee_has_unlinked_product or order.shopee_unlinked_product_msg:
+                    order.write({"shopee_has_unlinked_product": False, "shopee_unlinked_product_msg": False})
+                continue
+            if order.state not in ("draft", "sent"):
+                if len(self) == 1:
+                    raise UserError(_("Chỉ có thể cập nhật lại sản phẩm khi đơn hàng Shopee còn ở trạng thái Nháp/Báo giá."))
+                continue
+
+            remaining_msgs = []
+            for line in unlinked_lines:
+                item_id = (line.shopee_item_id or "").strip()
+                model_id = (line.shopee_variation_id or "").strip()
+                sku = (line.shopee_sku or "").strip()
+                variant, is_unlinked, u_msg = Queue._resolve_shopee_product_parts(item_id, model_id, sku, line.name)
+                if not is_unlinked and variant:
+                    orig_price = line.price_unit
+                    clean_name = line.name or variant.display_name
+                    if clean_name.startswith("[Chưa map] "):
+                        clean_name = clean_name[len("[Chưa map] "):]
+                    line.write(
+                        {
+                            "product_id": variant.id,
+                            "name": clean_name,
+                            "price_unit": orig_price,
+                            "shopee_is_unlinked": False,
+                        }
+                    )
+                else:
+                    remaining_msgs.append(u_msg or line.name)
+
+            still_unlinked = any(
+                not l.display_type and (l.shopee_is_unlinked or l.product_id.default_code == "SHOPEE_UNMAPPED")
+                for l in order.order_line
+            )
+            order.write(
+                {
+                    "shopee_has_unlinked_product": still_unlinked,
+                    "shopee_unlinked_product_msg": "\n".join(remaining_msgs) if still_unlinked and remaining_msgs else False,
+                }
+            )
+        return True
 
     def init(self):
         super().init()
@@ -138,3 +193,12 @@ class SaleOrder(models.Model):
                 _logger.warning("Shopee escrow sync skipped for %s: %s", so.order_number, exc)
         _logger.info("Shopee _cron_update_shopee_order_revenue updated %s/%s orders.", updated, len(orders))
         return True
+
+
+class SaleOrderLine(models.Model):
+    _inherit = "sale.order.line"
+
+    shopee_item_id = fields.Char("Shopee Item ID", index=True, copy=False)
+    shopee_variation_id = fields.Char("Shopee Model ID", copy=False)
+    shopee_sku = fields.Char("Shopee SKU", copy=False)
+    shopee_is_unlinked = fields.Boolean("Chưa map SP Shopee", default=False, copy=False)

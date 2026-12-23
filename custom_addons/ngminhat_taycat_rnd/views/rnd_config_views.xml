@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ngminhat_taycat_rnd_config_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.rnd.config.form</field>
+        <field name="model">ngminhat.taycat.rnd.config</field>
+        <field name="arch" type="xml">
+            <form string="Cấu hình Mẫu thử R&amp;D" delete="0">
+                <sheet>
+                    <div class="oe_title mb-3">
+                        <h1>Phân công mặc định R&amp;D &amp; QA/QC</h1>
+                        <p class="text-muted mb-0">
+                            Khi Sale tạo hoặc gửi phiếu yêu cầu Mẫu thử R&amp;D, hệ thống sẽ tự động gán người phụ trách và gửi nhắc việc theo cấu hình bên dưới — Sale không cần biết hay chọn thủ công.
+                        </p>
+                    </div>
+
+                    <group>
+                        <group string="Bộ phận R&amp;D (Làm mẫu)">
+                            <field name="default_rnd_user_id" widget="many2one_avatar_user"/>
+                            <field name="notify_rnd_user_ids" widget="many2many_tags_avatar"/>
+                        </group>
+                        <group string="Bộ phận QA / QC (Đánh giá mẫu)">
+                            <field name="default_qa_user_id" widget="many2one_avatar_user"/>
+                            <field name="notify_qa_user_ids" widget="many2many_tags_avatar"/>
+                        </group>
+                    </group>
+
+                    <group string="Tùy chọn tự động">
+                        <group>
+                            <field name="default_deadline_days"/>
+                            <field name="auto_grant_groups"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_rnd_config" model="ir.actions.act_window">
+        <field name="name">Cấu hình phân công R&amp;D &amp; QA/QC</field>
+        <field name="res_model">ngminhat.taycat.rnd.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_ngminhat_taycat_rnd_config_root"
+              name="Cấu hình"
+              parent="menu_ngminhat_taycat_rnd_root"
+              sequence="90"
+              groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+
+    <menuitem id="menu_ngminhat_taycat_rnd_config_assign"
+              name="Phân công R&amp;D &amp; QA/QC"
+              parent="menu_ngminhat_taycat_rnd_config_root"
+              action="action_ngminhat_taycat_rnd_config"
+              sequence="10"
+              groups="ngminhat_taycat_rnd.group_ngminhat_taycat_rnd_manager"/>
+</odoo>

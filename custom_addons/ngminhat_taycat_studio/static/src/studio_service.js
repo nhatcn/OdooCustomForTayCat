@@ -43,8 +43,12 @@ export const studioService = {
                         );
                         return;
                     }
+                    const actionViewPair = current.action?.views?.find(
+                        (v) => Array.isArray(v) && v[1] === viewType
+                    );
                     const viewId =
                         current.props?.viewId ||
+                        (actionViewPair && actionViewPair[0]) ||
                         current.views?.find((v) => v.type === viewType)?.viewId ||
                         false;
                     studioState.active = true;

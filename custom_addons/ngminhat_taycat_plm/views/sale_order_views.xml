@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_ngminhat_taycat_traceability" model="ir.ui.view">
+        <field name="name">sale.order.form.ngminhat.taycat.traceability</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_delivery']" position="after">
+                <button type="object"
+                        name="action_open_traceability_mindmap"
+                        class="oe_stat_button"
+                        icon="fa-sitemap"
+                        invisible="delivery_count == 0"
+                        groups="stock.group_stock_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Truy xuất</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

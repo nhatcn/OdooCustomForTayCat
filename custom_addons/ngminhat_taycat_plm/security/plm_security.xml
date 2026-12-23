@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_ngminhat_taycat_plm" model="ir.module.category">
+        <field name="name">Quản lý phiên bản BoM</field>
+        <field name="description">Quản lý phiên bản định mức nguyên vật liệu (BoM), vòng đời áp dụng và phiếu thay đổi (ECO)</field>
+        <field name="sequence">38</field>
+    </record>
+
+    <record id="group_ngminhat_taycat_plm_user" model="res.groups">
+        <field name="name">Nhân viên (Xem &amp; Đề xuất ECO)</field>
+        <field name="category_id" ref="module_category_ngminhat_taycat_plm"/>
+        <field name="implied_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <record id="group_ngminhat_taycat_plm_manager" model="res.groups">
+        <field name="name">Quản lý (Duyệt &amp; Áp dụng phiên bản)</field>
+        <field name="category_id" ref="module_category_ngminhat_taycat_plm"/>
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_plm_user')), (4, ref('mrp.group_mrp_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <record id="mrp.group_mrp_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_plm_user'))]"/>
+    </record>
+
+    <record id="mrp.group_mrp_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_plm_manager'))]"/>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_ngminhat_taycat_plm_manager'))]"/>
+    </record>
+</odoo>

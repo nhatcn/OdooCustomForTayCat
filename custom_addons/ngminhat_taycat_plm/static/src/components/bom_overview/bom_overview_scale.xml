@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_plm.BomOverviewLineScale" t-inherit="mrp.BomOverviewLine" t-inherit-mode="extension">
+        <xpath expr="//tr/td[2]" position="replace">
+            <td class="text-end" t-att-class="{ 'ngminhat_taycat_plm_qty_cell': isScalableComponent }">
+                <t t-if="data.type == 'operation'" t-esc="formatFloatTime(data.quantity)"/>
+                <t t-elif="isScalableComponent">
+                    <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        class="ngminhat_taycat_plm_qty_input text-end"
+                        t-att-value="editableQtyValue"
+                        title="Nhập số lượng nguyên liệu này để tự động tính lại số cần sản xuất và toàn bộ nguyên liệu khác"
+                        t-on-click.stop=""
+                        t-on-keydown.stop="onComponentQtyKeydown"
+                        t-on-change.stop="onComponentQtyChange"
+                    />
+                </t>
+                <t t-else="" t-esc="formatFloat(data.quantity, {'digits': [false, precision]})"/>
+            </td>
+        </xpath>
+    </t>
+</templates>

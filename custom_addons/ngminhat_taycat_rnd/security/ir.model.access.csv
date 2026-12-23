@@ -1,0 +1,22 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rnd_request_sale,ngminhat.taycat.rnd.request sale,model_ngminhat_taycat_rnd_request,group_ngminhat_taycat_rnd_sale,1,1,1,0
+access_rnd_request_qa,ngminhat.taycat.rnd.request qa,model_ngminhat_taycat_rnd_request,group_ngminhat_taycat_rnd_qa,1,1,0,0
+access_rnd_request_user,ngminhat.taycat.rnd.request user,model_ngminhat_taycat_rnd_request,group_ngminhat_taycat_rnd_user,1,1,1,0
+access_rnd_request_manager,ngminhat.taycat.rnd.request manager,model_ngminhat_taycat_rnd_request,group_ngminhat_taycat_rnd_manager,1,1,1,1
+access_rnd_sample_sale,ngminhat.taycat.rnd.sample sale,model_ngminhat_taycat_rnd_sample,group_ngminhat_taycat_rnd_sale,1,0,0,0
+access_rnd_sample_qa,ngminhat.taycat.rnd.sample qa,model_ngminhat_taycat_rnd_sample,group_ngminhat_taycat_rnd_qa,1,1,0,0
+access_rnd_sample_user,ngminhat.taycat.rnd.sample user,model_ngminhat_taycat_rnd_sample,group_ngminhat_taycat_rnd_user,1,1,1,0
+access_rnd_sample_manager,ngminhat.taycat.rnd.sample manager,model_ngminhat_taycat_rnd_sample,group_ngminhat_taycat_rnd_manager,1,1,1,1
+access_rnd_formula_line_qa,ngminhat.taycat.rnd.formula.line qa,model_ngminhat_taycat_rnd_formula_line,group_ngminhat_taycat_rnd_qa,1,0,0,0
+access_rnd_formula_line_user,ngminhat.taycat.rnd.formula.line user,model_ngminhat_taycat_rnd_formula_line,group_ngminhat_taycat_rnd_user,1,1,1,1
+access_rnd_formula_line_manager,ngminhat.taycat.rnd.formula.line manager,model_ngminhat_taycat_rnd_formula_line,group_ngminhat_taycat_rnd_manager,1,1,1,1
+access_rnd_sample_diff_qa,ngminhat.taycat.rnd.sample.diff qa,model_ngminhat_taycat_rnd_sample_diff,group_ngminhat_taycat_rnd_qa,1,0,0,0
+access_rnd_sample_diff_user,ngminhat.taycat.rnd.sample.diff user,model_ngminhat_taycat_rnd_sample_diff,group_ngminhat_taycat_rnd_user,1,1,1,1
+access_rnd_sample_diff_manager,ngminhat.taycat.rnd.sample.diff manager,model_ngminhat_taycat_rnd_sample_diff,group_ngminhat_taycat_rnd_manager,1,1,1,1
+access_rnd_qa_eval_sale,ngminhat.taycat.rnd.qa.eval sale,model_ngminhat_taycat_rnd_qa_eval,group_ngminhat_taycat_rnd_sale,1,0,0,0
+access_rnd_qa_eval_qa,ngminhat.taycat.rnd.qa.eval qa,model_ngminhat_taycat_rnd_qa_eval,group_ngminhat_taycat_rnd_qa,1,1,1,0
+access_rnd_qa_eval_user,ngminhat.taycat.rnd.qa.eval user,model_ngminhat_taycat_rnd_qa_eval,group_ngminhat_taycat_rnd_user,1,0,0,0
+access_rnd_qa_eval_manager,ngminhat.taycat.rnd.qa.eval manager,model_ngminhat_taycat_rnd_qa_eval,group_ngminhat_taycat_rnd_manager,1,1,1,1
+access_rnd_qa_mrp_bom,mrp.bom rnd qa read,mrp.model_mrp_bom,group_ngminhat_taycat_rnd_qa,1,0,0,0
+access_rnd_qa_mrp_bom_line,mrp.bom.line rnd qa read,mrp.model_mrp_bom_line,group_ngminhat_taycat_rnd_qa,1,0,0,0
+access_rnd_config_manager,ngminhat.taycat.rnd.config manager,model_ngminhat_taycat_rnd_config,group_ngminhat_taycat_rnd_manager,1,1,1,1

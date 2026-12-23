@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_plm.PurchasePriceChart">
+        <div class="card ngminhat_taycat_pp_card">
+            <div class="card-header bg-view py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa fa-line-chart text-success"/>
+                    <span class="fw-semibold">Biểu đồ biến động giá mua theo nhà cung cấp</span>
+                    <span t-if="state.data.base_uom_name" class="badge text-bg-light border">
+                        ĐVT: 1 <t t-esc="state.data.base_uom_name"/>
+                    </span>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Khoảng thời gian">
+                    <t t-foreach="[[3, '3T'], [6, '6T'], [12, '12T'], [0, 'Tất cả']]" t-as="rg" t-key="rg[0]">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            t-att-class="{ active: state.months === rg[0] }"
+                            t-on-click="() => this.setRange(rg[0])"
+                            t-esc="rg[1]"
+                        />
+                    </t>
+                </div>
+            </div>
+
+            <div class="card-body p-3">
+                <t t-if="state.loading">
+                    <div class="text-center text-muted py-4">
+                        <i class="fa fa-spinner fa-spin me-2"/>Đang tải lịch sử giá mua...
+                    </div>
+                </t>
+                <t t-elif="!state.data.vendors.length">
+                    <div class="text-center text-muted py-4 small">
+                        <i class="fa fa-info-circle me-1"/>Chưa có đơn mua hàng đã xác nhận (có giá &gt; 0đ) cho sản phẩm này trong khoảng thời gian đã chọn.
+                    </div>
+                </t>
+                <t t-else="">
+                    <!-- Compact KPI Pills -->
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <div class="px-2 py-1 border rounded bg-100 small">
+                            <span class="text-muted me-1">Thấp nhất:</span>
+                            <strong class="text-success" t-esc="formatMoney(state.data.kpis.min_price)"/>
+                        </div>
+                        <div class="px-2 py-1 border rounded bg-100 small">
+                            <span class="text-muted me-1">Cao nhất:</span>
+                            <strong class="text-danger" t-esc="formatMoney(state.data.kpis.max_price)"/>
+                        </div>
+                        <div class="px-2 py-1 border rounded bg-100 small">
+                            <span class="text-muted me-1">Gần nhất:</span>
+                            <strong t-esc="formatMoney(state.data.kpis.latest_price)"/>
+                            <span class="text-muted ms-1">
+                                (<t t-esc="state.data.kpis.latest_vendor"/> · <t t-esc="state.data.kpis.latest_date"/>)
+                            </span>
+                        </div>
+                        <div class="px-2 py-1 border rounded bg-100 small">
+                            <span class="text-muted me-1">Số lần mua:</span>
+                            <strong t-esc="state.data.kpis.buy_count"/>
+                            <span class="text-muted ms-1">(<t t-esc="state.data.kpis.vendor_count"/> NCC)</span>
+                        </div>
+                    </div>
+
+                    <div class="ngminhat_taycat_pp_canvas_wrap">
+                        <canvas t-ref="priceCanvas"/>
+                    </div>
+                    <div class="small text-muted mt-2">
+                        Bấm vào tên nhà cung cấp trên chú thích để ẩn/hiện đường giá · Bấm vào điểm tròn trên biểu đồ để mở đơn mua hàng tương ứng.
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

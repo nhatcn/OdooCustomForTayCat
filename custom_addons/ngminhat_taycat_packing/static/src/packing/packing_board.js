@@ -2,12 +2,14 @@
 
 import { Component, onMounted, onWillStart, onWillUnmount, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { standardActionServiceProps } from "@web/webclient/actions/action_service";
 
 const SRC_LABELS = { odoo: "Odoo", shopee: "Shopee", tiktok: "TikTok" };
 const LOT_HIST_KEY = "tc_lot_hist_v1";
-const BOARD_CACHE_KEY = "tc_pack_board_v1";
+const BOARD_CACHE_KEY = "tc_pack_board_v4";
+const DEFAULT_EXCLUDED_SKU_TOKENS = ["0200", "0201"];
 
 const FRUIT_8_KEYS = [
     { id: "dieu", name: "Chuối cuộn hạt điều sá", short: "điều", match: /hạt điều|chd/i },
@@ -19,43 +21,6 @@ const FRUIT_8_KEYS = [
     { id: "mc", name: "Mãng cầu cuộn sá", short: "MC", match: /mãng cầu cuộn|mcc/i },
     { id: "xoai", name: "Xoài cuộn sá", short: "xoài", match: /xoài cuộn(?!.*(muối ớt|chanh dây|cam))|xoo/i },
 ];
-
-function extractItemWeightGrams(sku, name) {
-    const text = `${name || ""} ${sku || ""}`.toUpperCase();
-    const mKg = text.match(/(\d+(?:[.,]\d+)?)\s*KG\b/);
-    if (mKg) return Math.round(parseFloat(mKg[1].replace(",", ".")) * 1000);
-    const mG = text.match(/(\d+(?:[.,]\d+)?)\s*G\b/);
-    if (mG) return Math.round(parseFloat(mG[1].replace(",", ".")));
-    const mSku = String(sku || "").match(/0?(\d{2,3}|500|1000)$/);
-    if (mSku) {
-        const v = parseInt(mSku[1], 10);
-        if (v >= 30 && v <= 1000) return v;
-    }
-    return 0;
-}
-
-function normalizeSaName(name) {
-    let s = String(name || "").replace(/\s+/g, " ").trim();
-    s = s
-        .replace(/\s*\(sử dụng\)/gi, "")
-        .replace(/\s*\/\s*sp mới/gi, "")
-        .replace(/\s*\b\d+(?:[.,]\d+)?\s*k?g\b/gi, "")
-        .replace(/\s*túi\b/gi, "")
-        .replace(/\s*hộp\b/gi, "")
-        .trim();
-    if (/^combo\s*\d+\s*(.*)/i.test(s)) {
-        s = s.replace(/^combo\s*\d+\s*/i, "").trim();
-    }
-    s = s
-        .toLowerCase()
-        .split(" ")
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ");
-    if (!s.toLowerCase().includes("sá")) {
-        s += " sá";
-    }
-    return s;
-}
 
 function getTodayKey() {
     try {
@@ -128,29 +93,34 @@ function fmtCurrency(amount, curr) {
 
 function fmtQty(n) {
     const val = Number(n || 0);
-    return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.?0+$/, "");
+    if (Number.isInteger(val)) return String(val);
+    return val.toFixed(3).replace(/\.?0+$/, "");
 }
 
-function fmtGrams(g) {
-    const val = Number(g || 0);
-    if (val >= 1000) return `${(val / 1000).toFixed(2).replace(/\.?0+$/, "")} kg`;
-    return `${Math.round(val * 10) / 10}g`;
+function fmtAmountWithUom(qty, uom) {
+    const q = fmtQty(qty);
+    const u = String(uom || "").trim();
+    return u ? `${q} ${u}` : q;
 }
 
-function isLotEligibleSku(sku) {
+function matchExcludedSkuTokens(sku, tokens = DEFAULT_EXCLUDED_SKU_TOKENS) {
     const s = String(sku || "").trim().toUpperCase();
-    if (!s) return true;
-    return !(
-        /(?:0200|0201)$/.test(s) ||
-        s.includes("*0200") ||
-        s.includes("*0201") ||
-        s.includes("-0200") ||
-        s.includes("-0201")
-    );
+    if (!s || !Array.isArray(tokens)) return false;
+    return tokens.some((raw) => {
+        const tok = String(raw || "").trim().toUpperCase();
+        if (!tok) return false;
+        return (
+            s === tok ||
+            s.endsWith(tok) ||
+            s.includes(`*${tok}`) ||
+            s.includes(`-${tok}`) ||
+            s.includes(`_${tok}`)
+        );
+    });
 }
 
-function skuPrefix(sku) {
-    if (!isLotEligibleSku(sku)) return null;
+function skuPrefix(sku, tokens = DEFAULT_EXCLUDED_SKU_TOKENS) {
+    if (matchExcludedSkuTokens(sku, tokens)) return null;
     const s = String(sku || "").trim().toUpperCase();
     return s ? s.slice(0, 3) : null;
 }
@@ -163,8 +133,8 @@ function loadLotHist() {
     }
 }
 
-function saveLotHistEntry(sku, lot) {
-    const p = skuPrefix(sku);
+function saveLotHistEntry(sku, lot, tokens = DEFAULT_EXCLUDED_SKU_TOKENS) {
+    const p = skuPrefix(sku, tokens);
     const v = String(lot || "").trim();
     if (!p || !v) return;
     const h = loadLotHist();
@@ -198,6 +168,7 @@ function saveBoardCache(res) {
             user: res.user || null,
             today: res.today || "",
             sa_catalog: res.sa_catalog || {},
+            pack_settings: res.pack_settings || null,
             orders: res.orders.slice(0, 300),
             pickups: Array.isArray(res.pickups) ? res.pickups.slice(0, 60) : [],
         };
@@ -207,26 +178,109 @@ function saveBoardCache(res) {
     }
 }
 
-function playBeep() {
+function playBeep(urgent = false) {
     try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         const ctx = new Ctx();
         const now = ctx.currentTime;
-        [0, 0.18].forEach((offset, idx) => {
+        const freqs = urgent ? [980, 740, 1080] : [880, 780];
+        freqs.forEach((freq, idx) => {
+            const offset = idx * 0.16;
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.type = "sine";
-            osc.frequency.value = 880 - idx * 100;
-            gain.gain.setValueAtTime(0.2, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.14);
+            osc.type = urgent ? "triangle" : "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(urgent ? 0.24 : 0.2, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.13);
             osc.start(now + offset);
-            osc.stop(now + offset + 0.15);
+            osc.stop(now + offset + 0.14);
         });
     } catch {
         // ignore audio restriction errors
+    }
+}
+
+const ALERT_PREFS_KEY = "taycat_pack_alert_prefs_v1";
+
+function loadAlertPrefs() {
+    try {
+        const raw = localStorage.getItem(ALERT_PREFS_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+                pushEnabled: parsed.pushEnabled !== false,
+                voiceEnabled: parsed.voiceEnabled !== false,
+            };
+        }
+    } catch {
+        // ignore storage errors
+    }
+    return { pushEnabled: true, voiceEnabled: true };
+}
+
+function saveAlertPrefs(prefs) {
+    try {
+        localStorage.setItem(ALERT_PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+        // ignore storage errors
+    }
+}
+
+function orderItemsSignature(order) {
+    const items = Array.isArray(order?.items) ? order.items : [];
+    return items
+        .map((it) => `${it.product_id || it.id}:${Number(it.qty || 0).toFixed(4)}:${it.uom || ""}`)
+        .sort()
+        .join("|");
+}
+
+function buildOrderDiffSpeech(oldItems, newItems) {
+    const mapItems = (list) => {
+        const m = new Map();
+        for (const it of list || []) {
+            const key = it.product_id || it.id;
+            const prev = m.get(key);
+            if (prev) {
+                prev.qty += Number(it.qty || 0);
+            } else {
+                m.set(key, { name: it.name || "", qty: Number(it.qty || 0), uom: it.uom || "" });
+            }
+        }
+        return m;
+    };
+    const b = mapItems(oldItems);
+    const a = mapItems(newItems);
+    const parts = [];
+    for (const [k, av] of a.entries()) {
+        const bv = b.get(k);
+        if (!bv) {
+            parts.push(`Thêm ${av.qty} ${av.name}`);
+        } else if (Math.abs(bv.qty - av.qty) > 1e-6) {
+            parts.push(`Sửa ${av.name} từ ${bv.qty} thành ${av.qty}`);
+        }
+    }
+    for (const [k, bv] of b.entries()) {
+        if (!a.has(k)) {
+            parts.push(`Bớt ${bv.qty} ${bv.name}`);
+        }
+    }
+    if (!parts.length) return "";
+    return parts.slice(0, 3).join(", ") + (parts.length > 3 ? ` và ${parts.length - 3} sản phẩm khác` : "");
+}
+
+function pickVietnameseVoice() {
+    try {
+        const voices = window.speechSynthesis?.getVoices?.() || [];
+        return (
+            voices.find((v) => /^vi([-_]|$)/i.test(v.lang)) ||
+            voices.find((v) => /viet/i.test(v.name || "")) ||
+            null
+        );
+    } catch {
+        return null;
     }
 }
 
@@ -236,7 +290,10 @@ export class NgminhatTaycatPackingBoard extends Component {
 
     setup() {
         this.orm = useService("orm");
+        this.actionService = useService("action");
+        this.dialog = useService("dialog");
         this.notification = useService("notification");
+        this.packAlerts = useService("ngminhat_taycat_packing_alerts");
 
         this.state = useState({
             loading: true,
@@ -244,11 +301,17 @@ export class NgminhatTaycatPackingBoard extends Component {
             user: null,
             orders: [],
             saCatalog: {},
+            packSettings: {
+                excluded_sku_tokens: [...DEFAULT_EXCLUDED_SKU_TOKENS],
+                excluded_product_ids: [],
+                excluded_label: "0200, 0201",
+            },
             pickups: [],
             today: getTodayKey(),
             tab: "open", // 'open' | 'done'
             filter: "all", // 'all' | 'odoo' | 'shopee' | 'tiktok'
             dateFilter: "all", // 'all' | 'today' | 'yesterday' | '7d'
+            deliverTodayOnly: false,
             q: "",
             mobileSearchOpen: false,
             mobileView: "orders", // 'orders' | 'sum'
@@ -276,12 +339,14 @@ export class NgminhatTaycatPackingBoard extends Component {
             pickupFilterDate: "today",
         });
 
-        this._knownOrderIds = new Set();
-        this._loadedOnce = false;
-        this._lastNotifCheck = Date.now();
-        this._knownNotifIds = new Set();
-        this._notifsInitialized = false;
         this._pollTimer = null;
+
+        useBus(this.env.bus, "TAYCAT_PACK:ALERT_REFRESH", () => {
+            const activeTag = document.activeElement?.tagName;
+            if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+                this.loadData(true);
+            }
+        });
 
         onWillStart(() => {
             const cached = loadBoardCache();
@@ -289,6 +354,7 @@ export class NgminhatTaycatPackingBoard extends Component {
                 if (cached.user) this.state.user = cached.user;
                 if (cached.today) this.state.today = cached.today;
                 if (cached.sa_catalog) this.state.saCatalog = cached.sa_catalog;
+                if (cached.pack_settings) this.state.packSettings = cached.pack_settings;
                 this.state.orders = cached.orders;
                 if (Array.isArray(cached.pickups)) this.state.pickups = cached.pickups;
                 this.state.loading = false;
@@ -303,8 +369,7 @@ export class NgminhatTaycatPackingBoard extends Component {
                 if (activeTag !== "INPUT" && activeTag !== "TEXTAREA" && !this.state.openOrderId) {
                     this.loadData(true);
                 }
-                this.checkNotifications();
-            }, 12000);
+            }, 30000);
         });
 
         onWillUnmount(() => {
@@ -323,8 +388,8 @@ export class NgminhatTaycatPackingBoard extends Component {
             if (res?.user) this.state.user = res.user;
             if (res?.today) this.state.today = res.today;
             if (res?.sa_catalog) this.state.saCatalog = res.sa_catalog;
+            if (res?.pack_settings) this.state.packSettings = res.pack_settings;
             if (Array.isArray(res?.orders)) {
-                this.detectNewOrders(res.orders);
                 this.state.orders = res.orders;
                 if (this.state.openOrderId && !res.orders.find((o) => o.id === this.state.openOrderId)) {
                     this.state.openOrderId = null;
@@ -344,45 +409,43 @@ export class NgminhatTaycatPackingBoard extends Component {
         }
     }
 
-    detectNewOrders(orders) {
-        const incomingOpen = orders.filter((o) => o.status === "open" && !o.is_cancelled);
-        if (!this._loadedOnce) {
-            incomingOpen.forEach((o) => this._knownOrderIds.add(o.id));
-            this._loadedOnce = true;
-            return;
-        }
-        const added = incomingOpen.filter((o) => !this._knownOrderIds.has(o.id));
-        incomingOpen.forEach((o) => this._knownOrderIds.add(o.id));
-        if (added.length && this.state.user?.role === "packer") {
-            playBeep();
-            this.notification.add(`Có ${added.length} đơn đóng hàng mới!`, { type: "info" });
+    // ---- Alert controls (delegated to global ngminhat_taycat_packing_alerts service) ----
+    async togglePushAlerts() {
+        await this.packAlerts.togglePush();
+    }
+
+    toggleVoiceAlerts() {
+        this.packAlerts.toggleVoice();
+    }
+
+    async sendTestNotification() {
+        try {
+            const res = await this.orm.call(
+                "ngminhat.taycat.pack.notification",
+                "send_test_notification",
+                []
+            );
+            this.notification.add(
+                "Đã phát thông báo test tới tất cả thiết bị đang mở Odoo (có quyền Đóng hàng).",
+                { type: "success" }
+            );
+            if (res?.id) {
+                setTimeout(() => this.packAlerts.triggerPollSoon(), 600);
+            }
+        } catch (err) {
+            this.notification.add(err.message || "Không gửi được thông báo test.", { type: "danger" });
         }
     }
 
-    async checkNotifications() {
+    async ackOrderUpdate(order, ev) {
+        if (ev) ev.stopPropagation();
         try {
-            const list = await this.orm.call(
-                "ngminhat.taycat.pack.notification",
-                "get_recent_notifications",
-                [this._lastNotifCheck - 60000]
-            );
-            if (!Array.isArray(list)) return;
-            if (!this._notifsInitialized) {
-                list.forEach((n) => this._knownNotifIds.add(n.id));
-                this._notifsInitialized = true;
-                return;
-            }
-            const fresh = list.filter((n) => !this._knownNotifIds.has(n.id));
-            fresh.forEach((n) => {
-                this._knownNotifIds.add(n.id);
-                if (n.manager_id !== this.state.user?.id) {
-                    playBeep();
-                    this.notification.add(n.message, { type: "warning", sticky: true });
-                }
-            });
-            if (list.length) this._lastNotifCheck = Date.now();
-        } catch {
-            // ignore polling glitch
+            await this.orm.call("sale.order", "packing_ack_update", [[order.id]]);
+            order.updated_at = null;
+            order.update_summary = "";
+            this.notification.add("Đã đánh dấu đã xem cập nhật đơn.", { type: "success" });
+        } catch (err) {
+            this.notification.add(err.message || "Không thể xóa cảnh báo cập nhật.", { type: "danger" });
         }
     }
 
@@ -443,10 +506,30 @@ export class NgminhatTaycatPackingBoard extends Component {
         return hay.includes(q);
     }
 
+    isDeliverToday(o) {
+        return Boolean(o?.deliver_today_date && o.deliver_today_date === this.todayKey);
+    }
+
+    isOverdueDeliverDate(o) {
+        return Boolean(
+            o?.deliver_today_date &&
+            o.deliver_today_date < this.todayKey &&
+            o.status === "open" &&
+            !o.is_cancelled
+        );
+    }
+
+    get deliverTodayCount() {
+        return this.state.orders.filter(
+            (o) => o.status === this.state.tab && !o.is_cancelled && this.isDeliverToday(o)
+        ).length;
+    }
+
     get filteredOrders() {
         const q = this.state.q.trim().toLowerCase();
         return this.state.orders
             .filter((o) => o.status === this.state.tab)
+            .filter((o) => !this.state.deliverTodayOnly || this.isDeliverToday(o))
             .filter((o) => this._matchSourceFilter(o, this.state.filter))
             .filter((o) => this._matchDateFilter(o.created_at, this.state.dateFilter))
             .filter((o) => this._matchQueryFilter(o, q))
@@ -454,6 +537,9 @@ export class NgminhatTaycatPackingBoard extends Component {
                 if (this.state.tab === "open") {
                     if (Boolean(b.is_cancelled) !== Boolean(a.is_cancelled)) return b.is_cancelled ? 1 : -1;
                     if (Boolean(b.reminded_at) !== Boolean(a.reminded_at)) return b.reminded_at ? 1 : -1;
+                    const bToday = this.isDeliverToday(b);
+                    const aToday = this.isDeliverToday(a);
+                    if (bToday !== aToday) return bToday ? 1 : -1;
                     if (Boolean(b.priority) !== Boolean(a.priority)) return b.priority ? 1 : -1;
                     return (b.created_at || 0) - (a.created_at || 0);
                 }
@@ -491,8 +577,30 @@ export class NgminhatTaycatPackingBoard extends Component {
         };
     }
 
+    isItemSaExcluded(item) {
+        if (!item) return false;
+        if (typeof item.sa_excluded === "boolean") {
+            return item.sa_excluded;
+        }
+        const catalogInfo = item.sa_key ? this.state.saCatalog?.[item.sa_key] : null;
+        if (catalogInfo && typeof catalogInfo.excluded === "boolean") {
+            return catalogInfo.excluded;
+        }
+        const excPids = this.state.packSettings?.excluded_product_ids || [];
+        if (item.product_id && excPids.includes(item.product_id)) {
+            return true;
+        }
+        const tokens = this.state.packSettings?.excluded_sku_tokens ?? DEFAULT_EXCLUDED_SKU_TOKENS;
+        return matchExcludedSkuTokens(item.sku, tokens);
+    }
+
+    openPackConfig() {
+        this.actionService.doAction("ngminhat_taycat_packing.action_ngminhat_taycat_pack_config");
+    }
+
     /**
-     * "Cần chuẩn bị" follows selected orders OR active top-bar filters (source, date, search).
+     * "Cần chuẩn bị" strictly resolves from configured BoMs in "Thành phẩm / Sá",
+     * while separating configured excluded SKUs/products (e.g. 0200/0201) and non-Sá items.
      */
     get prepSummary() {
         const selSet = new Set(this.state.selectedIds);
@@ -507,135 +615,125 @@ export class NgminhatTaycatPackingBoard extends Component {
                   .filter((o) => this._matchQueryFilter(o, q));
 
         const saMap = new Map();
-        FRUIT_8_KEYS.forEach((f) => {
-            saMap.set(f.id, { id: f.id, name: f.name, short: f.short, grams: 0, pieces: 0, orders: new Set() });
-        });
         const prodMap = new Map();
-        const otherMap = new Map();
+        const excludedMap = new Map();
+        const nonSaMap = new Map();
 
         for (const o of prepOrders) {
             for (const i of o.items || []) {
                 if (i.done) continue;
+                const qty = Number(i.qty || 0);
+                if (qty <= 0) continue;
                 const sku = String(i.sku || "").trim().toUpperCase();
-                if (!isLotEligibleSku(sku)) {
-                    const ex = otherMap.get(i.name) || { name: i.name, sku, qty: 0, orders: new Set() };
-                    ex.qty += Number(i.qty || 0);
+                const uom = String(i.uom || "").trim();
+                const pKey = `${sku ? `SKU:${sku}` : `NAME:${String(i.name || "").trim().toLowerCase()}`}|UOM:${uom.toLowerCase()}`;
+
+                if (this.isItemSaExcluded(i)) {
+                    const ex = excludedMap.get(pKey) || { name: i.name, sku: i.sku || "", uom, qty: 0, orders: new Set() };
+                    ex.qty += qty;
                     ex.orders.add(o.id);
-                    otherMap.set(i.name, ex);
+                    excludedMap.set(pKey, ex);
                     continue;
                 }
 
-                const pKey = sku ? `SKU:${sku}` : `NAME:${String(i.name || "").trim().toLowerCase()}`;
-                const pEntry = prodMap.get(pKey) || { name: i.name, sku: i.sku || "", qty: 0, orders: new Set() };
-                pEntry.qty += Number(i.qty || 0);
+                const pEntry = prodMap.get(pKey) || { name: i.name, sku: i.sku || "", uom, qty: 0, orders: new Set() };
+                pEntry.qty += qty;
                 pEntry.orders.add(o.id);
                 prodMap.set(pKey, pEntry);
 
-                // 1. Mã TCC8* (Trái cây cuộn 8 vị): chia đều khối lượng cho 8 loại sá
-                if (/^TCC8/i.test(sku) || /8\s*VỊ/i.test(i.name)) {
-                    const ug = extractItemWeightGrams(sku, i.name) || 200;
-                    const perFlavor = (ug * Number(i.qty || 0)) / 8;
-                    FRUIT_8_KEYS.forEach((f) => {
-                        const row = saMap.get(f.id);
-                        row.grams += perFlavor;
-                        row.orders.add(o.id);
-                    });
-                    continue;
-                }
+                const saParts = Array.isArray(i.sa_parts)
+                    ? i.sa_parts
+                    : i.sa_key
+                      ? this.state.saCatalog?.[i.sa_key]?.parts
+                      : null;
 
-                // 2. Mã thanh bar 3 vị (T3V*): chia đều me cuộn, khóm cuộn, xoài cuộn muối ớt
-                if (/^T3V/i.test(sku) || /THANH BAR.*3\s*VỊ/i.test(i.name) || /THANH BAR NHIỆT ĐỚI/i.test(i.name)) {
-                    const ug = extractItemWeightGrams(sku, i.name) || 150;
-                    const perFlavor = (ug * Number(i.qty || 0)) / 3;
-                    ["khom", "me"].forEach((k) => {
-                        const row = saMap.get(k);
-                        if (row) {
-                            row.grams += perFlavor;
-                            row.orders.add(o.id);
+                if (Array.isArray(saParts) && saParts.length > 0) {
+                    for (const part of saParts) {
+                        const partUom = String(part.uom || "").trim();
+                        const sKey = `${part.sku ? `SKU:${part.sku}` : `NAME:${part.name}`}|UOM:${partUom.toLowerCase()}`;
+                        let row = saMap.get(sKey);
+                        if (!row) {
+                            row = {
+                                id: sKey,
+                                sku: part.sku || "",
+                                name: part.name,
+                                short: part.short || "",
+                                qty: 0,
+                                uom: partUom,
+                                isWeight: Boolean(part.is_weight),
+                                orders: new Set(),
+                            };
+                            saMap.set(sKey, row);
                         }
-                    });
-                    const xmKey = "xoai_cuon_muoi_ot_sa";
-                    if (!saMap.has(xmKey)) {
-                        saMap.set(xmKey, { id: xmKey, name: "Xoài cuộn muối ớt sá", short: "", grams: 0, pieces: 0, orders: new Set() });
+                        row.qty += Number(part.qty || 0) * qty;
+                        row.orders.add(o.id);
                     }
-                    const xm = saMap.get(xmKey);
-                    xm.grams += perFlavor;
-                    xm.orders.add(o.id);
-                    continue;
+                } else {
+                    const ns = nonSaMap.get(pKey) || { name: i.name, sku: i.sku || "", uom, qty: 0, orders: new Set() };
+                    ns.qty += qty;
+                    ns.orders.add(o.id);
+                    nonSaMap.set(pKey, ns);
                 }
-
-                // 3. Khớp trực tiếp vào 1 trong 8 loại cuộn chủ lực
-                const matchedFruit = FRUIT_8_KEYS.find((f) => f.match.test(i.name) || f.match.test(sku));
-                if (matchedFruit) {
-                    const ug = extractItemWeightGrams(sku, i.name);
-                    const totalG = ug > 0 ? ug * Number(i.qty || 0) : Number(i.qty || 0) * 100;
-                    const row = saMap.get(matchedFruit.id);
-                    row.grams += totalG;
-                    row.orders.add(o.id);
-                    continue;
-                }
-
-                // 4. Các sản phẩm còn lại gom thành Sá theo tên chuẩn hóa
-                const saName = normalizeSaName(i.name);
-                const comboM = String(i.name || "").match(/combo\s*(\d+)/i);
-                const mult = comboM ? parseInt(comboM[1], 10) : 1;
-                const ug = extractItemWeightGrams(sku, i.name);
-                const totalQty = Number(i.qty || 0) * mult;
-                let entry = saMap.get(saName);
-                if (!entry) {
-                    entry = { id: saName, name: saName, short: "", grams: 0, pieces: 0, orders: new Set() };
-                    saMap.set(saName, entry);
-                }
-                if (ug > 0) entry.grams += ug * totalQty;
-                else entry.pieces += totalQty;
-                entry.orders.add(o.id);
             }
         }
 
         const saRows = [...saMap.values()]
-            .filter((x) => x.grams > 0 || x.pieces > 0)
-            .sort((a, b) => b.grams - a.grams || b.pieces - a.pieces)
-            .map((r) => {
-                const parts = [];
-                if (r.grams > 0) parts.push(fmtGrams(r.grams));
-                if (r.pieces > 0) parts.push(`${fmtQty(r.pieces)} phần`);
-                return {
-                    id: r.id,
-                    name: r.name,
-                    short: r.short || "",
-                    orderCount: r.orders.size,
-                    amountText: parts.join(" + ") || "0",
-                };
-            });
+            .filter((x) => x.qty > 0)
+            .sort((a, b) => Number(b.isWeight) - Number(a.isWeight) || b.qty - a.qty || a.name.localeCompare(b.name, "vi"))
+            .map((r) => ({
+                id: r.id,
+                sku: r.sku,
+                name: r.name,
+                short: r.short || "",
+                uom: r.uom,
+                orderCount: r.orders.size,
+                amountText: fmtAmountWithUom(r.qty, r.uom),
+            }));
 
         const prodRows = [...prodMap.values()]
             .filter((x) => x.qty > 0)
             .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "vi"))
             .map((r) => ({
-                id: r.sku || r.name,
+                id: `${r.sku || r.name}|${r.uom}`,
                 name: r.name,
                 sku: r.sku,
+                uom: r.uom,
                 orderCount: r.orders.size,
-                amountText: `×${fmtQty(r.qty)}`,
+                amountText: fmtAmountWithUom(r.qty, r.uom),
             }));
 
-        const otherRows = [...otherMap.values()]
-            .sort((a, b) => b.qty - a.qty)
+        const excludedRows = [...excludedMap.values()]
+            .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "vi"))
             .map((r) => ({
-                id: r.name,
+                id: `${r.sku || r.name}|${r.uom}`,
                 name: r.name,
                 sku: r.sku,
+                uom: r.uom,
                 orderCount: r.orders.size,
-                amountText: `×${fmtQty(r.qty)}`,
+                amountText: fmtAmountWithUom(r.qty, r.uom),
+            }));
+
+        const nonSaRows = [...nonSaMap.values()]
+            .sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, "vi"))
+            .map((r) => ({
+                id: `${r.sku || r.name}|${r.uom}`,
+                name: r.name,
+                sku: r.sku,
+                uom: r.uom,
+                orderCount: r.orders.size,
+                amountText: fmtAmountWithUom(r.qty, r.uom),
             }));
 
         const mainRows = this.state.prepMode === "product" ? prodRows : saRows;
+        const extraNonSaRows = this.state.prepMode === "product" ? [] : nonSaRows;
         return {
             hasSelection,
             prepOrderCount: prepOrders.length,
             mainRows,
-            otherRows,
-            totalTypes: mainRows.length + otherRows.length,
+            otherRows: excludedRows,
+            nonSaRows: extraNonSaRows,
+            excludedLabel: this.state.packSettings?.excluded_label || "ngoại lệ",
+            totalTypes: mainRows.length + excludedRows.length + extraNonSaRows.length,
         };
     }
 
@@ -668,9 +766,9 @@ export class NgminhatTaycatPackingBoard extends Component {
         if (!Array.isArray(parts) || !parts.length) return [];
         const qty = Number(item.qty || 1);
         return parts.map((p) => ({
-            key: p.sku || p.name,
+            key: `${p.sku || p.name}|${p.uom || ""}`,
             label: p.name,
-            amount: p.grams > 0 ? fmtGrams(p.grams * qty) : `${fmtQty(p.pieces * qty)} phần`,
+            amount: fmtAmountWithUom(Number(p.qty || 0) * qty, p.uom),
         }));
     }
 
@@ -689,14 +787,15 @@ export class NgminhatTaycatPackingBoard extends Component {
     }
 
     getLotSuggestions(sku, currentLot) {
-        const p = skuPrefix(sku);
+        const tokens = this.state.packSettings?.excluded_sku_tokens ?? DEFAULT_EXCLUDED_SKU_TOKENS;
+        const p = skuPrefix(sku, tokens);
         if (!p) return [];
         const h = loadLotHist();
         const fromHist = h[p] || [];
         const fromOrders = [];
         for (const o of this.state.orders) {
             for (const i of o.items || []) {
-                if (i.lot && skuPrefix(i.sku) === p && !fromOrders.includes(i.lot)) {
+                if (i.lot && skuPrefix(i.sku, tokens) === p && !fromOrders.includes(i.lot)) {
                     fromOrders.push(i.lot);
                 }
             }
@@ -728,8 +827,12 @@ export class NgminhatTaycatPackingBoard extends Component {
     fmtQtyText(n) {
         return fmtQty(n);
     }
-    isEligibleLot(sku) {
-        return isLotEligibleSku(sku);
+    isEligibleLot(itemOrSku) {
+        if (itemOrSku && typeof itemOrSku === "object") {
+            return !this.isItemSaExcluded(itemOrSku);
+        }
+        const tokens = this.state.packSettings?.excluded_sku_tokens ?? DEFAULT_EXCLUDED_SKU_TOKENS;
+        return !matchExcludedSkuTokens(itemOrSku, tokens);
     }
 
     // ---- Selection & Batch actions ----
@@ -757,6 +860,7 @@ export class NgminhatTaycatPackingBoard extends Component {
             user: this.state.user,
             today: this.state.today,
             sa_catalog: this.state.saCatalog,
+            pack_settings: this.state.packSettings,
             orders: this.state.orders,
             pickups: this.state.pickups,
         });
@@ -815,11 +919,63 @@ export class NgminhatTaycatPackingBoard extends Component {
         await this._dismissCancelledOrders([order], false);
     }
 
+    // ---- Native Odoo ConfirmationDialog helper ----
+    askConfirm({
+        title = "Xác nhận",
+        message = "",
+        detail = "",
+        note = "",
+        confirmText = "Xác nhận",
+        cancelText = "Hủy",
+        variant = "primary",
+    }) {
+        const classMap = {
+            primary: "btn-primary",
+            info: "btn-primary",
+            success: "btn-success",
+            warning: "btn-warning",
+            danger: "btn-danger",
+        };
+        const body = [message, detail, note].filter(Boolean).join("\n");
+        return new Promise((resolve) => {
+            let settled = false;
+            const done = (val) => {
+                if (!settled) {
+                    settled = true;
+                    resolve(Boolean(val));
+                }
+            };
+            this.dialog.add(
+                ConfirmationDialog,
+                {
+                    title,
+                    body,
+                    confirmLabel: confirmText,
+                    confirmClass: classMap[variant] || "btn-primary",
+                    cancelLabel: cancelText,
+                    confirm: () => done(true),
+                    cancel: () => done(false),
+                    dismiss: () => done(false),
+                },
+                { onClose: () => done(false) }
+            );
+        });
+    }
+
     async batchDismissCancelled(ordersList = null) {
         const targets = Array.isArray(ordersList) ? ordersList : this.selectedCancelledOrders;
         if (!targets.length) return;
-        if (targets.length > 1 && !window.confirm(`Xác nhận bỏ ${targets.length} đơn đã bị hủy khỏi bảng Đóng hàng?`)) {
-            return;
+        if (targets.length > 1) {
+            const ok = await this.askConfirm({
+                title: "Xác nhận bỏ đơn đã hủy",
+                message: `Bạn muốn bỏ ${targets.length} đơn hàng đã hủy khỏi bảng Đóng hàng?`,
+                detail: `${targets.length} đơn hủy sẽ được ẩn`,
+                note: "Đơn gốc trong hệ thống Odoo vẫn được giữ nguyên.",
+                confirmText: `Bỏ ${targets.length} đơn hủy`,
+                variant: "danger",
+                icon: "fa-trash",
+            });
+            if (!ok) return;
         }
         await this._dismissCancelledOrders(targets, true);
     }
@@ -849,7 +1005,16 @@ export class NgminhatTaycatPackingBoard extends Component {
     async batchHideSelected() {
         const ids = [...this.state.selectedIds];
         if (!ids.length) return;
-        if (!window.confirm(`Ẩn ${ids.length} đơn đã chọn khỏi màn hình Đóng hàng? (Đơn gốc trong Odoo vẫn giữ nguyên)`)) return;
+        const ok = await this.askConfirm({
+            title: "Ẩn đơn khỏi Đóng hàng",
+            message: `Bạn muốn ẩn ${ids.length} đơn đã chọn khỏi màn hình Đóng hàng?`,
+            detail: `${ids.length} đơn đang chọn`,
+            note: "Đơn gốc trong Bán hàng Odoo vẫn được giữ nguyên, không bị xóa.",
+            confirmText: `Ẩn ${ids.length} đơn`,
+            variant: "warning",
+            icon: "fa-eye-slash",
+        });
+        if (!ok) return;
         try {
             const res = await this.orm.call("sale.order", "packing_hide_orders", [ids]);
             this.state.selectedIds = [];
@@ -897,6 +1062,97 @@ export class NgminhatTaycatPackingBoard extends Component {
         }
     }
 
+    async toggleDeliverToday(order, ev) {
+        if (ev) ev.stopPropagation();
+        if (order?.is_cancelled) {
+            this.notification.add("Đơn hàng đã bị hủy — không thể đánh dấu giao hôm nay.", { type: "warning" });
+            return;
+        }
+        const currentlyToday = this.isDeliverToday(order);
+        const next = !currentlyToday;
+        const ok = await this.askConfirm(
+            next
+                ? {
+                      title: "Giao trong hôm nay",
+                      message: "Đánh dấu đơn này cần ưu tiên giao trong ngày hôm nay?",
+                      detail: `${order.label} · ${order.customer || "Khách lẻ"}`,
+                      note: `Ngày hẹn giao: ${fmtDateKey(this.todayKey)}`,
+                      confirmText: "Xác nhận giao hôm nay",
+                      variant: "info",
+                      icon: "fa-bolt",
+                  }
+                : {
+                      title: "Bỏ hẹn giao hôm nay",
+                      message: "Bạn muốn bỏ đánh dấu giao trong hôm nay cho đơn này?",
+                      detail: `${order.label} · ${order.customer || "Khách lẻ"}`,
+                      confirmText: "Bỏ đánh dấu",
+                      variant: "warning",
+                      icon: "fa-undo",
+                  }
+        );
+        if (!ok) return;
+
+        const prevDate = order.deliver_today_date || "";
+        const prevBy = order.deliver_today_by || "";
+        order.deliver_today_date = next ? this.todayKey : "";
+        order.deliver_today_by = next ? (this.state.user?.display_name || "") : "";
+        try {
+            const res = await this.orm.call("sale.order", "packing_set_deliver_today", [[order.id], next]);
+            order.deliver_today_date = res?.deliver_today_date || "";
+            order.deliver_today_by = res?.deliver_today_by || "";
+            this._syncBoardCache();
+            this.notification.add(
+                next ? `Đã đánh dấu đơn ${order.label} giao trong hôm nay!` : `Đã bỏ đánh dấu giao hôm nay cho ${order.label}.`,
+                { type: next ? "info" : "warning" }
+            );
+        } catch (err) {
+            order.deliver_today_date = prevDate;
+            order.deliver_today_by = prevBy;
+            this.notification.add(err.message, { type: "danger" });
+        }
+    }
+
+    async batchDeliverTodaySelected() {
+        const ids = [...this.state.selectedIds];
+        const targets = this.state.orders.filter((o) => ids.includes(o.id) && !o.is_cancelled && o.status === "open");
+        if (!targets.length) {
+            this.notification.add("Không có đơn đang làm hợp lệ để đánh dấu giao hôm nay.", { type: "warning" });
+            return;
+        }
+        const ok = await this.askConfirm({
+            title: "Giao trong hôm nay (hàng loạt)",
+            message: `Đánh dấu ${targets.length} đơn đã chọn cần ưu tiên giao trong hôm nay?`,
+            detail: `${targets.length} đơn đang chọn`,
+            note: `Ngày hẹn giao: ${fmtDateKey(this.todayKey)}`,
+            confirmText: `Xác nhận (${targets.length} đơn)`,
+            variant: "info",
+            icon: "fa-bolt",
+        });
+        if (!ok) return;
+        const targetIds = targets.map((o) => o.id);
+        const snapshot = targets.map((o) => ({ o, d: o.deliver_today_date || "", b: o.deliver_today_by || "" }));
+        targets.forEach((o) => {
+            o.deliver_today_date = this.todayKey;
+            o.deliver_today_by = this.state.user?.display_name || "";
+        });
+        this.state.selectedIds = [];
+        try {
+            const res = await this.orm.call("sale.order", "packing_set_deliver_today", [targetIds, true]);
+            targets.forEach((o) => {
+                o.deliver_today_date = res?.deliver_today_date || this.todayKey;
+                o.deliver_today_by = res?.deliver_today_by || "";
+            });
+            this._syncBoardCache();
+            this.notification.add(`Đã đánh dấu ${res?.count || targetIds.length} đơn giao trong hôm nay!`, { type: "info" });
+        } catch (err) {
+            snapshot.forEach((s) => {
+                s.o.deliver_today_date = s.d;
+                s.o.deliver_today_by = s.b;
+            });
+            this.notification.add(err.message, { type: "danger" });
+        }
+    }
+
     async remindOrder(order, ev) {
         if (ev) ev.stopPropagation();
         try {
@@ -922,7 +1178,16 @@ export class NgminhatTaycatPackingBoard extends Component {
 
     async hideSingleOrder(order, ev) {
         if (ev) ev.stopPropagation();
-        if (!window.confirm(`Ẩn đơn ${order.label} khỏi danh sách Đóng hàng? (Không ảnh hưởng đơn gốc)`)) return;
+        const ok = await this.askConfirm({
+            title: "Ẩn đơn khỏi Đóng hàng",
+            message: "Bạn muốn ẩn đơn hàng này khỏi danh sách Đóng hàng?",
+            detail: `${order.label} · ${order.customer || "Khách lẻ"}`,
+            note: "Không ảnh hưởng đến đơn gốc trong Bán hàng Odoo.",
+            confirmText: "Ẩn đơn",
+            variant: "warning",
+            icon: "fa-eye-slash",
+        });
+        if (!ok) return;
         try {
             await this.orm.call("sale.order", "packing_hide_orders", [[order.id]]);
             if (this.state.openOrderId === order.id) this.state.openOrderId = null;
@@ -988,7 +1253,8 @@ export class NgminhatTaycatPackingBoard extends Component {
     async updateItemLot(item, newLot) {
         const clean = String(newLot || "").trim();
         item.lot = clean;
-        saveLotHistEntry(item.sku, clean);
+        const tokens = this.state.packSettings?.excluded_sku_tokens ?? DEFAULT_EXCLUDED_SKU_TOKENS;
+        saveLotHistEntry(item.sku, clean, tokens);
         try {
             await this.orm.call("sale.order", "packing_set_item_lot", [[item.order_id], item.id, clean]);
         } catch (err) {
@@ -1058,7 +1324,7 @@ export class NgminhatTaycatPackingBoard extends Component {
         for (const o of this.state.orders) {
             if (!sel.has(o.id)) continue;
             for (const i of o.items || []) {
-                if (isLotEligibleSku(i.sku)) {
+                if (!this.isItemSaExcluded(i)) {
                     items.push({ ...i, orderLabel: o.label, customer: o.customer });
                 }
             }
@@ -1209,7 +1475,15 @@ export class NgminhatTaycatPackingBoard extends Component {
     }
 
     async deletePickup(pickupId) {
-        if (!window.confirm("Xóa lịch sử đợt shipper lấy hàng này?")) return;
+        const ok = await this.askConfirm({
+            title: "Xóa đợt Shipper lấy hàng",
+            message: "Bạn chắc chắn muốn xóa lịch sử đợt lấy hàng này?",
+            note: "Các đơn thuộc đợt sẽ quay về trạng thái Đã đóng xong chưa giao.",
+            confirmText: "Xóa đợt",
+            variant: "danger",
+            icon: "fa-trash",
+        });
+        if (!ok) return;
         try {
             await this.orm.call("ngminhat.taycat.pack.pickup", "delete_pickup_batch", [[pickupId]]);
             await this.loadData(true);

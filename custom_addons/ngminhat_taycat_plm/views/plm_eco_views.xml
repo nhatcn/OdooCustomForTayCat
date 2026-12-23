@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- STAGE -->
+    <record id="view_ngminhat_taycat_plm_stage_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.stage.list</field>
+        <field name="model">ngminhat.taycat.plm.stage</field>
+        <field name="arch" type="xml">
+            <list string="Giai đoạn ECO" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="is_approval_stage"/>
+                <field name="is_applied"/>
+                <field name="is_cancelled"/>
+                <field name="fold"/>
+                <field name="description" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plm_stage" model="ir.actions.act_window">
+        <field name="name">Giai đoạn ECO</field>
+        <field name="res_model">ngminhat.taycat.plm.stage</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ECO TYPE -->
+    <record id="view_ngminhat_taycat_plm_eco_type_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.eco.type.list</field>
+        <field name="model">ngminhat.taycat.plm.eco.type</field>
+        <field name="arch" type="xml">
+            <list string="Loại thay đổi ECO" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plm_eco_type" model="ir.actions.act_window">
+        <field name="name">Loại thay đổi ECO</field>
+        <field name="res_model">ngminhat.taycat.plm.eco.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ECO -->
+    <record id="view_ngminhat_taycat_plm_eco_kanban" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.eco.kanban</field>
+        <field name="model">ngminhat.taycat.plm.eco</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" sample="1" class="o_kanban_small_column">
+                <field name="stage_id"/>
+                <field name="state"/>
+                <field name="code"/>
+                <field name="old_version"/>
+                <field name="new_version"/>
+                <field name="change_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <field name="code" class="fw-bold text-primary small"/>
+                            <span t-if="record.new_version.raw_value" class="badge text-bg-info">
+                                v<t t-esc="record.old_version.raw_value or 1"/> → v<t t-esc="record.new_version.raw_value"/>
+                            </span>
+                        </div>
+                        <field name="name" class="fw-semibold fs-6 mb-1"/>
+                        <div class="text-muted small mb-1">
+                            <i class="fa fa-cube me-1" title="Sản phẩm"/><field name="product_tmpl_id"/>
+                        </div>
+                        <div class="text-muted small mb-2">
+                            <field name="type_id" widget="badge"/>
+                            <span t-if="record.change_count.raw_value" class="ms-1 badge text-bg-light border">
+                                <t t-esc="record.change_count.raw_value"/> thay đổi
+                            </span>
+                        </div>
+                        <footer class="pt-1 border-top d-flex justify-content-between align-items-center">
+                            <field name="effectivity_date" class="small text-muted"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plm_eco_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.eco.list</field>
+        <field name="model">ngminhat.taycat.plm.eco</field>
+        <field name="arch" type="xml">
+            <list string="Phiếu thay đổi BoM (ECO)"
+                  decoration-success="state == 'applied'"
+                  decoration-muted="state == 'cancel'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="bom_id"/>
+                <field name="old_version" string="Bản cũ"/>
+                <field name="new_version" string="Bản mới"/>
+                <field name="change_count" string="Khác biệt"/>
+                <field name="type_id"/>
+                <field name="stage_id" widget="badge"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'progress'"
+                       decoration-success="state == 'applied'"
+                       decoration-muted="state == 'cancel'"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="effectivity_date"/>
+                <field name="applied_date" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plm_eco_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.eco.form</field>
+        <field name="model">ngminhat.taycat.plm.eco</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu thay đổi BoM (ECO)">
+                <header>
+                    <button name="action_start_revision"
+                            type="object"
+                            string="Tạo bản nháp phiên bản mới"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_compute_changes"
+                            type="object"
+                            string="Tính lại khác biệt"
+                            class="btn-secondary"
+                            invisible="not new_bom_id"/>
+                    <button name="action_submit_review"
+                            type="object"
+                            string="Gửi duyệt"
+                            class="btn-secondary"
+                            invisible="state != 'progress'"/>
+                    <button name="action_apply"
+                            type="object"
+                            string="Áp dụng lên sản xuất"
+                            class="btn-success"
+                            groups="ngminhat_taycat_plm.group_ngminhat_taycat_plm_manager"
+                            invisible="state != 'progress'"
+                            confirm="Thao tác này sẽ lưu trữ BoM cũ và kích hoạt BoM phiên bản mới làm BoM sản xuất chính thức. Bạn chắc chắn muốn áp dụng?"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Hủy ECO"
+                            class="btn-outline-danger"
+                            invisible="state in ('applied', 'cancel')"
+                            confirm="Hủy phiếu ECO này và gỡ bản nháp BoM chưa áp dụng?"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_old_bom" type="object" class="oe_stat_button" icon="fa-archive" invisible="not bom_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">BoM gốc</span>
+                                <span class="o_stat_value">v<field name="old_version"/></span>
+                            </div>
+                        </button>
+                        <button name="action_open_new_bom" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="not new_bom_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">BoM mới</span>
+                                <span class="o_stat_value">v<field name="new_version"/></span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Đã áp dụng" bg_color="text-bg-success" invisible="state != 'applied'"/>
+                    <widget name="web_ribbon" title="Đã hủy" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+
+                    <div class="oe_title">
+                        <span class="text-muted small"><field name="code" readonly="1"/></span>
+                        <h1>
+                            <field name="name" placeholder="VD: Điều chỉnh định lượng đường trong công thức khóm cuộn"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Sản phẩm &amp; BoM">
+                            <field name="product_tmpl_id" readonly="state != 'draft'"/>
+                            <field name="bom_id" readonly="state != 'draft'" context="{'active_test': False}"/>
+                            <field name="new_bom_id" readonly="1" invisible="not new_bom_id" context="{'active_test': False}"/>
+                            <field name="type_id"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'progress'"
+                                   decoration-success="state == 'applied'"
+                                   decoration-muted="state == 'cancel'"/>
+                        </group>
+                        <group string="Phê duyệt &amp; Hiệu lực">
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="effectivity_date"/>
+                            <field name="approved_by_id" readonly="1" invisible="not approved_by_id"/>
+                            <field name="applied_date" readonly="1" invisible="not applied_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="So sánh thay đổi BoM" name="bom_changes">
+                            <div class="alert alert-info mb-2" role="alert" invisible="new_bom_id">
+                                Bấm <strong>Tạo bản nháp phiên bản mới</strong> để nhân bản BoM thành bản nháp riêng, chỉnh sửa công thức rồi so sánh khác biệt tại đây trước khi áp dụng.
+                            </div>
+                            <field name="change_ids" readonly="1">
+                                <list string="Khác biệt BoM"
+                                      decoration-success="change_type == 'add'"
+                                      decoration-danger="change_type == 'remove'"
+                                      decoration-warning="change_type == 'update'">
+                                    <field name="section"/>
+                                    <field name="change_type" widget="badge"
+                                           decoration-success="change_type == 'add'"
+                                           decoration-danger="change_type == 'remove'"
+                                           decoration-warning="change_type == 'update'"/>
+                                    <field name="item_label"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="delta_qty"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Lý do &amp; Ghi chú thay đổi" name="reason">
+                            <field name="reason" placeholder="Ghi rõ nguyên nhân điều chỉnh, kết quả chạy thử mẻ mẫu, người đề xuất..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plm_eco_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.eco.search</field>
+        <field name="model">ngminhat.taycat.plm.eco</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm ECO">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="bom_id"/>
+                <field name="user_id"/>
+                <filter string="Đang chỉnh sửa" name="in_progress" domain="[('state', '=', 'progress')]"/>
+                <filter string="Đã áp dụng" name="applied" domain="[('state', '=', 'applied')]"/>
+                <filter string="Đã hủy" name="cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter string="Của tôi" name="my_ecos" domain="[('user_id', '=', uid)]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Giai đoạn" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Sản phẩm" name="group_product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter string="Loại thay đổi" name="group_type" context="{'group_by': 'type_id'}"/>
+                    <filter string="Người phụ trách" name="group_user" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plm_eco" model="ir.actions.act_window">
+        <field name="name">Phiếu thay đổi (ECO)</field>
+        <field name="res_model">ngminhat.taycat.plm.eco</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_plm_eco_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo phiếu thay đổi BoM (ECO) đầu tiên!
+            </p>
+            <p>
+                Tạo bản nháp phiên bản mới của BoM, so sánh khác biệt thành phần trước/sau rồi phê duyệt áp dụng vào sản xuất.
+            </p>
+        </field>
+    </record>
+
+    <!-- HISTORY -->
+    <record id="view_ngminhat_taycat_plm_bom_history_list" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.bom.history.list</field>
+        <field name="model">ngminhat.taycat.plm.bom.history</field>
+        <field name="arch" type="xml">
+            <list string="Lịch sử thay đổi BoM" create="0" edit="0"
+                  decoration-info="source == 'eco'"
+                  decoration-warning="source == 'direct'"
+                  decoration-muted="source == 'snapshot'">
+                <field name="change_date"/>
+                <field name="product_tmpl_id"/>
+                <field name="bom_id" context="{'active_test': False}"/>
+                <field name="version_label" widget="badge"/>
+                <field name="source" widget="badge"
+                       decoration-info="source == 'eco'"
+                       decoration-warning="source == 'direct'"
+                       decoration-success="source == 'snapshot'"/>
+                <field name="change_type"/>
+                <field name="product_id" optional="show"/>
+                <field name="summary"/>
+                <field name="old_value" optional="show"/>
+                <field name="new_value" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="eco_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plm_bom_history_form" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.bom.history.form</field>
+        <field name="model">ngminhat.taycat.plm.bom.history</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết lịch sử thay đổi BoM" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_tmpl_id"/>
+                            <field name="bom_id" context="{'active_test': False}"/>
+                            <field name="version_label"/>
+                            <field name="eco_id" invisible="not eco_id"/>
+                        </group>
+                        <group>
+                            <field name="change_date"/>
+                            <field name="user_id"/>
+                            <field name="source" widget="badge"/>
+                            <field name="change_type"/>
+                        </group>
+                    </group>
+                    <group string="Tóm tắt">
+                        <field name="summary"/>
+                        <field name="product_id" invisible="not product_id"/>
+                        <field name="old_value" invisible="not old_value"/>
+                        <field name="new_value" invisible="not new_value"/>
+                        <field name="detail"/>
+                    </group>
+                    <notebook invisible="not snapshot_json">
+                        <page string="Dữ liệu Snapshot (JSON)">
+                            <field name="snapshot_json" readonly="1" widget="text"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ngminhat_taycat_plm_bom_history_search" model="ir.ui.view">
+        <field name="name">ngminhat.taycat.plm.bom.history.search</field>
+        <field name="model">ngminhat.taycat.plm.bom.history</field>
+        <field name="arch" type="xml">
+            <search string="Tìm lịch sử BoM">
+                <field name="product_tmpl_id"/>
+                <field name="bom_id"/>
+                <field name="product_id"/>
+                <field name="summary"/>
+                <field name="user_id"/>
+                <field name="eco_id"/>
+                <filter string="Qua ECO" name="src_eco" domain="[('source', '=', 'eco')]"/>
+                <filter string="Sửa trực tiếp" name="src_direct" domain="[('source', '=', 'direct')]"/>
+                <filter string="Chụp mốc (Snapshot)" name="src_snapshot" domain="[('source', '=', 'snapshot')]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Sản phẩm" name="group_product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter string="BoM" name="group_bom" context="{'group_by': 'bom_id'}"/>
+                    <filter string="Nguồn" name="group_source" context="{'group_by': 'source'}"/>
+                    <filter string="Người thực hiện" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Ngày" name="group_date" context="{'group_by': 'change_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ngminhat_taycat_plm_bom_history" model="ir.actions.act_window">
+        <field name="name">Lịch sử thay đổi BoM</field>
+        <field name="res_model">ngminhat.taycat.plm.bom.history</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ngminhat_taycat_plm_bom_history_search"/>
+    </record>
+
+    <!-- All BoM versions action (includes archived / obsolete versions) -->
+    <record id="action_ngminhat_taycat_plm_bom_versions" model="ir.actions.act_window">
+        <field name="name">Tất cả phiên bản BoM</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="mrp.view_mrp_bom_filter"/>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <!-- APP MENUS -->
+    <menuitem id="menu_ngminhat_taycat_plm_root"
+              name="Phiên bản BoM"
+              web_icon="ngminhat_taycat_plm,static/description/icon.png"
+              sequence="48"
+              groups="ngminhat_taycat_plm.group_ngminhat_taycat_plm_user"/>
+
+    <menuitem id="menu_ngminhat_taycat_plm_eco"
+              name="Phiếu thay đổi (ECO)"
+              parent="menu_ngminhat_taycat_plm_root"
+              action="action_ngminhat_taycat_plm_eco"
+              sequence="10"/>
+
+    <menuitem id="menu_ngminhat_taycat_plm_bom_versions"
+              name="Tất cả phiên bản BoM"
+              parent="menu_ngminhat_taycat_plm_root"
+              action="action_ngminhat_taycat_plm_bom_versions"
+              sequence="20"/>
+
+    <menuitem id="menu_ngminhat_taycat_plm_history"
+              name="Lịch sử thay đổi"
+              parent="menu_ngminhat_taycat_plm_root"
+              action="action_ngminhat_taycat_plm_bom_history"
+              sequence="30"/>
+
+    <menuitem id="menu_ngminhat_taycat_plm_config"
+              name="Cấu hình"
+              parent="menu_ngminhat_taycat_plm_root"
+              sequence="90"
+              groups="ngminhat_taycat_plm.group_ngminhat_taycat_plm_manager"/>
+
+    <menuitem id="menu_ngminhat_taycat_plm_eco_type"
+              name="Loại thay đổi (ECO)"
+              parent="menu_ngminhat_taycat_plm_config"
+              action="action_ngminhat_taycat_plm_eco_type"
+              sequence="10"/>
+
+    <menuitem id="menu_ngminhat_taycat_plm_stage"
+              name="Giai đoạn ECO"
+              parent="menu_ngminhat_taycat_plm_config"
+              action="action_ngminhat_taycat_plm_stage"
+              sequence="20"/>
+</odoo>

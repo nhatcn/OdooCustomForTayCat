@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_production_tree_view_unbuild_highlight" model="ir.ui.view">
+        <field name="name">mrp.production.list.unbuild.highlight</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">ngminhat_taycat_has_unbuild</attribute>
+            </xpath>
+            <xpath expr="//field[@name='product_qty']" position="before">
+                <field name="ngminhat_taycat_has_unbuild" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='product_qty']" position="after">
+                <field name="ngminhat_taycat_unbuild_qty"
+                       string="SL tháo gỡ"
+                       sum="Tổng tháo gỡ"
+                       optional="show"
+                       decoration-danger="ngminhat_taycat_unbuild_qty &gt; 0"
+                       decoration-bf="ngminhat_taycat_unbuild_qty &gt; 0"/>
+                <field name="ngminhat_taycat_net_qty"
+                       string="SL thực tế"
+                       sum="Tổng thực tế"
+                       optional="show"
+                       decoration-bf="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_filter_unbuild_highlight" model="ir.ui.view">
+        <field name="name">mrp.production.select.unbuild.highlight</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_done']" position="after">
+                <separator/>
+                <filter string="Chưa tháo gỡ" name="ngminhat_taycat_filter_not_unbuilt" domain="[('ngminhat_taycat_has_unbuild', '=', False)]"/>
+                <filter string="Có tháo gỡ" name="ngminhat_taycat_filter_unbuilt" domain="[('ngminhat_taycat_has_unbuild', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

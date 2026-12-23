@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ngminhat_taycat_backup_config_system,ngminhat.taycat.backup.config system,model_ngminhat_taycat_backup_config,base.group_system,1,1,1,1
+access_ngminhat_taycat_backup_log_system,ngminhat.taycat.backup.log system,model_ngminhat_taycat_backup_log,base.group_system,1,1,1,1

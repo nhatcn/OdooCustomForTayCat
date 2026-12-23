@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="ngminhat_taycat_forecast.Board">
+        <div class="o_action o_view_controller ngminhat_taycat_forecast_view">
+            <Layout display="layoutDisplay" className="'d-flex flex-column overflow-hidden bg-view'">
+                <!-- Native Odoo ControlPanel: Left action buttons -->
+                <t t-set-slot="layout-buttons">
+                    <button type="button" class="btn btn-primary text-nowrap" t-on-click="exportExcel">
+                        <i class="fa fa-file-excel-o me-1"/>Xuất Excel
+                    </button>
+                    <button type="button" class="btn btn-secondary text-nowrap" t-on-click="openPivotView">
+                        <i class="fa fa-table me-1"/>Pivot / Biểu đồ
+                    </button>
+                    <button type="button" class="btn btn-secondary text-nowrap" t-on-click="openEventsView">
+                        <i class="fa fa-calendar-check-o me-1"/>Lễ / Tết
+                    </button>
+                    <button type="button" class="btn btn-secondary text-nowrap" t-on-click="loadData" title="Làm mới dữ liệu">
+                        <i class="fa fa-refresh" t-att-class="{ 'fa-spin': state.loading }"/>
+                    </button>
+                </t>
+
+                <!-- Native Odoo ControlPanel: Center SearchBar with Facets & Filter Dropdown -->
+                <t t-set-slot="layout-actions">
+                    <div class="o_cp_searchview d-flex input-group w-100" role="search">
+                        <div class="o_searchview form-control d-print-contents d-flex align-items-center py-1" role="search" aria-autocomplete="list">
+                            <i class="o_searchview_icon d-print-none oi oi-search me-2" role="img" aria-label="Tìm kiếm"/>
+                            <div class="o_searchview_input_container d-flex flex-grow-1 flex-wrap gap-1 align-items-center">
+                                <t t-foreach="searchFacets" t-as="facet" t-key="facet.key">
+                                    <div class="o_searchview_facet d-inline-flex align-items-stretch rounded-2 bg-200 text-nowrap">
+                                        <span class="o_searchview_facet_label btn btn-primary btn-sm rounded-end-0 d-flex align-items-center py-0 px-1">
+                                            <i t-att-class="facet.icon"/>
+                                        </span>
+                                        <div class="o_facet_values d-flex align-items-center px-2 small">
+                                            <span class="o_facet_value" t-esc="facet.value"/>
+                                        </div>
+                                        <button t-if="facet.removable" type="button"
+                                                class="btn btn-link btn-sm p-0 pe-1 text-body"
+                                                t-on-click="facet.onRemove" title="Bỏ lọc">
+                                            <i class="oi oi-close"/>
+                                        </button>
+                                    </div>
+                                </t>
+                                <input type="text"
+                                       class="o_searchview_input o_input flex-grow-1 w-auto border-0"
+                                       placeholder="Tìm khách hàng, sản phẩm, SKU..."
+                                       t-att-value="state.filters.search_text"
+                                       t-on-input="onSearchInput"/>
+                                <button t-if="state.filters.search_text" type="button"
+                                        class="btn btn-link btn-sm p-0 text-muted"
+                                        t-on-click="clearSearch" title="Xóa tìm kiếm">
+                                    <i class="oi oi-close"/>
+                                </button>
+                            </div>
+                        </div>
+
+                        <Dropdown position="'bottom-end'" menuClass="'o_search_bar_menu d-flex flex-wrap flex-md-nowrap gap-3 p-3 ngminhat_taycat_forecast_menu'">
+                            <button type="button" class="o_searchview_dropdown_toggler btn btn-outline-secondary d-print-none rounded-start-0"
+                                    title="Bộ lọc &amp; Nhóm theo">
+                                <i class="fa fa-caret-down"/>
+                            </button>
+                            <t t-set-slot="content">
+                                <!-- Filters column -->
+                                <div class="o_dropdown_container o_filter_menu ngminhat_taycat_forecast_menu_col">
+                                    <div class="px-2 pb-1 text-uppercase text-muted small fw-bold">
+                                        <i class="fa fa-filter me-1 text-primary"/>Bộ lọc
+                                    </div>
+                                    <div class="px-2 py-1">
+                                        <div class="small text-muted mb-1">Năm dữ liệu</div>
+                                        <select class="form-select form-select-sm"
+                                                t-on-change="(ev) => this.setFilter('year', Number(ev.target.value))">
+                                            <t t-foreach="state.options.years" t-as="y" t-key="y">
+                                                <option t-att-value="y" t-att-selected="y == state.filters.year" t-esc="y"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="dropdown-divider my-2"/>
+                                    <t t-foreach="stateOptions" t-as="st" t-key="st.key">
+                                        <DropdownItem
+                                            class="{ selected: state.filters.state_filter === st.key }"
+                                            onSelected="() => this.setFilter('state_filter', st.key)">
+                                            <i t-att-class="state.filters.state_filter === st.key ? 'fa fa-check me-2 text-primary' : 'fa fa-fw me-2'"/>
+                                            <t t-esc="st.label"/>
+                                        </DropdownItem>
+                                    </t>
+                                    <div class="dropdown-divider my-2"/>
+                                    <div class="px-2 py-1">
+                                        <div class="small text-muted mb-1">Nhóm sản phẩm</div>
+                                        <select class="form-select form-select-sm"
+                                                t-on-change="(ev) => this.setFilter('categ_id', ev.target.value)">
+                                            <option value="">Tất cả nhóm SP</option>
+                                            <t t-foreach="state.options.categories" t-as="c" t-key="c.id">
+                                                <option t-att-value="c.id" t-att-selected="c.id == state.filters.categ_id" t-esc="c.name"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="px-2 py-1">
+                                        <div class="small text-muted mb-1">Nhân viên KD</div>
+                                        <select class="form-select form-select-sm"
+                                                t-on-change="(ev) => this.setFilter('user_id', ev.target.value)">
+                                            <option value="">Tất cả NVKD</option>
+                                            <t t-foreach="state.options.salespersons" t-as="u" t-key="u.id">
+                                                <option t-att-value="u.id" t-att-selected="u.id == state.filters.user_id" t-esc="u.name"/>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Group By column -->
+                                <div class="o_dropdown_container o_group_by_menu border-start ps-3 ngminhat_taycat_forecast_menu_col">
+                                    <div class="px-2 pb-1 text-uppercase text-muted small fw-bold">
+                                        <i class="oi oi-group me-1 text-success"/>Chiều phân tích
+                                    </div>
+                                    <t t-foreach="groupOptions" t-as="gp" t-key="gp.key">
+                                        <DropdownItem
+                                            class="{ selected: state.filters.group_by === gp.key }"
+                                            onSelected="() => this.setFilter('group_by', gp.key)">
+                                            <i t-att-class="state.filters.group_by === gp.key ? 'fa fa-check me-2 text-primary' : 'fa fa-fw me-2'"/>
+                                            <t t-esc="gp.label"/>
+                                        </DropdownItem>
+                                    </t>
+                                </div>
+                            </t>
+                        </Dropdown>
+                    </div>
+                </t>
+
+                <!-- Native Odoo ControlPanel: Right Pager + View Switcher -->
+                <t t-set-slot="control-panel-navigation-additional">
+                    <div t-if="state.activeTab === 'matrix' and state.data and state.data.meta.total_rows_count > 0"
+                         class="o_cp_pager text-nowrap me-2" role="search">
+                        <Pager offset="state.filters.offset"
+                               limit="state.filters.limit"
+                               total="state.data.meta.total_rows_count"
+                               onUpdate="(info) => this.onPagerUpdate(info)"/>
+                    </div>
+                    <nav class="o_cp_switch_buttons d-print-none d-inline-flex btn-group" role="toolbar" aria-label="Chế độ xem">
+                        <button type="button"
+                                class="btn btn-secondary o_switch_view"
+                                t-att-class="{ active: state.activeTab === 'matrix' }"
+                                title="Ma trận T1–T12 &amp; Dự báo"
+                                t-on-click="() => this.setTab('matrix')">
+                            <i class="fa fa-th"/>
+                        </button>
+                        <button type="button"
+                                class="btn btn-secondary o_switch_view"
+                                t-att-class="{ active: state.activeTab === 'chart' }"
+                                title="Biểu đồ &amp; Top 10"
+                                t-on-click="() => this.setTab('chart')">
+                            <i class="fa fa-bar-chart"/>
+                        </button>
+                        <button type="button"
+                                class="btn btn-secondary o_switch_view"
+                                t-att-class="{ active: state.activeTab === 'events' }"
+                                title="Tác động dịp Lễ, Tết &amp; Đặc biệt"
+                                t-on-click="() => this.setTab('events')">
+                            <i class="fa fa-calendar"/>
+                        </button>
+                    </nav>
+                </t>
+
+                <!-- Native-styled sub-toolbar (like Odoo Pivot/Graph Measures toolbar) -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-bottom bg-view">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <Dropdown>
+                            <button type="button" class="btn btn-primary btn-sm dropdown-toggle">
+                                <t t-esc="metricLabel"/>
+                            </button>
+                            <t t-set-slot="content">
+                                <t t-foreach="metricOptions" t-as="mt" t-key="mt.key">
+                                    <DropdownItem
+                                        class="{ selected: state.filters.metric === mt.key }"
+                                        onSelected="() => this.setFilter('metric', mt.key)">
+                                        <i t-att-class="state.filters.metric === mt.key ? 'fa fa-check me-2 text-primary' : 'fa fa-fw me-2'"/>
+                                        <t t-esc="mt.label"/>
+                                    </DropdownItem>
+                                </t>
+                            </t>
+                        </Dropdown>
+
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Phương pháp dự báo">
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: state.filters.method === 'avg' }"
+                                    t-on-click="() => this.setFilter('method', 'avg')">
+                                TB tháng
+                            </button>
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: state.filters.method === 'weighted' }"
+                                    t-on-click="() => this.setFilter('method', 'weighted')">
+                                TB trọng số
+                            </button>
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: state.filters.method === 'yoy' }"
+                                    t-on-click="() => this.setFilter('method', 'yoy')">
+                                YoY
+                            </button>
+                        </div>
+
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Kỳ dự báo">
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: state.filters.horizon == 3 }"
+                                    t-on-click="() => this.setFilter('horizon', 3)">3T</button>
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: state.filters.horizon == 6 }"
+                                    t-on-click="() => this.setFilter('horizon', 6)">6T</button>
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: state.filters.horizon == 12 }"
+                                    t-on-click="() => this.setFilter('horizon', 12)">12T</button>
+                        </div>
+
+                        <div class="input-group input-group-sm ngminhat_taycat_forecast_growth">
+                            <span class="input-group-text">Tăng trưởng</span>
+                            <input type="number" step="1" class="form-control text-end"
+                                   t-att-value="state.filters.growth_percent"
+                                   t-on-input="onGrowthInput"/>
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <CheckBox value="state.filters.apply_events" onChange="(c) => this.onToggleApplyEvents(c)">
+                            Áp dụng hệ số Lễ/Tết
+                        </CheckBox>
+                        <CheckBox t-if="state.activeTab === 'matrix'" value="state.heatmap" onChange="(c) => this.onToggleHeatmap(c)">
+                            Màu nhiệt
+                        </CheckBox>
+                        <span class="text-muted small d-none d-xl-inline">
+                            Đơn Odoo ngoài sàn · Tính cả báo giá · Trừ hủy · Theo ngày tạo đơn
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Flat Native KPI Strip -->
+                <t t-if="state.data">
+                    <div class="row g-0 border-bottom bg-100 ngminhat_taycat_forecast_kpis">
+                        <div class="col-6 col-md-3 col-xl px-3 py-2 border-end">
+                            <div class="text-muted text-uppercase small fw-semibold">Thực tế <t t-esc="state.data.meta.year"/></div>
+                            <div class="fs-5 fw-bold text-body" t-esc="formatCurrency(state.data.kpis.actual_total, true)"/>
+                            <div class="small text-muted">
+                                <t t-esc="state.data.kpis.order_count"/> đơn
+                                (<t t-esc="state.data.kpis.confirmed_order_count"/> chốt · <t t-esc="state.data.kpis.quotation_order_count"/> báo giá)
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl px-3 py-2 border-end">
+                            <div class="text-muted text-uppercase small fw-semibold">Bình quân / tháng</div>
+                            <div class="fs-5 fw-bold text-body" t-esc="formatCurrency(state.data.kpis.avg_monthly, true)"/>
+                            <div class="small text-muted">Tính trên <t t-esc="state.data.meta.divisor"/> tháng</div>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl px-3 py-2 border-end bg-success-subtle">
+                            <div class="text-success text-uppercase small fw-semibold">Dự báo <t t-esc="state.data.meta.horizon"/>T tới</div>
+                            <div class="fs-5 fw-bold text-success" t-esc="formatCurrency(state.data.kpis.forecast_total, true)"/>
+                            <div class="small fw-semibold"
+                                 t-att-class="state.data.kpis.forecast_vs_pct >= 0 ? 'text-success' : 'text-danger'">
+                                <t t-esc="formatPct(state.data.kpis.forecast_vs_pct)"/> so với nền TB
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl px-3 py-2 border-end">
+                            <div class="text-muted text-uppercase small fw-semibold">Đóng góp Lễ / Tết</div>
+                            <div class="fs-5 fw-bold text-body"><t t-esc="state.data.kpis.event_share_pct"/>%</div>
+                            <div class="small text-muted">
+                                <t t-esc="formatCurrency(state.data.kpis.event_total, true)"/> / <t t-esc="state.data.kpis.event_days"/> ngày dịp
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl px-3 py-2">
+                            <div class="text-muted text-uppercase small fw-semibold">Số dòng (<t t-esc="groupLabel"/>)</div>
+                            <div class="fs-5 fw-bold text-body" t-esc="state.data.kpis.row_count"/>
+                            <div class="small text-muted">Đang xem: <t t-esc="state.data.meta.displayed_rows_count"/> dòng</div>
+                        </div>
+                    </div>
+
+                    <!-- Main Body -->
+                    <div class="flex-grow-1 position-relative overflow-hidden d-flex flex-column">
+                        <div t-if="state.loading" class="ngminhat_taycat_forecast_loading">
+                            <i class="fa fa-spinner fa-spin me-2"/>Đang tính toán...
+                        </div>
+
+                        <!-- VIEW 1: MATRIX (Odoo o_list_table style) -->
+                        <t t-if="state.activeTab === 'matrix'">
+                            <div class="o_list_renderer table-responsive flex-grow-1">
+                                <table class="o_list_table table table-sm table-hover mb-0 ngminhat_taycat_forecast_table">
+                                    <thead>
+                                        <tr>
+                                            <th class="col_sticky col_label text-start" t-on-click="() => this.sortBy('label')">
+                                                <t t-esc="groupLabel"/> <i t-att-class="sortIcon('label')"/>
+                                            </th>
+                                            <th t-if="hasSubColumn" class="col_sub text-start">
+                                                <t t-esc="subColumnLabel"/>
+                                            </th>
+                                            <th t-if="hasSubColumn" class="text-center">ĐVT</th>
+                                            <th class="o_list_number_th text-end" t-on-click="() => this.sortBy('order_count')">
+                                                Đơn <i t-att-class="sortIcon('order_count')"/>
+                                            </th>
+                                            <t t-foreach="state.data.actual_months" t-as="mh" t-key="mh.key">
+                                                <th class="text-end col_month"
+                                                    t-att-class="{ 'table-warning': mh.is_current }"
+                                                    t-att-title="monthTooltip(mh)"
+                                                    t-on-click="() => this.sortBy('m' + mh.month)">
+                                                    <div><t t-esc="mh.label"/> <i t-att-class="sortIcon('m' + mh.month)"/></div>
+                                                    <span t-if="mh.primary_event_name"
+                                                          class="badge rounded-pill ngminhat_taycat_forecast_pill"
+                                                          t-att-class="eventBadgeClass(mh.primary_event_type)"
+                                                          t-esc="eventBadgeShort(mh.primary_event_type)"/>
+                                                </th>
+                                            </t>
+                                            <th class="o_list_number_th text-end col_summary" t-on-click="() => this.sortBy('total')">
+                                                Tổng <t t-esc="state.data.meta.year"/> <i t-att-class="sortIcon('total')"/>
+                                            </th>
+                                            <th class="o_list_number_th text-end col_summary" t-on-click="() => this.sortBy('avg')">
+                                                TB/T <i t-att-class="sortIcon('avg')"/>
+                                            </th>
+                                            <t t-foreach="state.data.forecast_months" t-as="fh" t-key="fh.key">
+                                                <th class="text-end col_fc_head"
+                                                    t-att-title="monthTooltip(fh)"
+                                                    t-on-click="() => this.sortBy('f' + fh_index)">
+                                                    <div><t t-esc="fh.label"/>*</div>
+                                                    <span t-if="fh.primary_event_name"
+                                                          class="badge rounded-pill ngminhat_taycat_forecast_pill"
+                                                          t-att-class="eventBadgeClass(fh.primary_event_type)">
+                                                        <t t-esc="eventBadgeShort(fh.primary_event_type)"/>
+                                                        <t t-if="state.filters.apply_events and fh.uplift_percent">
+                                                            +<t t-esc="fh.uplift_percent"/>%
+                                                        </t>
+                                                    </span>
+                                                </th>
+                                            </t>
+                                            <th class="o_list_number_th text-end col_fc_summary" t-on-click="() => this.sortBy('forecast_total')">
+                                                Tổng DB <i t-att-class="sortIcon('forecast_total')"/>
+                                            </th>
+                                            <th class="o_list_number_th text-end col_fc_summary" t-on-click="() => this.sortBy('vs_pct')">
+                                                % Lệch <i t-att-class="sortIcon('vs_pct')"/>
+                                            </th>
+                                        </tr>
+                                        <!-- Pinned Grand Total Row -->
+                                        <tr class="row_grand_total fw-bold">
+                                            <th class="col_sticky col_label text-start">TỔNG CỘNG</th>
+                                            <th t-if="hasSubColumn"/>
+                                            <th t-if="hasSubColumn"/>
+                                            <th class="text-end" t-esc="state.data.kpis.order_count"/>
+                                            <t t-foreach="state.data.totals.months" t-as="tv" t-key="tv_index">
+                                                <th class="text-end" t-esc="formatValue(tv, true)"/>
+                                            </t>
+                                            <th class="text-end col_summary" t-esc="formatValue(state.data.totals.total, true)"/>
+                                            <th class="text-end col_summary" t-esc="formatValue(state.data.totals.avg, true)"/>
+                                            <t t-foreach="state.data.totals.forecast" t-as="ftv" t-key="ftv_index">
+                                                <th class="text-end col_fc_cell" t-esc="formatValue(ftv, true)"/>
+                                            </t>
+                                            <th class="text-end col_fc_summary" t-esc="formatValue(state.data.totals.forecast_total, true)"/>
+                                            <th class="text-end col_fc_summary"
+                                                t-att-class="state.data.totals.vs_pct >= 0 ? 'text-success' : 'text-danger'"
+                                                t-esc="formatPct(state.data.totals.vs_pct)"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.data.rows.length">
+                                            <tr>
+                                                <td colspan="30" class="text-center text-muted py-5">
+                                                    Không có dữ liệu phù hợp với bộ lọc hiện tại.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="state.data.rows" t-as="row" t-key="row.key">
+                                            <tr class="o_data_row">
+                                                <td class="col_sticky col_label o_data_cell">
+                                                    <t t-if="state.filters.group_by === 'partner' or state.filters.group_by === 'partner_product'">
+                                                        <a href="javascript:void(0)" class="text-decoration-none fw-medium"
+                                                           t-on-click="() => this.openPartner(row.partner_id)"
+                                                           t-att-title="row.label"
+                                                           t-esc="row.label"/>
+                                                    </t>
+                                                    <t t-elif="state.filters.group_by === 'product'">
+                                                        <a href="javascript:void(0)" class="text-decoration-none fw-medium"
+                                                           t-on-click="() => this.openProduct(row.product_id)"
+                                                           t-att-title="row.label"
+                                                           t-esc="row.label"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span t-att-title="row.label" t-esc="row.label"/>
+                                                    </t>
+                                                </td>
+                                                <td t-if="hasSubColumn" class="col_sub o_data_cell">
+                                                    <t t-if="state.filters.group_by === 'partner_product'">
+                                                        <a href="javascript:void(0)" class="text-body text-decoration-none"
+                                                           t-on-click="() => this.openProduct(row.product_id)"
+                                                           t-att-title="row.sublabel"
+                                                           t-esc="row.sublabel"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span t-att-title="row.sublabel" t-esc="row.sublabel"/>
+                                                    </t>
+                                                </td>
+                                                <td t-if="hasSubColumn" class="text-center text-muted" t-esc="row.uom"/>
+                                                <td class="text-end text-muted o_list_number" t-esc="row.order_count"/>
+                                                <t t-foreach="row.months" t-as="mv" t-key="mv_index">
+                                                    <td class="text-end o_list_number"
+                                                        t-att-style="cellBgStyle(mv, false)"
+                                                        t-att-title="formatValue(mv, false)"
+                                                        t-esc="formatValue(mv, state.filters.metric === 'amount')"/>
+                                                </t>
+                                                <td class="text-end fw-semibold o_list_number col_summary"
+                                                    t-att-title="formatValue(row.total, false)"
+                                                    t-esc="formatValue(row.total, state.filters.metric === 'amount')"/>
+                                                <td class="text-end text-muted o_list_number col_summary"
+                                                    t-att-title="formatValue(row.avg, false)"
+                                                    t-esc="formatValue(row.avg, state.filters.metric === 'amount')"/>
+                                                <t t-foreach="row.forecast" t-as="fv" t-key="fv_index">
+                                                    <td class="text-end o_list_number col_fc_cell"
+                                                        t-att-style="cellBgStyle(fv, true)"
+                                                        t-att-title="'Dự báo: ' + formatValue(fv, false)"
+                                                        t-esc="formatValue(fv, state.filters.metric === 'amount')"/>
+                                                </t>
+                                                <td class="text-end fw-semibold o_list_number col_fc_summary"
+                                                    t-att-title="formatValue(row.forecast_total, false)"
+                                                    t-esc="formatValue(row.forecast_total, state.filters.metric === 'amount')"/>
+                                                <td class="text-end o_list_number col_fc_summary"
+                                                    t-att-class="row.vs_pct > 0 ? 'text-success fw-semibold' : (row.vs_pct &lt; 0 ? 'text-danger fw-semibold' : 'text-muted')"
+                                                    t-esc="formatPct(row.vs_pct)"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="px-3 py-1 border-top bg-100 small text-muted">
+                                * Cột nền xanh là số <strong>dự báo</strong>. Rê chuột vào tiêu đề tháng có nhãn
+                                <span class="badge rounded-pill text-bg-danger mx-1">Tết</span>
+                                <span class="badge rounded-pill text-bg-warning mx-1">Lễ</span>
+                                <span class="badge rounded-pill text-bg-info mx-1">Đặc biệt</span>
+                                để xem chi tiết ngày và hệ số quy đổi theo số ngày trong tháng.
+                            </div>
+                        </t>
+
+                        <!-- VIEW 2: CHART.JS (Odoo native web.chartjs_lib) + TOP 10 -->
+                        <t t-if="state.activeTab === 'chart'">
+                            <div class="flex-grow-1 overflow-auto p-3 bg-100">
+                                <div class="row g-3">
+                                    <div class="col-12 col-xl-8">
+                                        <div class="card h-100">
+                                            <div class="card-header bg-view fw-semibold d-flex justify-content-between align-items-center">
+                                                <span>Biểu đồ Thực tế &amp; Dự báo theo tháng (<t t-esc="metricLabel"/>)</span>
+                                                <span class="small text-muted fw-normal">Đỏ: Tết · Vàng: Lễ · Xanh: Thường</span>
+                                            </div>
+                                            <div class="card-body ngminhat_taycat_forecast_chart_box">
+                                                <canvas t-ref="chartCanvas"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-xl-4">
+                                        <div class="card h-100">
+                                            <div class="card-header bg-view fw-semibold">
+                                                Top 10 (<t t-esc="groupLabel"/>)
+                                            </div>
+                                            <div class="card-body d-flex flex-column gap-2">
+                                                <t t-if="!state.data.top_10.length">
+                                                    <div class="text-muted text-center py-4">Chưa có dữ liệu</div>
+                                                </t>
+                                                <t t-foreach="state.data.top_10" t-as="it" t-key="it_index">
+                                                    <div>
+                                                        <div class="d-flex align-items-center justify-content-between gap-2 small mb-1">
+                                                            <span class="text-truncate" t-att-title="it.label">
+                                                                <strong class="text-muted me-1"><t t-esc="it_index + 1"/>.</strong>
+                                                                <t t-esc="it.label"/>
+                                                            </span>
+                                                            <strong class="text-success text-nowrap" t-esc="formatCurrency(it.total, true)"/>
+                                                        </div>
+                                                        <div class="progress ngminhat_taycat_forecast_progress">
+                                                            <div class="progress-bar bg-success" t-att-style="top10WidthStyle(it.total)"/>
+                                                        </div>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- VIEW 3: HOLIDAYS / EVENTS IMPACT (Odoo o_list_table) -->
+                        <t t-if="state.activeTab === 'events'">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-100 border-bottom small">
+                                <span class="text-muted">
+                                    Mức bình quân <strong>ngày thường</strong> năm <t t-esc="state.data.meta.year"/>:
+                                    <strong class="text-body" t-esc="formatCurrency(state.data.kpis.normal_daily_avg, false)"/> / ngày
+                                    (<t t-esc="state.data.kpis.normal_days"/> ngày).
+                                </span>
+                                <button type="button" class="btn btn-secondary btn-sm" t-on-click="openEventsView">
+                                    <i class="fa fa-plus me-1"/>Thêm / Sửa dịp Lễ, Tết
+                                </button>
+                            </div>
+                            <div class="o_list_renderer table-responsive flex-grow-1">
+                                <table class="o_list_table table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên dịp / Sự kiện</th>
+                                            <th class="text-center">Phân loại</th>
+                                            <th class="text-center">Từ ngày</th>
+                                            <th class="text-center">Đến ngày</th>
+                                            <th class="text-end">Số ngày</th>
+                                            <th class="text-end">Số đơn</th>
+                                            <th class="text-end">Số lượng</th>
+                                            <th class="text-end">Doanh thu (chưa thuế)</th>
+                                            <th class="text-end">TB / ngày trong dịp</th>
+                                            <th class="text-end">Tác động thực tế (%)</th>
+                                            <th class="text-end">Hệ số cấu hình (%)</th>
+                                            <th class="text-center">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.data.event_impact.length">
+                                            <tr>
+                                                <td colspan="12" class="text-center text-muted py-5">
+                                                    Chưa có dịp Lễ/Tết nào được cấu hình cho năm <t t-esc="state.data.meta.year"/>.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="state.data.event_impact" t-as="ev" t-key="ev.id">
+                                            <tr class="o_data_row">
+                                                <td class="fw-semibold" t-esc="ev.name"/>
+                                                <td class="text-center">
+                                                    <span class="badge rounded-pill"
+                                                          t-att-class="eventBadgeClass(ev.event_type)"
+                                                          t-esc="ev.event_type_label"/>
+                                                </td>
+                                                <td class="text-center" t-esc="formatDateVN(ev.date_start)"/>
+                                                <td class="text-center" t-esc="formatDateVN(ev.date_end)"/>
+                                                <td class="text-end o_list_number" t-esc="ev.duration_days"/>
+                                                <td class="text-end o_list_number" t-esc="ev.order_count"/>
+                                                <td class="text-end o_list_number" t-esc="formatQty(ev.qty)"/>
+                                                <td class="text-end o_list_number" t-esc="formatAmount(ev.amount)"/>
+                                                <td class="text-end o_list_number" t-esc="formatCurrency(ev.daily_avg, true)"/>
+                                                <td class="text-end o_list_number fw-semibold"
+                                                    t-att-class="ev.actual_impact_pct > 0 ? 'text-success' : (ev.actual_impact_pct &lt; 0 ? 'text-danger' : 'text-muted')">
+                                                    <t t-if="ev.order_count > 0" t-esc="formatPct(ev.actual_impact_pct)"/>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                                <td class="text-end o_list_number" t-esc="formatPct(ev.uplift_percent)"/>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-link btn-sm p-0"
+                                                            t-on-click="() => this.openEventRecord(ev.id)">
+                                                        Chỉnh sửa
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </Layout>
+        </div>
+    </t>
+</templates>
